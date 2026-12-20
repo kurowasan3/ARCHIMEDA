@@ -1,0 +1,63 @@
+{
+ "id": "col-first",
+ "schema": "archimeda.collection/1",
+ "title": "はじめの一周",
+ "description": "17分野の基礎を1問ずつ。どの分野から学ぶかを決める最初の一周に。",
+ "level": 0,
+ "order": 1,
+ "items": [
+  {
+   "id": "D-RIG-001"
+  },
+  {
+   "id": "D-KIN-001"
+  },
+  {
+   "id": "D-VIB-001"
+  },
+  {
+   "id": "S-STR-001"
+  },
+  {
+   "id": "S-BEA-001"
+  },
+  {
+   "id": "S-TOR-001"
+  },
+  {
+   "id": "S-FEM-001"
+  },
+  {
+   "id": "T-THD-001"
+  },
+  {
+   "id": "T-HTR-001"
+  },
+  {
+   "id": "T-HEX-001"
+  },
+  {
+   "id": "F-BER-001"
+  },
+  {
+   "id": "F-PIP-001"
+  },
+  {
+   "id": "F-VIS-001"
+  },
+  {
+   "id": "M-ELE-001"
+  },
+  {
+   "id": "M-OPT-001"
+  },
+  {
+   "id": "C-CTL-001"
+  },
+  {
+   "id": "C-MAT-001"
+  }
+ ],
+ "visibility": "public",
+ "createdBy": "archimeda"
+}

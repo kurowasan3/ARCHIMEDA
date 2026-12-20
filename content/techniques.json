@@ -1,0 +1,1051 @@
+{
+ "schema": "archimeda.techniques/2",
+ "note": "解法カード。rec＝先に学ぶとよい解法。問題との結びつきは、問題の原稿（content/source）の「主な解法・補助の解法」で決める（タグからの自動の結びつきは使わない）。reviewed は人が内容の正確さを確認したか。",
+ "kinds": [
+  {
+   "id": "technique",
+   "name": "基本の技法"
+  },
+  {
+   "id": "theorem",
+   "name": "法則・公式"
+  },
+  {
+   "id": "strategy",
+   "name": "問題解決の方針"
+  }
+ ],
+ "groups": [
+  {
+   "id": "dyn",
+   "name": "力と運動"
+  },
+  {
+   "id": "kin",
+   "name": "機構"
+  },
+  {
+   "id": "vib",
+   "name": "振動"
+  },
+  {
+   "id": "str",
+   "name": "材料力学"
+  },
+  {
+   "id": "fem",
+   "name": "有限要素法"
+  },
+  {
+   "id": "thm",
+   "name": "熱力学"
+  },
+  {
+   "id": "heat",
+   "name": "伝熱"
+  },
+  {
+   "id": "flu",
+   "name": "流体"
+  },
+  {
+   "id": "des",
+   "name": "設計"
+  },
+  {
+   "id": "ctl",
+   "name": "制御"
+  },
+  {
+   "id": "mat",
+   "name": "材料・加工"
+  }
+ ],
+ "techniques": [
+  {
+   "id": "inertia",
+   "name": "慣性モーメントと回転の運動方程式",
+   "group": "dyn",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "回転する物体に $I\\alpha=N$ を立てる。並進の運動方程式と、滑らない条件 $a=R\\alpha$ などで結ぶ。",
+   "essence": "慣性モーメント $I=\\int r^2dm$ は「回しにくさ」。回転軸から遠い質量ほど大きく効く。",
+   "when": "滑車・転がる円板・振り子など、物体の大きさと回転が効く問題。",
+   "cue": "物体を1つずつ切り離し、力の作用点まで描いてから、重心（または固定軸）のまわりのモーメントをとる。",
+   "caution": "重心でも固定軸でもない点のまわりでは、$I\\alpha=N$ がそのままでは成り立たない。",
+   "formula": "$I\\alpha=N,\\quad I_O=I_G+Md^2$",
+   "pre": [],
+   "rec": [
+    "fbd",
+    "energy"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "fbd",
+   "name": "自由体図と力の釣り合い",
+   "group": "dyn",
+   "kind": "strategy",
+   "tags": [],
+   "summary": "考える物体だけを切り離し、外から受ける力をすべて矢印で描いてから式を立てる。",
+   "essence": "つなぎ目を切ると、そこに働く力が「外力」として見えるようになる。未知の力は向きを仮定して置く。",
+   "when": "力学・材料力学・流体のほとんどの問題の出発点。",
+   "cue": "「何を1つの物体とみなすか」を先に決める。求めたい力が切り口に現れるように切る。",
+   "caution": "作用・反作用の組を、同じ物体に両方描かない。",
+   "formula": "$\\sum F_x=0,\\ \\sum F_y=0,\\ \\sum M=0$",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "energy",
+   "name": "仕事とエネルギー",
+   "group": "dyn",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "力のした仕事と、運動・位置・ひずみのエネルギーの変化を結ぶ。途中の力や加速度を求めずに済む。",
+   "essence": "始めと終わりの状態だけで決まる量に注目する。",
+   "when": "速さ・回転数・たわみなど、状態の変化だけを知りたいとき。",
+   "cue": "仕事をしない力（動かない点での力、動きに垂直な力）を先に見分ける。",
+   "caution": "摩擦や衝突で失われるエネルギーを忘れない。",
+   "formula": "$T=\\frac12mv^2+\\frac12I\\omega^2$",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "loop",
+   "name": "機構の幾何（ループの式）",
+   "group": "kin",
+   "kind": "technique",
+   "tags": [],
+   "summary": "リンクをベクトルとみて一周りさせ、位置の関係式を立てる。時間で微分すると速度・加速度になる。",
+   "essence": "機構の動きは長さの条件だけで決まり、力を考える前に解ける。",
+   "when": "4節リンク・スライダ・クランクなどの位置・速度・加速度、動ける範囲。",
+   "cue": "原動節の角度を1つ決め、残りの角度を三角形の条件から求める。",
+   "caution": "一直線に並ぶ位置（死点・思案点）では、動きが1通りに決まらないことがある。",
+   "formula": "$x=r\\cos\\theta+\\sqrt{l^2-r^2\\sin^2\\theta}$",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "gear-train",
+   "name": "歯車列の速度比",
+   "group": "kin",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "かみ合う歯車は「歯数×回転数」が等しい。同じ軸の歯車は回転数が等しい。",
+   "essence": "ピッチ円どうしが滑らずに転がると考える。",
+   "when": "減速機・変速機・遊星歯車。",
+   "cue": "遊星歯車では、腕とともに回る座標に移ると、ふつうの歯車列になる。",
+   "caution": "外歯車どうしは回る向きが逆、内歯車とは同じ向き。",
+   "formula": "$\\dfrac{\\omega_2}{\\omega_1}=-\\dfrac{z_1}{z_2}$",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "icr",
+   "name": "瞬間中心と速度の合成",
+   "group": "kin",
+   "kind": "technique",
+   "tags": [],
+   "summary": "平面運動する物体は、その瞬間だけ1点のまわりに回っているとみなせる。",
+   "essence": "2点の速度に垂直な線の交点が瞬間中心。どの点の速さも、そこからの距離に比例する。",
+   "when": "はしごの滑り、リンクの中間節、転がる車輪。",
+   "cue": "速度の「向き」がわかっている点を2つ探す。",
+   "caution": "瞬間中心の加速度は、一般に $0$ ではない。",
+   "formula": "$v=r\\,\\omega$",
+   "pre": [],
+   "rec": [
+    "loop"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "natfreq",
+   "name": "固有振動数（等価な質量とばね）",
+   "group": "vib",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "振動する系を1つの質量と1本のばねに置きかえ、$\\omega_n=\\sqrt{k/m}$ を使う。",
+   "essence": "運動エネルギーを $\\frac12m_{eq}\\dot x^2$、位置エネルギーを $\\frac12k_{eq}x^2$ の形にまとめる。",
+   "when": "ばねの組み合わせ、回転を含む振動、はりの先のおもり。",
+   "cue": "1つの変数で全体の動きが表せるかを確かめ、エネルギーを書く。",
+   "caution": "重力は釣り合いの位置をずらすだけのことが多いが、振り子では復元力になる。",
+   "formula": "$\\omega_n=\\sqrt{\\dfrac{k_{eq}}{m_{eq}}}$",
+   "pre": [],
+   "rec": [
+    "energy"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "damping",
+   "name": "減衰比と対数減衰率",
+   "group": "vib",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "減衰の強さを、臨界減衰との比 $\\zeta$ で表す。振幅の減り方から $\\zeta$ を測れる。",
+   "essence": "1周期ごとに振幅が一定の割合で減る。",
+   "when": "自由振動の記録から減衰を求める、止まるまでの時間を見積もる。",
+   "cue": "山の高さの比の対数をとる。何周期か離れた山を使うと誤差が減る。",
+   "caution": "$\\delta\\simeq2\\pi\\zeta$ は、$\\zeta$ が小さいときだけの近似。",
+   "formula": "$\\delta=\\ln\\dfrac{x_1}{x_2}=\\dfrac{2\\pi\\zeta}{\\sqrt{1-\\zeta^2}}$",
+   "pre": [],
+   "rec": [
+    "natfreq"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "resonance",
+   "name": "周波数応答と共振",
+   "group": "vib",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "周期的な力に対する定常の振幅と遅れを、振動数の比 $r=\\omega/\\omega_n$ で整理する。",
+   "essence": "$r<1$ はばね、$r\\simeq1$ は減衰、$r>1$ は質量が振幅を決める。",
+   "when": "機械の防振、共振を避ける設計、動吸振器。",
+   "cue": "まず $r$ を計算し、どの領域にいるかを見る。",
+   "caution": "伝わる揺れを減らせるのは $r>\\sqrt2$ のときだけ。そこでは減衰を増やすと逆効果。",
+   "formula": "$\\dfrac{X}{F/k}=\\dfrac1{\\sqrt{(1-r^2)^2+(2\\zeta r)^2}}$",
+   "pre": [],
+   "rec": [
+    "natfreq",
+    "damping"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "modes",
+   "name": "固有モードと固有値",
+   "group": "vib",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "多自由度系の振動を、全体が同じ振動数で揺れる「形」（モード）に分ける。",
+   "essence": "質量行列と剛性行列の固有値問題になる。モードどうしは互いに影響しない。",
+   "when": "2質点系、建物や軸の振動、動吸振器の共振点。",
+   "cue": "対称な系では「同じ向き」「逆向き」の形を先に予想する。",
+   "caution": "節（動かない点）に加えた質量や力は、そのモードに影響しない。",
+   "formula": "$\\det(K-\\omega^2M)=0$",
+   "pre": [],
+   "rec": [
+    "natfreq"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "hooke",
+   "name": "フックの法則と伸び",
+   "group": "str",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "応力は力を断面積で割った量、ひずみは伸びを長さで割った量。弾性の範囲で比例する。",
+   "essence": "材料の固さ（$E$）と、形の固さ（$EA/L$）を分けて考える。",
+   "when": "引張・圧縮を受ける棒、多軸の応力とひずみの計算。",
+   "cue": "N と mm でそろえると、応力が MPa で出る。",
+   "caution": "横の向きのひずみ（ポアソン比）を忘れない。降伏応力を超えたら使えない。",
+   "formula": "$\\sigma=E\\varepsilon,\\quad\\delta=\\dfrac{PL}{AE}$",
+   "pre": [],
+   "rec": [
+    "fbd"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "compat",
+   "name": "不静定の問題（変形の適合条件）",
+   "group": "str",
+   "kind": "strategy",
+   "tags": [],
+   "summary": "力の釣り合いだけでは解けないとき、変形のつじつまの条件を足して解く。",
+   "essence": "余分な支えを1つ外し、その力で変形を元に戻すと考える。",
+   "when": "両端を固定した棒、熱応力、組合せ棒、予張力のあるボルト、不静定はり。",
+   "cue": "「どの変位が等しい・$0$ か」を言葉で書いてから式にする。",
+   "caution": "剛性の大きい部材ほど、多くの力を受け持つ。",
+   "formula": "釣り合いの式 ＋ 変位の条件",
+   "pre": [],
+   "rec": [
+    "hooke",
+    "fbd"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "mohr",
+   "name": "応力の変換とモールの応力円",
+   "group": "str",
+   "kind": "technique",
+   "tags": [],
+   "summary": "見る面の向きを変えたときの垂直応力とせん断応力を、円の上の点で表す。",
+   "essence": "要素を $\\theta$ 回すと、円の上では $2\\theta$ 動く。直径の両端が、直交する2つの面。",
+   "when": "主応力、最大せん断応力、ねじりと曲げの組合せ、降伏の判定。",
+   "cue": "中心 $(\\sigma_x+\\sigma_y)/2$ と半径を先に計算する。",
+   "caution": "板の面の外の面も含めると、最大せん断応力が大きくなることがある。",
+   "formula": "$\\sigma_{1,2}=\\dfrac{\\sigma_x+\\sigma_y}2\\pm\\sqrt{\\left(\\dfrac{\\sigma_x-\\sigma_y}2\\right)^2+\\tau_{xy}^2}$",
+   "pre": [],
+   "rec": [
+    "hooke"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "bending",
+   "name": "曲げ応力と断面二次モーメント",
+   "group": "str",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "はりの断面の応力は、中立軸からの距離に比例する。断面の形の効果は $I$ と $Z$ に集まる。",
+   "essence": "材料を中立軸から遠くに置くほど、同じ重さで強く固くなる。",
+   "when": "はりの最大応力、断面の設計、せん断応力の分布。",
+   "cue": "最大曲げモーメントの断面を見つけてから、断面係数で割る。",
+   "caution": "短く太いはりでは、せん断の影響を別に調べる。",
+   "formula": "$\\sigma=\\dfrac{My}I,\\quad I=\\dfrac{bh^3}{12}$",
+   "pre": [],
+   "rec": [
+    "sfd"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "sfd",
+   "name": "せん断力図と曲げモーメント図",
+   "group": "str",
+   "kind": "technique",
+   "tags": [],
+   "summary": "はりを切って、片側の力とモーメントの釣り合いから、断面の力を位置の関数で表す。",
+   "essence": "荷重を積分するとせん断力、せん断力を積分すると曲げモーメントになる。",
+   "when": "はりの危険断面を探す、支点の位置を決める。",
+   "cue": "反力を先に求め、荷重の変わる所で区間を分ける。",
+   "caution": "せん断力が $0$ になる所で、曲げモーメントが極値になる。",
+   "formula": "$\\dfrac{dM}{dx}=V,\\quad\\dfrac{dV}{dx}=-q$",
+   "pre": [],
+   "rec": [
+    "fbd"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "deflection",
+   "name": "たわみの計算と重ね合わせ",
+   "group": "str",
+   "kind": "technique",
+   "tags": [],
+   "summary": "$EIv''=M$ を積分するか、知っている場合の結果を足し合わせて、たわみを求める。",
+   "essence": "線形なので、荷重ごとのたわみを足せる。",
+   "when": "はりの変形の制限、不静定はり、ばね定数の計算。",
+   "cue": "片持ちはりの先端荷重 $PL^3/(3EI)$ と等分布荷重 $qL^4/(8EI)$ を組み合わせる。",
+   "caution": "たわみは長さの3乗・4乗で増える。長さの単位の誤りが大きく響く。",
+   "formula": "$\\delta=\\dfrac{PL^3}{3EI},\\ \\dfrac{PL^3}{48EI},\\ \\dfrac{qL^4}{8EI}$",
+   "pre": [],
+   "rec": [
+    "bending",
+    "sfd"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "torsion",
+   "name": "ねじりの応力とねじれ角",
+   "group": "str",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "丸軸のせん断応力は中心からの距離に比例し、外周で最大になる。",
+   "essence": "外側の材料ほどよく働く。中空にしても強さはあまり落ちない。",
+   "when": "動力を伝える軸、コイルばねの素線。",
+   "cue": "動力と回転数から、まずねじりモーメントを求める。",
+   "caution": "円でない断面には、そのまま使えない。",
+   "formula": "$\\tau=\\dfrac{Tr}{I_p},\\quad\\theta=\\dfrac{TL}{GI_p}$",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "buckling",
+   "name": "座屈荷重と細長比",
+   "group": "str",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "細長い柱は、降伏よりずっと低い応力で、急に横へ曲がって壊れる。",
+   "essence": "強さ（降伏応力）ではなく、曲げ剛性と長さで決まる。",
+   "when": "圧縮を受ける細長い部材、トラスの圧縮材、送りねじ。",
+   "cue": "最も曲がりやすい向きの $I$ と、端の支え方で決まる有効長さを使う。",
+   "caution": "短い柱では、先に降伏する。オイラーの式の応力が降伏応力より低いかを確かめる。",
+   "formula": "$P_{cr}=\\dfrac{\\pi^2EI}{(KL)^2}$",
+   "pre": [],
+   "rec": [
+    "bending"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "fem-k",
+   "name": "剛性行列の組み立て",
+   "group": "fem",
+   "kind": "technique",
+   "tags": [],
+   "summary": "要素ごとの「力＝剛性×変位」を、節点の番号の場所に足し込み、全体の連立方程式を作る。",
+   "essence": "つり合いを、節点での力の合計として書いたもの。対称で、つながっていない節点の成分は $0$。",
+   "when": "有限要素法の手計算、トラス、はり要素。",
+   "cue": "要素の自由度と全体の自由度の対応表を先に書く。固定した自由度の行と列を除いて解く。",
+   "caution": "支えが足りないと行列が特異になり、解けない。",
+   "formula": "$k_e=\\dfrac{AE}L\\begin{pmatrix}1&-1\\\\-1&1\\end{pmatrix}$",
+   "pre": [],
+   "rec": [
+    "hooke"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "fem-conv",
+   "name": "要素の選び方と収束の確かめ",
+   "group": "fem",
+   "kind": "strategy",
+   "tags": [],
+   "summary": "要素を細かくして結果の変わり方を見て、答えを信用できるかを判断する。",
+   "essence": "1つのメッシュの結果だけでは、誤差の大きさがわからない。",
+   "when": "有限要素法の結果の検証、要素の種類の選択。",
+   "cue": "変位と、注目する所の応力を、別々に確かめる。手で解ける簡単な場合とも比べる。",
+   "caution": "鋭い内側の角の応力は、細かくしても収束しない（特異点）。",
+   "formula": "$u\\simeq u_h+\\dfrac{u_h-u_{2h}}{2^p-1}$",
+   "pre": [],
+   "rec": [
+    "fem-k"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "first-law",
+   "name": "熱力学第一法則（閉じた系・開いた系）",
+   "group": "thm",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "系に入る熱と仕事の収支で、エネルギーの変化を決める。",
+   "essence": "流れのある装置では、流れが運ぶエネルギーをエンタルピーでまとめる。",
+   "when": "シリンダの中の気体、タービン・圧縮機・ノズル。",
+   "cue": "系の境界を決め、熱と仕事の符号の約束を書く。",
+   "caution": "熱と仕事は途中の道すじによる。状態だけで決まるのは内部エネルギーやエンタルピー。",
+   "formula": "$\\Delta U=Q-W,\\quad h+\\frac12V^2=\\text{一定}$",
+   "pre": [],
+   "rec": [
+    "energy"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "process",
+   "name": "状態変化と仕事",
+   "group": "thm",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "定積・定圧・等温・断熱の変化を、$pV=mRT$ と組み合わせて計算する。",
+   "essence": "仕事は $p$–$V$ 線図の下の面積。",
+   "when": "圧縮・膨張の温度と圧力、サイクルの各過程。",
+   "cue": "まず「何が一定か」を確かめ、使える式を選ぶ。",
+   "caution": "断熱の式 $pV^\\kappa=$ 一定 は、可逆な変化だけで成り立つ。温度は絶対温度で。",
+   "formula": "$TV^{\\kappa-1}=\\text{一定},\\quad pV^\\kappa=\\text{一定}$",
+   "pre": [],
+   "rec": [
+    "first-law"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "cycle",
+   "name": "サイクルの効率と性能係数",
+   "group": "thm",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "1周りで内部エネルギーが元に戻ることから、熱と仕事の収支で性能を表す。",
+   "essence": "効率の上限は、高温と低温の絶対温度だけで決まる（カルノー）。",
+   "when": "エンジン・ガスタービン・冷凍機・ヒートポンプ。",
+   "cue": "熱の出入りする過程だけを抜き出す。",
+   "caution": "暖房の性能係数は冷房の性能係数より $1$ 大きい。",
+   "formula": "$\\eta=1-\\dfrac{Q_L}{Q_H}\\le1-\\dfrac{T_L}{T_H}$",
+   "pre": [],
+   "rec": [
+    "process"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "thermal-r",
+   "name": "熱抵抗の直列・並列",
+   "group": "heat",
+   "kind": "technique",
+   "tags": [],
+   "summary": "熱の流れを電流、温度差を電圧、熱抵抗を抵抗とみて計算する。",
+   "essence": "最も大きい抵抗が、全体の熱の流れを決める。",
+   "when": "多層の壁、熱通過、保温、汚れの影響。",
+   "cue": "層ごとの抵抗を並べて大きさを比べ、どこを改善すると効くかを見る。",
+   "caution": "発熱がある・時間で変わる場合には使えない。",
+   "formula": "$R=\\dfrac L{\\lambda A},\\ \\dfrac1{hA},\\ \\dfrac{\\ln(r_2/r_1)}{2\\pi\\lambda L}$",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "lumped",
+   "name": "非定常の熱伝導（集中熱容量・拡散時間）",
+   "group": "heat",
+   "kind": "technique",
+   "tags": [],
+   "summary": "ビオ数が小さければ、物体の温度を1つの値で代表させ、指数関数で冷える・温まると考える。",
+   "essence": "時定数は「熱容量×熱抵抗」。内部に熱が広がる時間は長さの2乗に比例する。",
+   "when": "小さな部品の冷却、温度計の応答、加熱時間の見積もり。",
+   "cue": "先にビオ数 $hL/\\lambda$ を計算し、$0.1$ より小さいかを確かめる。",
+   "caution": "代表長さは 体積÷表面積。球では直径の $1/6$。",
+   "formula": "$\\dfrac{T-T_\\infty}{T_0-T_\\infty}=e^{-t/\\tau},\\quad\\tau=\\dfrac{\\rho cV}{hA}$",
+   "pre": [],
+   "rec": [
+    "thermal-r"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "fin",
+   "name": "フィンの温度分布と効率",
+   "group": "heat",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "細長い突起の温度を、熱伝導と表面の放熱の釣り合いから求める。",
+   "essence": "先へ行くほど温度が下がり、働きが弱くなる。長さには適当な値がある。",
+   "when": "放熱器の設計、フィンを付けるかどうかの判断。",
+   "cue": "$mL$ を計算する。$1$ くらいが使いやすい。",
+   "caution": "熱伝達率の大きい側（水など）に付けても、効果は小さい。",
+   "formula": "$m=\\sqrt{\\dfrac{hP}{\\lambda A}},\\quad\\eta=\\dfrac{\\tanh mL}{mL}$",
+   "pre": [],
+   "rec": [
+    "thermal-r"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "heat-ode",
+   "name": "熱伝導の微分方程式",
+   "group": "heat",
+   "kind": "technique",
+   "tags": [],
+   "summary": "微小な部分の熱の収支から微分方程式を立て、境界の条件で解く。",
+   "essence": "温度の傾きの変化が、そこで生じる（たまる）熱に対応する。",
+   "when": "発熱のある物体、熱交換器の温度分布。",
+   "cue": "対称な面・断熱の面では、温度の傾きが $0$。",
+   "caution": "境界の条件は、温度・熱流束・対流の3種類を見分ける。",
+   "formula": "$\\lambda T''+\\dot q=0$",
+   "pre": [],
+   "rec": [
+    "thermal-r"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "hx",
+   "name": "熱交換器（LMTD・ε-NTU）",
+   "group": "heat",
+   "kind": "technique",
+   "tags": [],
+   "summary": "熱の収支と、熱通過率×面積×平均の温度差を組み合わせる。",
+   "essence": "出口温度がわかっているなら対数平均温度差、わからないなら ε-NTU が便利。",
+   "when": "熱交換器の面積を決める、出口温度を予測する。",
+   "cue": "熱容量流量（流量×比熱）の小さい側を先に見つける。",
+   "caution": "向流と並流で、両端の温度差の組み合わせが違う。",
+   "formula": "$Q=UA\\,\\Delta T_{lm}=\\varepsilon C_{min}(T_{hi}-T_{ci})$",
+   "pre": [],
+   "rec": [
+    "thermal-r"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "hydrostatic",
+   "name": "静水圧と浮力",
+   "group": "flu",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "静止した流体の圧力は深さだけで決まり、面に垂直に働く。",
+   "essence": "浮力は、圧力の差を全体で足したもので、押しのけた流体の重さに等しい。",
+   "when": "水門、タンク、浮体、圧力計。",
+   "cue": "深さごとの細い帯に分けて、力とモーメントを積分する。",
+   "caution": "力の作用点は、面の図心より深い所にある。",
+   "formula": "$p=\\rho gh$",
+   "pre": [],
+   "rec": [
+    "fbd"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "bernoulli",
+   "name": "連続の式とベルヌーイの定理",
+   "group": "flu",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "流線に沿って、圧力・速さ・高さのエネルギーの合計が一定になる。",
+   "essence": "流れが速い所では、圧力が低い。",
+   "when": "流量計、噴流の速さ、タンクの排水。",
+   "cue": "2つの断面を選び、わかっている量の多い所から式を立てる。",
+   "caution": "粘性の損失・ポンプのある所、はがれた流れの中では、そのまま使えない。",
+   "formula": "$p+\\frac12\\rho V^2+\\rho gz=\\text{一定},\\quad A_1V_1=A_2V_2$",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "momentum",
+   "name": "運動量の法則（検査体積）",
+   "group": "flu",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "囲んだ領域を出入りする運動量の流れの差が、流体に働く力に等しい。",
+   "essence": "中の複雑な流れを知らなくても、出入り口だけで力が求まる。",
+   "when": "曲がり管、噴流、水車、推進。",
+   "cue": "検査体積を図に描き、圧力の力と運動量の流れを向きごとに書く。",
+   "caution": "流体が受ける力と、物体が受ける力は逆向き。",
+   "formula": "$F=\\rho Q(V_2-V_1)$",
+   "pre": [],
+   "rec": [
+    "fbd",
+    "bernoulli"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "pipe-loss",
+   "name": "管の圧力損失",
+   "group": "flu",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "管の摩擦による圧力の低下を、管摩擦係数を使って計算する。",
+   "essence": "層流では流速に、乱流ではほぼ流速の2乗に比例する。",
+   "when": "配管の設計、ポンプの動力、流量の分配。",
+   "cue": "レイノルズ数を先に計算して、層流か乱流かを決める。",
+   "caution": "内径の影響は非常に大きい（同じ流量なら、ほぼ5乗に反比例）。",
+   "formula": "$\\Delta p=f\\dfrac LD\\dfrac{\\rho V^2}2,\\quad f=\\dfrac{64}{Re}$（層流）",
+   "pre": [],
+   "rec": [
+    "dimless",
+    "bernoulli"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "dimless",
+   "name": "無次元数と相似",
+   "group": "flu",
+   "kind": "strategy",
+   "tags": [],
+   "summary": "現象を決める量を、単位のない数にまとめて比べる。",
+   "essence": "無次元数が等しければ、大きさの違う流れも同じ形になる。",
+   "when": "模型実験、実験式の整理、流れの種類の見分け。",
+   "cue": "効いている力を2つ選び、その比を作る。",
+   "caution": "複数の無次元数を、同時に合わせられないことがある。",
+   "formula": "$Re=\\dfrac{\\rho VL}\\mu,\\quad Fr=\\dfrac V{\\sqrt{gL}}$",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "viscous",
+   "name": "粘性と境界層",
+   "group": "flu",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "流体の層どうしがずれる速さに比例して、せん断応力が働く。",
+   "essence": "壁では流体が止まり、薄い層の中で速さが変わる。",
+   "when": "すべり軸受、油膜、粘度計。",
+   "cue": "すき間が薄ければ、速度は直線的に変わるとみなす。",
+   "caution": "粘性でした仕事は熱になる。油の温度が上がると粘度が下がる。",
+   "formula": "$\\tau=\\mu\\dfrac{du}{dy}$",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "drag",
+   "name": "抗力と揚力",
+   "group": "flu",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "流れの中の物体が受ける力を、動圧×面積×係数で表す。",
+   "essence": "係数は物体の形とレイノルズ数で決まる。",
+   "when": "車・航空機の抵抗、沈む粒子の速さ、風の力。",
+   "cue": "基準にする面積の決め方を確かめる。",
+   "caution": "非常に遅い流れでは、抗力は速さに比例する（ストークスの法則）。",
+   "formula": "$D=C_D\\,\\frac12\\rho V^2S$",
+   "pre": [],
+   "rec": [
+    "dimless"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "potential",
+   "name": "理想流体の重ね合わせ",
+   "group": "flu",
+   "kind": "technique",
+   "tags": [],
+   "summary": "粘性のない流れを、一様流・わき出し・渦などの足し合わせで作る。",
+   "essence": "方程式が線形なので、流れを足せる。圧力は足せず、速度からベルヌーイの式で求める。",
+   "when": "円柱まわりの圧力、揚力と循環の関係。",
+   "cue": "よどみ点（速度 $0$）を探すと、流れの形がわかる。",
+   "caution": "抗力は $0$ になる。実際の抗力は、境界層とはがれを考えないと出てこない。",
+   "formula": "$L=\\rho U\\Gamma,\\quad C_p=1-\\left(\\dfrac VU\\right)^2$",
+   "pre": [],
+   "rec": [
+    "bernoulli"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "gear-design",
+   "name": "歯車の寸法と強さ",
+   "group": "des",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "モジュールと歯数から寸法を決め、歯元の曲げと歯面の接触で強さを確かめる。",
+   "essence": "歯を、先に力を受ける片持ちはりとみなす。",
+   "when": "減速機の寸法の見積もり。",
+   "cue": "動力と回転数からトルク、ピッチ円の半径で割って接線力。",
+   "caution": "歯数が少ないと、歯元が細くなる（切下げ）。実際の設計では規格の係数を使う。",
+   "formula": "$d=mz,\\quad\\sigma=\\dfrac{F_t}{bmY}$",
+   "pre": [],
+   "rec": [
+    "gear-train",
+    "bending"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "coil",
+   "name": "コイルばねの剛性と応力",
+   "group": "des",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "コイルばねの素線は、ねじりを受ける長い棒と同じ。",
+   "essence": "ばね定数は、線径の4乗に比例し、コイル径の3乗に反比例する。",
+   "when": "ばねの設計、ばね定数の調整。",
+   "cue": "ばね指数 $D/d$ を $4$〜$12$ くらいにする。",
+   "caution": "内側の応力が高くなるので、修正係数を掛ける。",
+   "formula": "$k=\\dfrac{Gd^4}{8nD^3},\\quad\\tau=\\kappa\\dfrac{8FD}{\\pi d^3}$",
+   "pre": [],
+   "rec": [
+    "torsion"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "screw",
+   "name": "ねじの力学",
+   "group": "des",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "ねじは、円筒に巻き付けた斜面。回す力を大きな軸力に変える。",
+   "essence": "摩擦が大きいので、加えた仕事の多くは失われるが、そのおかげで緩みにくい。",
+   "when": "ボルトの締め付け、送りねじ、ジャッキ。",
+   "cue": "1回転の仕事 $2\\pi T$ と、1ピッチ進む仕事 $Fp$ を比べる。",
+   "caution": "トルクで管理すると、摩擦のばらつきの分だけ軸力がばらつく。",
+   "formula": "$T=KdF$",
+   "pre": [],
+   "rec": [
+    "fbd"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "bearing",
+   "name": "軸受の寿命と等価荷重",
+   "group": "des",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "転がり軸受の寿命は、荷重の3乗（玉軸受）に反比例する。",
+   "essence": "寿命は確率で決まる。$L_{10}$ は、$90\\%$ が達する回転数。",
+   "when": "軸受の選定、変わる荷重での寿命。",
+   "cue": "回転数を時間に直すとき、$60$ を掛けるのを忘れない。",
+   "caution": "変わる荷重は、単純な平均でなく、3乗の平均の3乗根で代表させる。",
+   "formula": "$L_{10}=\\left(\\dfrac CP\\right)^3\\times10^6$ 回転",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "safety",
+   "name": "強度設計と安全率",
+   "group": "des",
+   "kind": "strategy",
+   "tags": [],
+   "summary": "部材に生じる応力が、材料の強さを安全率で割った許容応力を超えないように寸法を決める。",
+   "essence": "安全率は、荷重・材料・計算の不確かさへの備え。",
+   "when": "部材の寸法決め、既にある部品の点検。",
+   "cue": "壊れ方（降伏・破断・疲労・座屈）ごとに、基準にする強さを選ぶ。",
+   "caution": "安全率を大きくするだけでは、疲労や応力集中の見落としは防げない。",
+   "formula": "$\\sigma\\le\\dfrac{\\sigma_y}{S}$",
+   "pre": [],
+   "rec": [
+    "hooke"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "index",
+   "name": "材料指標による選択",
+   "group": "des",
+   "kind": "technique",
+   "tags": [],
+   "summary": "性能を、荷重・形・材料の性質の積に分け、材料の部分だけを比べる。",
+   "essence": "同じ剛性・同じ強さにしたときの重さで、材料を比べる。",
+   "when": "軽量化、材料の置きかえ。",
+   "cue": "自由に変えられる寸法を1つ選び、条件の式から消去する。",
+   "caution": "引張か曲げかで、良い材料の順番が変わる。",
+   "formula": "引張：$E/\\rho$、板の曲げ：$E^{1/3}/\\rho$",
+   "pre": [],
+   "rec": [
+    "deflection"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "optimum",
+   "name": "制約つきの最小化と感度",
+   "group": "des",
+   "kind": "strategy",
+   "tags": [],
+   "summary": "目的（重さ・費用）を設計変数で表し、条件の中で最も小さくする。",
+   "essence": "最適な点では、効いている条件がちょうど限界になっているか、2つの効果が釣り合っている。",
+   "when": "経済的な寸法、軽量設計、断面の比の決定。",
+   "cue": "条件の式で変数を1つ消去して、1変数の最小化に直す。どの条件が効くかを確かめる。",
+   "caution": "最適点の近くでは目的の値があまり変わらない。規格の寸法に丸めても損は小さいことが多い。",
+   "formula": "$\\dfrac{df}{dx}=0$ または 制約の限界",
+   "pre": [],
+   "rec": [
+    "safety"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "transfer",
+   "name": "伝達関数と過渡応答",
+   "group": "ctl",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "入力と出力の関係を $s$ の分数式で表し、標準形と見比べて応答を読む。",
+   "essence": "分母の根（極）が、応答の速さと振動を決める。",
+   "when": "ステップ応答、時定数・減衰比・行き過ぎ量。",
+   "cue": "$s=0$ を入れると定常の値、分母を標準形にすると速さがわかる。",
+   "caution": "最終値の定理は、安定な系だけで使える。",
+   "formula": "$\\dfrac K{Ts+1},\\quad\\dfrac{\\omega_n^2}{s^2+2\\zeta\\omega_ns+\\omega_n^2}$",
+   "pre": [],
+   "rec": [
+    "damping"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "feedback",
+   "name": "フィードバックの効果と定常偏差",
+   "group": "ctl",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "出力を測って目標との差に応じて動かすと、速くなり、外乱やばらつきに強くなる。",
+   "essence": "閉ループ伝達関数は 前向き÷(1＋一巡)。",
+   "when": "比例・PD・PID 制御の設計、定常偏差。",
+   "cue": "機械では、比例がばね、微分が減衰器の役目をする。",
+   "caution": "ゲインを上げすぎると、振動したり不安定になったりする。",
+   "formula": "$\\dfrac{L}{1+L}$",
+   "pre": [],
+   "rec": [
+    "transfer"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "stability",
+   "name": "安定判別（ラウス・位相余裕）",
+   "group": "ctl",
+   "kind": "technique",
+   "tags": [],
+   "summary": "特性方程式の根が、すべて左半平面にあるかを調べる。",
+   "essence": "ラウスの方法は根を求めずに、位相余裕は開ループの周波数応答から判定する。",
+   "when": "ゲインの上限、安定の余裕。",
+   "cue": "3次なら $a_2a_1>a_0$ と、係数がすべて正であることを確かめる。",
+   "caution": "安定でも、余裕が小さいと大きく振動する。",
+   "formula": "$a_2a_1>a_0$",
+   "pre": [],
+   "rec": [
+    "feedback"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "tensile",
+   "name": "材料の強さと引張試験",
+   "group": "mat",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "引張試験から、縦弾性係数・降伏応力・引張強さ・伸び・絞りを読み取る。",
+   "essence": "公称応力は、もとの断面積で割った値。実際の断面は細くなっていく。",
+   "when": "材料の特性、塑性加工の力の見積もり。",
+   "cue": "どの断面積・どの長さを基準にしているかを確かめる。",
+   "caution": "くびれが始まったあとは、真ひずみを長さから計算できない。",
+   "formula": "$\\sigma_t=\\sigma(1+e),\\quad\\varepsilon_t=\\ln(1+e)$",
+   "pre": [],
+   "rec": [
+    "hooke"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "machining",
+   "name": "加工条件の計算",
+   "group": "mat",
+   "kind": "technique",
+   "tags": [],
+   "summary": "切削速度・送り・切込みから、回転数・加工時間・動力を計算する。",
+   "essence": "切削速度は、刃先と工作物の相対的な速さ。",
+   "when": "旋盤・フライス盤の加工条件。",
+   "cue": "切削速度の m/min と、直径の mm の単位をそろえる。",
+   "caution": "切削速度を上げると時間は減るが、工具の寿命が急に短くなる。",
+   "formula": "$V=\\pi Dn,\\quad P=F_cV$",
+   "pre": [],
+   "rec": [],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "fatigue",
+   "name": "疲労と累積損傷",
+   "group": "mat",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "降伏より低い応力でも、繰り返すと壊れる。応力振幅と寿命の関係を S-N 曲線で表す。",
+   "essence": "寿命は応力の高い累乗に反比例する。応力を少し下げるだけで、寿命が大きく延びる。",
+   "when": "回転軸、振動を受ける部品。",
+   "cue": "応力の段階ごとに「使った割合」を足し、$1$ になるかを見る。",
+   "caution": "応力集中・表面の粗さ・平均応力で、強さが下がる。",
+   "formula": "$\\sum\\dfrac{n_i}{N_i}=1$",
+   "pre": [],
+   "rec": [
+    "safety"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "fracture",
+   "name": "破壊力学（応力拡大係数）",
+   "group": "mat",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "き裂の先端の応力の強さを、応力拡大係数 $K$ で表し、材料の破壊靱性と比べる。",
+   "essence": "き裂があると、応力だけでなく、き裂の長さが破壊を決める。",
+   "when": "き裂のある部材の強度、許される欠陥の大きさ、疲労き裂の進展。",
+   "cue": "き裂の長さを m でそろえ、半分の長さ $a$ を使う。",
+   "caution": "先端の塑性域が大きいと、この式は使えない。",
+   "formula": "$K=\\sigma\\sqrt{\\pi a}\\le K_{IC}$",
+   "pre": [],
+   "rec": [
+    "fatigue"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  }
+ ]
+}

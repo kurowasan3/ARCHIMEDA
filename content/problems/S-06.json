@@ -1,0 +1,369 @@
+[
+ {
+  "id": "S-TOR-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-06",
+  "level": 0,
+  "minutes": 8,
+  "value": 3,
+  "theme": "軸のねじり",
+  "statement": {
+   "tex": "$600\\,\\mathrm{rpm}$ で $20\\,\\mathrm{kW}$ を伝える中実の丸軸がある。\\begin{enumerate}\\item ねじりモーメント [N·m] を求めよ。\\item 許容ねじり応力を $40\\,\\mathrm{MPa}$ とするとき、必要な直径 [mm] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $318\\,\\mathrm{N\\,m}$　(2) $34.3\\,\\mathrm{mm}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\omega=62.8\\,\\mathrm{rad/s}$、$T=20000/62.8=318\\,\\mathrm{N\\,m}$。$d=\\left(\\dfrac{16T}{\\pi\\tau}\\right)^{1/3}=\\left(\\dfrac{16\\times318\\times10^3}{\\pi\\times40}\\right)^{1/3}=34.3\\,\\mathrm{mm}$。"
+   }
+  ],
+  "idea": {
+   "tex": "$P=T\\omega$。中実丸軸の最大ねじり応力は $\\tau=\\dfrac{16T}{\\pi d^3}$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) T [N·m]：≈318\n(2) d [mm]：≈34.3"
+  },
+  "tags": [
+   "ねじり",
+   "動力",
+   "せん断応力"
+  ],
+  "technique_main": "ねじりの応力とねじれ角",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "beam",
+   "p": {
+    "v": "shaft",
+    "d": 34.3,
+    "c": 0,
+    "T": 318,
+    "M": 0,
+    "L": 1,
+    "mat": "steel"
+   }
+  }
+ },
+ {
+  "id": "S-TOR-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-06",
+  "level": 1,
+  "minutes": 10,
+  "value": 2,
+  "theme": "中空軸",
+  "statement": {
+   "tex": "外径 $d$ の中実軸と、外径 $d$・内径 $nd$ の中空軸（同じ材料・同じ長さ）を比べる。\\begin{enumerate}\\item 同じねじりモーメントでの最大ねじり応力は、中空軸が中実軸の何倍か。\\item $n=0.6$ のとき、その値と質量の比（中空／中実）を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac1{1-n^4}$　(2) 応力 $1.15$ 倍、質量 $0.64$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$I_p=\\dfrac\\pi{32}d^4(1-n^4)$、外周の応力は $Td/(2I_p)$ なので $1/(1-n^4)$ 倍。$n=0.6$ で $1/(1-0.1296)=1.149$。質量は $1-n^2=0.64$ 倍。中心付近は応力が低く、あまり働いていない。"
+   }
+  ],
+  "idea": {
+   "tex": "断面二次極モーメントは外側と内側の円の差で、直径の4乗に比例する。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) 1/(1-n^4)\n(2) 応力の比：≈1.149 ; 質量の比：0.64"
+  },
+  "tags": [
+   "ねじり",
+   "中空軸",
+   "断面二次極モーメント"
+  ],
+  "technique_main": "ねじりの応力とねじれ角",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "beam",
+   "p": {
+    "v": "shaft",
+    "d": 40,
+    "c": 0.6,
+    "T": 400,
+    "M": 0,
+    "L": 1,
+    "mat": "steel"
+   }
+  }
+ },
+ {
+  "id": "S-TOR-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-06",
+  "level": 1,
+  "minutes": 10,
+  "value": 3,
+  "theme": "オイラー座屈",
+  "statement": {
+   "tex": "断面が $20\\,\\mathrm{mm}\\times40\\,\\mathrm{mm}$ の長方形、長さ $1.5\\,\\mathrm m$ の鋼の棒（$E=206\\,\\mathrm{GPa}$）を、両端が自由に回転できる状態で圧縮する。\\begin{enumerate}\\item 座屈荷重 [kN] を求めよ。\\item そのときの圧縮応力 [MPa] を求めよ。\\item 両端を完全に固定すると、座屈荷重は何倍になるか。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $24.1\\,\\mathrm{kN}$　(2) $30.1\\,\\mathrm{MPa}$　(3) $4$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "弱い向きで $I=\\dfrac{40\\times20^3}{12}=2.667\\times10^4\\,\\mathrm{mm^4}$。$P_{cr}=\\dfrac{\\pi^2EI}{L^2}=\\dfrac{\\pi^2\\times206000\\times26667}{1500^2}=2.41\\times10^4\\,\\mathrm N$。応力は $24100/800=30.1\\,\\mathrm{MPa}$ で、降伏応力よりずっと低い。両端固定では有効長さが半分になり $4$ 倍。"
+   }
+  ],
+  "idea": {
+   "tex": "最も曲がりやすい向き（断面二次モーメントが最小の向き）に座屈する。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) P [kN]：≈24.1\n(2) σ [MPa]：≈30.1\n(3) 4倍"
+  },
+  "tags": [
+   "座屈",
+   "柱",
+   "断面二次モーメント"
+  ],
+  "technique_main": "座屈荷重と細長比",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "beam",
+   "p": {
+    "v": "beam",
+    "sup": "ss",
+    "L": 1.5,
+    "P": 0,
+    "q": 0,
+    "sec": "rect",
+    "h": 40,
+    "b": 20,
+    "mat": "steel"
+   },
+   "t": "断面の値と、両端回転の柱としての座屈荷重を確かめられます。"
+  }
+ },
+ {
+  "id": "S-TOR-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-06",
+  "level": 2,
+  "minutes": 15,
+  "value": 3,
+  "theme": "主応力",
+  "statement": {
+   "tex": "平面応力の状態で $\\sigma_x=80$、$\\sigma_y=-20$、$\\tau_{xy}=50$（単位 MPa）である。\\begin{enumerate}\\item 主応力を大きい順に求めよ。\\item 最大主応力の向きが $x$ 軸となす角 [°] を求めよ。\\item ミーゼス応力 [MPa] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $100.7,\\ -40.7\\,\\mathrm{MPa}$　(2) $22.5^\\circ$　(3) $126\\,\\mathrm{MPa}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "中心 $30$、半径 $\\sqrt{50^2+50^2}=70.7$。よって $30\\pm70.7$。$\\tan2\\theta=\\dfrac{2\\times50}{100}=1$ より $\\theta=22.5^\\circ$。ミーゼス応力は $\\sqrt{\\sigma_1^2-\\sigma_1\\sigma_2+\\sigma_2^2}=\\sqrt{100.7^2+100.7\\times40.7+40.7^2}=126\\,\\mathrm{MPa}$。"
+   }
+  ],
+  "idea": {
+   "tex": "応力円の中心は $(\\sigma_x+\\sigma_y)/2$、半径は $\\sqrt{\\left(\\frac{\\sigma_x-\\sigma_y}2\\right)^2+\\tau_{xy}^2}$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) σ_1 [MPa]：≈100.7 (0.5%) ; σ_2 [MPa]：≈-40.7 (0.5%)\n(2) θ [°]：22.5\n(3) ≈126"
+  },
+  "tags": [
+   "応力変換",
+   "モールの応力円",
+   "主応力"
+  ],
+  "technique_main": "応力の変換とモールの応力円",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "beam",
+   "p": {
+    "v": "mohr",
+    "sx": 80,
+    "sy": -20,
+    "tx": 50,
+    "th": 22.5,
+    "mat": "steel"
+   }
+  }
+ },
+ {
+  "id": "S-TOR-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-06",
+  "level": 3,
+  "minutes": 15,
+  "value": 3,
+  "theme": "曲げとねじりを受ける軸",
+  "statement": {
+   "tex": "直径 $d$ の中実丸軸に、曲げモーメント $M$ とねじりモーメント $T$ が同時に働く。\\begin{enumerate}\\item 外周の最大主応力を $M,T,d$ で表せ。\\item 外周の最大せん断応力を表せ。\\item $M=300$、$T=400\\,\\mathrm{N\\,m}$、許容せん断応力 $50\\,\\mathrm{MPa}$ のとき、最大せん断応力の条件で必要な直径 [mm] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{16}{\\pi d^3}\\left(M+\\sqrt{M^2+T^2}\\right)$　(2) $\\dfrac{16}{\\pi d^3}\\sqrt{M^2+T^2}$　(3) $37.1\\,\\mathrm{mm}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\sigma=\\dfrac{32M}{\\pi d^3}$、$\\tau=\\dfrac{16T}{\\pi d^3}$ を $\\dfrac\\sigma2\\pm\\sqrt{\\left(\\dfrac\\sigma2\\right)^2+\\tau^2}$ に入れる。(3) $\\sqrt{300^2+400^2}=500\\,\\mathrm{N\\,m}$ なので $d=\\left(\\dfrac{16\\times5\\times10^5}{\\pi\\times50}\\right)^{1/3}=37.1\\,\\mathrm{mm}$。$\\sqrt{M^2+T^2}$ を相当ねじりモーメントという。"
+   }
+  ],
+  "idea": {
+   "tex": "外周の点は、軸方向の垂直応力 $\\dfrac{32M}{\\pi d^3}$ とせん断応力 $\\dfrac{16T}{\\pi d^3}$ の平面応力状態にある。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) σ_1：16(M+sqrt(M^2+T^2))/(πd^3)\n(2) τ：16sqrt(M^2+T^2)/(πd^3)\n(3) d [mm]：≈37.1"
+  },
+  "tags": [
+   "組合せ応力",
+   "軸",
+   "降伏条件"
+  ],
+  "technique_main": "応力の変換とモールの応力円",
+  "technique_support": [
+   "ねじりの応力とねじれ角",
+   "曲げ応力と断面二次モーメント"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "beam",
+   "p": {
+    "v": "shaft",
+    "d": 37,
+    "c": 0,
+    "T": 400,
+    "M": 300,
+    "L": 1,
+    "mat": "steel"
+   }
+  }
+ },
+ {
+  "id": "S-TOR-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-06",
+  "level": 4,
+  "minutes": 25,
+  "value": 2,
+  "theme": "座屈の微分方程式",
+  "statement": {
+   "tex": "下端を固定し、上端が自由な長さ $L$、曲げ剛性 $EI$ の柱の上端に、圧縮荷重 $P$ を軸線から $a$ だけずらして加える。\\begin{enumerate}\\item 上端のたわみ $\\delta$ を、$k=\\sqrt{P/(EI)}$ を使って表せ。\\item たわみが無限大になる最小の荷重を $E,I,L$ で表せ。\\item その荷重の半分のとき、$\\delta/a$ の値を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\delta=a\\left(\\dfrac1{\\cos kL}-1\\right)$　(2) $\\dfrac{\\pi^2EI}{4L^2}$　(3) $1.25$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$v''+k^2v=k^2(\\delta+a)$、$v(0)=v'(0)=0$ より $v=(\\delta+a)(1-\\cos kx)$。$v(L)=\\delta$ から $\\delta=a\\left(\\dfrac1{\\cos kL}-1\\right)$。$kL=\\dfrac\\pi2$ で発散するので $P_{cr}=\\dfrac{\\pi^2EI}{4L^2}$。半分の荷重では $kL=\\dfrac\\pi{2\\sqrt2}=1.111$、$\\cos=0.444$、$\\delta/a=1.25$。偏心があると、座屈荷重より前から大きくたわむ。"
+   }
+  ],
+  "idea": {
+   "tex": "下端から $x$ の断面の曲げモーメントは $P(\\delta+a-v)$。$EIv''$ と等しいとおいて、下端の条件で解く。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) δ：a(1/cos(kL)-1)\n(2) P：π^2EI/(4L^2)\n(3) ≈1.25"
+  },
+  "tags": [
+   "座屈",
+   "微分方程式",
+   "柱"
+  ],
+  "technique_main": "座屈荷重と細長比",
+  "technique_support": [
+   "たわみの計算と重ね合わせ"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ }
+]

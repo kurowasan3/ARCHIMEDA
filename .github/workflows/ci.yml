@@ -1,0 +1,74 @@
+# 検査と配信（Lemma と同じ考え方：検査に通った dist/ だけを配る）
+#   test   push・プルリクエストのたびに node tests/run.mjs --e2e
+#   pages  main への push で test が通ったら、dist/ を GitHub Pages に置く。
+#          Settings → Pages の「Source」を「GitHub Actions」にするまでは、何もせずに終わる（失敗にはしない）
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 依存（Playwright と Chromium）
+        timeout-minutes: 10
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: 検査
+        run: node tests/run.mjs --e2e
+      - name: 配信用 dist/ を作る
+        run: python3 tools/build_dist.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
+          retention-days: 7
+  pages:
+    needs: [test]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Pages が「GitHub Actions」になっているか
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$t" = "workflow" ]; then echo "on=1" >> "$GITHUB_OUTPUT"; else echo "::notice::まだ公開していません。Settings → Pages の Source を GitHub Actions にしてから、もう一度実行してください"; fi
+      - uses: actions/download-artifact@v4
+        if: steps.check.outputs.on == '1'
+        with:
+          name: dist
+          path: dist
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.on == '1'
+        with:
+          path: dist
+      - name: GitHub Pages に配置
+        if: steps.check.outputs.on == '1'
+        id: deployment
+        uses: actions/deploy-pages@v4

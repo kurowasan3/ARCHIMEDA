@@ -1,0 +1,16 @@
+{
+  "name": "ARCHIMEDA 機械工学",
+  "short_name": "ARCHIMEDA",
+  "description": "問題を解き、同じ条件のモデルを実験室で動かして確かめる機械工学の学習アプリ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f3f4",
+  "theme_color": "#27333a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

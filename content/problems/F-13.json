@@ -1,0 +1,341 @@
+[
+ {
+  "id": "F-VIS-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-13",
+  "level": 0,
+  "minutes": 8,
+  "value": 3,
+  "theme": "粘性とせん断応力",
+  "statement": {
+   "tex": "すき間 $0.10\\,\\mathrm{mm}$ の2枚の平行な板の間に、粘度 $0.040\\,\\mathrm{Pa\\,s}$ の油が満ちている。面積 $0.020\\,\\mathrm{m^2}$ の上の板を $2.0\\,\\mathrm{m/s}$ で動かす。\\begin{enumerate}\\item せん断応力 [Pa] を求めよ。\\item 板を動かすのに必要な力 [N] を求めよ。\\item 発生する熱 [W] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $800\\,\\mathrm{Pa}$　(2) $16\\,\\mathrm N$　(3) $32\\,\\mathrm W$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\tau=0.040\\times\\dfrac{2.0}{1.0\\times10^{-4}}=800\\,\\mathrm{Pa}$、$F=16\\,\\mathrm N$、$Fu=32\\,\\mathrm W$。この仕事はすべて熱になり、油の温度を上げる。"
+   }
+  ],
+  "idea": {
+   "tex": "薄いすき間では、速度が直線的に変わるとみなせる。$\\tau=\\mu U/h$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) τ [Pa]：800\n(2) F [N]：16\n(3) P [W]：32"
+  },
+  "tags": [
+   "流体",
+   "粘性",
+   "せん断応力"
+  ],
+  "technique_main": "粘性と境界層",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "F-VIS-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-13",
+  "level": 1,
+  "minutes": 10,
+  "value": 3,
+  "theme": "抗力と動力",
+  "statement": {
+   "tex": "前面投影面積 $2.2\\,\\mathrm{m^2}$、抗力係数 $0.28$ の車が、空気（$1.2\\,\\mathrm{kg/m^3}$）の中を走る。\\begin{enumerate}\\item $100\\,\\mathrm{km/h}$ での空気抵抗 [N] を求めよ。\\item そのとき空気抵抗に使われる動力 [kW] を求めよ。\\item 速さを $1.2$ 倍にすると、その動力は何倍になるか。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $285\\,\\mathrm N$　(2) $7.92\\,\\mathrm{kW}$　(3) $1.73$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$V=27.8\\,\\mathrm{m/s}$。$D=0.28\\times\\frac12\\times1.2\\times27.8^2\\times2.2=285\\,\\mathrm N$、$P=DV=7.92\\,\\mathrm{kW}$。$1.2^3=1.728$ 倍。"
+   }
+  ],
+  "idea": {
+   "tex": "$D=C_D\\cdot\\frac12\\rho V^2S$。動力は速さの3乗に比例する。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) D [N]：≈285\n(2) P [kW]：≈7.92\n(3) ≈1.73倍"
+  },
+  "tags": [
+   "流体",
+   "抗力",
+   "動力"
+  ],
+  "technique_main": "抗力と揚力",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "flow",
+   "p": {
+    "v": "visc",
+    "sh": "foil",
+    "Re": 150,
+    "D": 14,
+    "wall": 0
+   },
+   "t": "流線形と円柱の抗力係数の違いを見られます（低いレイノルズ数の流れ）。"
+  }
+ },
+ {
+  "id": "F-VIS-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-13",
+  "level": 1,
+  "minutes": 12,
+  "value": 2,
+  "theme": "相似則",
+  "statement": {
+   "tex": "長さが実物の $1/5$ の模型で、水中を $4.0\\,\\mathrm{m/s}$ で進む潜水艇の抗力を調べる。模型も同じ水の中で使う。\\begin{enumerate}\\item レイノルズ数を合わせるための模型の速さ [m/s] を求めよ。\\item そのとき、実物の抗力は模型の抗力の何倍か。\\item 水面の波が問題になる船では、フルード数 $V/\\sqrt{gL}$ を合わせる。そのときの模型の速さ [m/s] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $20\\,\\mathrm{m/s}$　(2) $1$ 倍　(3) $1.79\\,\\mathrm{m/s}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$VL$ を同じにするので $4.0\\times5=20\\,\\mathrm{m/s}$。抗力の比は $\\left(\\dfrac{4}{20}\\right)^2\\times5^2=1$。フルード数では $V\\propto\\sqrt L$ なので $4.0/\\sqrt5=1.79\\,\\mathrm{m/s}$。2つの無次元数は、同じ水では同時に合わせられない。"
+   }
+  ],
+  "idea": {
+   "tex": "無次元数が等しければ、抗力係数も等しい。抗力は $\\rho V^2L^2$ に比例する。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) V [m/s]：20\n(2) 1倍\n(3) V [m/s]：≈1.79"
+  },
+  "tags": [
+   "流体",
+   "相似則",
+   "レイノルズ数",
+   "無次元数"
+  ],
+  "technique_main": "無次元数と相似",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "F-VIS-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-13",
+  "level": 2,
+  "minutes": 15,
+  "value": 2,
+  "theme": "球の沈む速さ",
+  "statement": {
+   "tex": "直径 $d$、密度 $\\rho_s$ の小球が、粘度 $\\mu$、密度 $\\rho$ の液体の中を一定の速さで沈む。抗力はストークスの式 $3\\pi\\mu dV$ で表せる。\\begin{enumerate}\\item 沈む速さを求めよ。\\item 抗力係数（基準の面積は球の投影面積）を $Re=\\rho Vd/\\mu$ で表せ。\\item 直径を2倍にすると、沈む速さは何倍か。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{(\\rho_s-\\rho)gd^2}{18\\mu}$　(2) $\\dfrac{24}{Re}$　(3) $4$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\dfrac\\pi6d^3(\\rho_s-\\rho)g=3\\pi\\mu dV$ より (1)。$C_D=\\dfrac{3\\pi\\mu dV}{\\frac12\\rho V^2\\cdot\\frac\\pi4d^2}=\\dfrac{24\\mu}{\\rho Vd}=\\dfrac{24}{Re}$。速さは $d^2$ に比例して $4$ 倍。この式が使えるのは $Re$ がおよそ $1$ より小さいとき。"
+   }
+  ],
+  "idea": {
+   "tex": "重さ＝浮力＋抗力。（答えの入力では $Re$ を R と書く。）"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) V：(ρ_s-ρ)g d^2/(18μ)\n(2) C：24/R\n(3) 4倍"
+  },
+  "tags": [
+   "流体",
+   "ストークスの法則",
+   "終端速度"
+  ],
+  "technique_main": "抗力と揚力",
+  "technique_support": [
+   "静水圧と浮力",
+   "自由体図と力の釣り合い"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "F-VIS-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-13",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "円柱まわりの理想流",
+  "statement": {
+   "tex": "速さ $U$ の一様流の中に、半径 $R$ の円柱が置かれている。粘性を無視した流れでは、表面の流速の大きさは $2U|\\sin\\theta|$（$\\theta$ は前のよどみ点からの角度）である。\\begin{enumerate}\\item 表面の圧力係数 $C_p$ を $\\theta$ で表せ。\\item $C_p$ の最小値を求めよ。\\item 表面の圧力が、離れた所の圧力と等しくなる $\\theta$ [°]（$0^\\circ$ と $90^\\circ$ の間）を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $1-4\\sin^2\\theta$　(2) $-3$　(3) $30^\\circ$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$C_p=1-4\\sin^2\\theta$。真横（$90^\\circ$）で $-3$。$\\sin\\theta=\\frac12$ より $30^\\circ$。前後が対称なので抗力は $0$ になるが、実際の流れでは後ろではがれて圧力が戻らず、抗力が生じる。"
+   }
+  ],
+  "idea": {
+   "tex": "ベルヌーイの定理から $C_p=1-(V/U)^2$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) C_p：1-4sin(θ)^2\n(2) -3\n(3) θ [°]：30"
+  },
+  "tags": [
+   "流体",
+   "ポテンシャル流れ",
+   "圧力係数"
+  ],
+  "technique_main": "理想流体の重ね合わせ",
+  "technique_support": [
+   "連続の式とベルヌーイの定理"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "flow",
+   "p": {
+    "v": "pot",
+    "el": "cyl",
+    "U": 10,
+    "G": 0
+   }
+  }
+ },
+ {
+  "id": "F-VIS-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-13",
+  "level": 4,
+  "minutes": 20,
+  "value": 2,
+  "theme": "マグヌス効果",
+  "statement": {
+   "tex": "速さ $U$ の一様流（密度 $\\rho$）の中で、半径 $R$ の長い円柱が回り、まわりに循環 $\\Gamma$ が生じている。粘性は無視する。\\begin{enumerate}\\item 単位長さあたりの揚力の大きさを求めよ。\\item 2つのよどみ点が円柱の表面で1つに重なる循環の大きさを求めよ。\\item そのときの揚力係数（基準の長さは直径 $2R$）を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\rho U\\Gamma$　(2) $4\\pi UR$　(3) $4\\pi$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "クッタ・ジュコーフスキーの定理から $L=\\rho U\\Gamma$。よどみ点は $2U\\sin\\theta=\\dfrac\\Gamma{2\\pi R}$、$\\sin\\theta=\\dfrac\\Gamma{4\\pi UR}$。これが $1$ になるとき重なる。$C_L=\\dfrac{\\rho U\\cdot4\\pi UR}{\\frac12\\rho U^2\\cdot2R}=4\\pi$。これより強い循環では、よどみ点が円柱から離れる。"
+   }
+  ],
+  "idea": {
+   "tex": "表面の流速は、循環のないときの $2U\\sin\\theta$ に $\\dfrac\\Gamma{2\\pi R}$ を重ねたもの。$0$ になる点を探す。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) L：ρUΓ\n(2) Γ：4πUR\n(3) 4π"
+  },
+  "tags": [
+   "流体",
+   "循環",
+   "揚力",
+   "よどみ点"
+  ],
+  "technique_main": "理想流体の重ね合わせ",
+  "technique_support": [
+   "抗力と揚力"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "flow",
+   "p": {
+    "v": "pot",
+    "el": "cyl",
+    "U": 3,
+    "G": 18.8
+   },
+   "t": "U = 3 m/s、R = 0.5 m で、2つのよどみ点が重なる循環（4πUR ≒ 18.8 m²/s）の流れを見られます。"
+  }
+ }
+]

@@ -1,0 +1,338 @@
+[
+ {
+  "id": "C-CTL-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-16",
+  "level": 0,
+  "minutes": 8,
+  "value": 3,
+  "theme": "一次遅れ系",
+  "statement": {
+   "tex": "伝達関数 $G(s)=\\dfrac{4}{2s+1}$ の系に、大きさ $1$ のステップ入力を加える。\\begin{enumerate}\\item 十分時間がたったときの出力を求めよ。\\item 時定数 [s] を求めよ。\\item 出力が最終値の $95\\,\\%$ になる時刻 [s] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $4$　(2) $2\\,\\mathrm s$　(3) $5.99\\,\\mathrm s$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$K=4$、$T=2\\,\\mathrm s$。$1-e^{-t/2}=0.95$ より $t=2\\ln20=5.99\\,\\mathrm s$（約 $3T$）。"
+   }
+  ],
+  "idea": {
+   "tex": "標準形 $\\dfrac K{Ts+1}$ と見比べる。ステップ応答は $K(1-e^{-t/T})$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) 4\n(2) T [s]：2\n(3) t [s]：≈5.99"
+  },
+  "tags": [
+   "制御",
+   "伝達関数",
+   "時定数"
+  ],
+  "technique_main": "伝達関数と過渡応答",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "C-CTL-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-16",
+  "level": 1,
+  "minutes": 12,
+  "value": 3,
+  "theme": "二次遅れ系",
+  "statement": {
+   "tex": "伝達関数 $G(s)=\\dfrac{25}{s^2+6s+25}$ の系のステップ応答について答えよ。\\begin{enumerate}\\item 固有角振動数 [rad/s] を求めよ。\\item 減衰比を求めよ。\\item 行き過ぎ量（最終値に対する割合）[%] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $5\\,\\mathrm{rad/s}$　(2) $0.6$　(3) $9.48\\,\\%$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\omega_n=5$、$2\\zeta\\omega_n=6$ より $\\zeta=0.6$。$\\exp(-\\pi\\times0.6/0.8)=e^{-2.356}=0.0948$。機械の振動の減衰比と同じ量である。"
+   }
+  ],
+  "idea": {
+   "tex": "標準形 $\\dfrac{\\omega_n^2}{s^2+2\\zeta\\omega_ns+\\omega_n^2}$。行き過ぎ量は $\\exp\\left(-\\dfrac{\\pi\\zeta}{\\sqrt{1-\\zeta^2}}\\right)$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) ω [rad/s]：5\n(2) ζ：0.6\n(3) [%]：≈9.48"
+  },
+  "tags": [
+   "制御",
+   "減衰比",
+   "行き過ぎ量"
+  ],
+  "technique_main": "伝達関数と過渡応答",
+  "technique_support": [
+   "減衰比と対数減衰率"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "vib",
+   "p": {
+    "v": "one",
+    "mode": "step",
+    "m": 1,
+    "k": 25,
+    "c": 6,
+    "F": 1
+   },
+   "t": "同じ式の、ばね・質量・減衰の系（m = 1、c = 6、k = 25）のステップ応答を見られます。"
+  }
+ },
+ {
+  "id": "C-CTL-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-16",
+  "level": 1,
+  "minutes": 12,
+  "value": 3,
+  "theme": "フィードバックと定常偏差",
+  "statement": {
+   "tex": "制御対象 $\\dfrac1{5s+1}$ に、比例制御 $K$ の直結フィードバック（単一フィードバック）を施す。\\begin{enumerate}\\item 閉ループの時定数を $K$ で表せ。\\item ステップ目標値に対する定常偏差を $K$ で表せ。\\item 定常偏差を $5\\,\\%$ にする $K$ を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac5{1+K}$　(2) $\\dfrac1{1+K}$　(3) $19$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\dfrac K{5s+1+K}=\\dfrac{K/(1+K)}{\\frac5{1+K}s+1}$。定常偏差は $1-\\dfrac K{1+K}=\\dfrac1{1+K}$。$0.05$ とすると $K=19$。比例制御だけでは偏差を $0$ にできず、積分動作を加える。"
+   }
+  ],
+  "idea": {
+   "tex": "閉ループ伝達関数は $\\dfrac{KG}{1+KG}$。$s=0$ で最終値、分母で速さがわかる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) T：5/(1+K)\n(2) 1/(1+K)\n(3) K：19"
+  },
+  "tags": [
+   "制御",
+   "フィードバック",
+   "定常偏差"
+  ],
+  "technique_main": "フィードバックの効果と定常偏差",
+  "technique_support": [
+   "伝達関数と過渡応答"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "C-CTL-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-16",
+  "level": 2,
+  "minutes": 15,
+  "value": 3,
+  "theme": "ラウスの安定判別",
+  "statement": {
+   "tex": "開ループ伝達関数 $\\dfrac K{s(s+2)(s+4)}$ の単一フィードバック系がある（$K>0$）。\\begin{enumerate}\\item 閉ループの特性方程式の定数項以外の係数を、$s^2$、$s^1$ の順に求めよ（$s^3$ の係数は $1$）。\\item 安定であるための $K$ の範囲を求めよ。\\item 安定限界での、振動の角振動数 [rad/s] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $6,\\ 8$　(2) $0<K<48$　(3) $2\\sqrt2\\,\\mathrm{rad/s}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$s^3+6s^2+8s+K=0$。$6\\times8>K$ より $0<K<48$。限界では $s=j\\omega$ を入れて実部・虚部を $0$ とすると $-\\omega^3+8\\omega=0$、$\\omega=2\\sqrt2$。"
+   }
+  ],
+  "idea": {
+   "tex": "3次の特性方程式 $s^3+a_2s^2+a_1s+a_0=0$ が安定である条件は、係数がすべて正で $a_2a_1>a_0$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) s^2：6 ; s^1：8\n(2) 0<K<48\n(3) ω [rad/s]：2sqrt(2)"
+  },
+  "tags": [
+   "制御",
+   "安定判別",
+   "ラウスの方法"
+  ],
+  "technique_main": "安定判別（ラウス・位相余裕）",
+  "technique_support": [
+   "フィードバックの効果と定常偏差"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "C-CTL-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-16",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "位相余裕",
+  "statement": {
+   "tex": "開ループ伝達関数 $L(s)=\\dfrac{K}{s(s+1)}$ の単一フィードバック系がある。\\begin{enumerate}\\item ゲイン交差角振動数が $\\omega_c=1\\,\\mathrm{rad/s}$ となる $K$ を求めよ。\\item そのときの位相余裕 [°] を求めよ。\\item そのときの閉ループの減衰比を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\sqrt2$　(2) $45^\\circ$　(3) $0.420$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$|L(j1)|=\\dfrac K{1\\cdot\\sqrt2}=1$ より $K=\\sqrt2$。位相は $-90^\\circ-45^\\circ=-135^\\circ$ で、余裕は $45^\\circ$。閉ループは $s^2+s+\\sqrt2$ なので $\\omega_n=2^{1/4}=1.189$、$\\zeta=\\dfrac1{2\\omega_n}=0.420$。「減衰比 ≒ 位相余裕/100」という目安とも合う。"
+   }
+  ],
+  "idea": {
+   "tex": "ゲインが $1$ になる角振動数での位相が、$-180^\\circ$ からどれだけ余裕があるかを見る。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) K：sqrt(2)\n(2) [°]：45\n(3) ζ：≈0.420 (1%)"
+  },
+  "tags": [
+   "制御",
+   "ボード線図",
+   "位相余裕"
+  ],
+  "technique_main": "安定判別（ラウス・位相余裕）",
+  "technique_support": [
+   "周波数応答と共振"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "C-CTL-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-16",
+  "level": 4,
+  "minutes": 20,
+  "value": 2,
+  "theme": "位置決めの PD 制御",
+  "statement": {
+   "tex": "質量 $M$ の台車（摩擦なし）を、目標位置 $r$ に対して力 $f=K_p(r-x)-K_d\\dot x$ で動かす。\\begin{enumerate}\\item 閉ループの固有角振動数を求めよ。\\item 減衰比を $K_p,K_d,M$ で表せ。\\item 一定の外力 $D$ が台車に加わるときの、定常の位置のずれを求めよ。\\item $M=2.0\\,\\mathrm{kg}$ で、$\\omega_n=10\\,\\mathrm{rad/s}$、$\\zeta=0.70$ にする $K_p$ [N/m] と $K_d$ [N·s/m] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\sqrt{K_p/M}$　(2) $\\dfrac{K_d}{2\\sqrt{MK_p}}$　(3) $\\dfrac D{K_p}$　(4) $K_p=200$、$K_d=28$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$M\\ddot x+K_d\\dot x+K_px=K_pr$。よって $\\omega_n=\\sqrt{K_p/M}$、$\\zeta=\\dfrac{K_d}{2\\sqrt{MK_p}}$。外力 $D$ では、止まった状態で $K_p(r-x)+D=0$ から、ずれは $D/K_p$。$K_p=2\\times100=200$、$K_d=2\\times0.7\\times\\sqrt{2\\times200}=28$。制御は、見えないばねと減衰器を作ることに当たる。"
+   }
+  ],
+  "idea": {
+   "tex": "運動方程式を書くと、ばね $K_p$ と減衰器 $K_d$ を付けた質量と同じ形になる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) ω：sqrt(K_p/M)\n(2) ζ：K_d/(2sqrt(M K_p))\n(3) D/K_p\n(4) K_p：200 ; K_d：28"
+  },
+  "tags": [
+   "制御",
+   "PD制御",
+   "減衰比",
+   "設計"
+  ],
+  "technique_main": "フィードバックの効果と定常偏差",
+  "technique_support": [
+   "伝達関数と過渡応答",
+   "固有振動数（等価な質量とばね）"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "vib",
+   "p": {
+    "v": "one",
+    "mode": "step",
+    "m": 2,
+    "k": 200,
+    "c": 28,
+    "F": 200
+   },
+   "t": "制御を、ばね 200 N/m・減衰 28 N·s/m に置きかえたステップ応答を見られます。"
+  }
+ }
+]

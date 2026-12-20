@@ -1,0 +1,336 @@
+[
+ {
+  "id": "D-KIN-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-02",
+  "level": 0,
+  "minutes": 5,
+  "value": 3,
+  "theme": "歯車の速度比",
+  "statement": {
+   "tex": "歯数 $z_1=20$ の歯車が $1200\\,\\mathrm{rpm}$ で回り、歯数 $z_2=50$ の歯車とかみ合っている。$z_2$ と同じ軸に固定された歯数 $z_3=18$ の歯車が、歯数 $z_4=72$ の歯車とかみ合う。\\begin{enumerate}\\item 出力軸（$z_4$）の回転数 [rpm] を求めよ。\\item 損失がないとき、出力軸のトルクは入力軸の何倍か。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $120\\,\\mathrm{rpm}$　(2) $10$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$n=1200\\times\\dfrac{20}{50}\\times\\dfrac{18}{72}=120\\,\\mathrm{rpm}$。動力 $T\\omega$ が保たれるので、トルクは回転数の比の逆数で $1200/120=10$ 倍。"
+   }
+  ],
+  "idea": {
+   "tex": "かみ合う歯車は「歯数 × 回転数」が等しい。同じ軸の歯車は回転数が等しい。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) n [rpm]：120\n(2) 10倍"
+  },
+  "tags": [
+   "歯車",
+   "速度比"
+  ],
+  "technique_main": "歯車列の速度比",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "D-KIN-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-02",
+  "level": 1,
+  "minutes": 8,
+  "value": 2,
+  "theme": "自由度",
+  "statement": {
+   "tex": "平面機構の自由度は、節（固定節を含む）の数を $n$、回り対偶・すべり対偶の数を $j$ とすると $F=3(n-1)-2j$ で表せる。次の機構の自由度を求めよ。\\begin{enumerate}\\item 4節リンク機構（$n=4,\\ j=4$）\\item スライダ・クランク機構（クランク・連接棒・ピストン・シリンダ台）\\item 5節リンク機構（5本のリンクが環状につながる）\\item 4節リンクに、向かい合うリンクの中点どうしを結ぶリンクを1本足したもの\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) 1　(2) 1　(3) 2　(4) 0"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "(1) $3\\cdot3-2\\cdot4=1$。(2) 節 4、対偶は回り 3・すべり 1 で同じく $1$。(3) $3\\cdot4-2\\cdot5=2$：動きを決めるには2つのモータが要る。(4) 節が 5、対偶は両端の 2 つが増えて 6 なので $3\\cdot4-2\\cdot6=0$：動けない骨組みになる。"
+   }
+  ],
+  "idea": {
+   "tex": "節の数には動かない台も含める。すべり対偶も1つと数える。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) 1\n(2) 1\n(3) 2\n(4) 0"
+  },
+  "tags": [
+   "機構",
+   "自由度",
+   "リンク"
+  ],
+  "technique_main": "機構の幾何（ループの式）",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "D-KIN-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-02",
+  "level": 1,
+  "minutes": 12,
+  "value": 3,
+  "theme": "4節リンクの回転条件",
+  "statement": {
+   "tex": "4節リンク機構の固定節の長さが $120$、原動節が $40$、従動節が $90$（単位 mm）である。中間節の長さを $b$ とする。原動節が1回転できるための $b$ の範囲を求めよ（境界を含む）。"
+  },
+  "answer": {
+   "tex": "$70\\le b\\le170$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "原動節が1回転すると、$A$ と $D$ の距離は $120-40=80$ から $120+40=160$ まで変わる。中間節 $b$ と従動節 $90$ で三角形を作れる（一直線も含む）条件は、距離 $s$ に対して $|b-90|\\le s\\le b+90$。すべての $s$ で成り立つには \\[ |b-90|\\le80,\\qquad b+90\\ge160. \\] よって $10\\le b\\le170$ かつ $b\\ge70$、すなわち $70\\le b\\le170$。グラスホフの定理（最短 $40$ ＋最長 ≦ 残りの和）からも同じ結果になる。"
+   }
+  ],
+  "idea": {
+   "tex": "原動節の先端 $A$ と、従動節の支点 $D$ の距離が、1回転のあいだにどう変わるかを考える。中間節と従動節で、その距離をいつもつなげることが条件。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "70<=b<=170"
+  },
+  "tags": [
+   "機構",
+   "リンク",
+   "グラスホフの定理"
+  ],
+  "technique_main": "機構の幾何（ループの式）",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "mech",
+   "p": {
+    "m": "fourbar",
+    "a": 0.4,
+    "b": 1.1,
+    "c": 0.9,
+    "d": 1.2
+   },
+   "t": "0.4・1.1・0.9・1.2 m のリンクで、原動節が1回転することを確かめられます。"
+  }
+ },
+ {
+  "id": "D-KIN-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-02",
+  "level": 2,
+  "minutes": 15,
+  "value": 3,
+  "theme": "スライダ・クランクの運動",
+  "statement": {
+   "tex": "クランク半径 $r$、連接棒の長さ $l$ のスライダ・クランク機構で、クランクが一定の角速度 $\\omega$ で回る。ピストンは、クランク軸の中心を通る直線の上を動く。\\begin{enumerate}\\item 上死点（クランクと連接棒が一直線に伸びた位置）でのピストンの加速度の大きさを、厳密に求めよ。\\item $r=30\\,\\mathrm{mm}$、$l=100\\,\\mathrm{mm}$、$6000\\,\\mathrm{rpm}$ のとき、その値 [m/s²] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $r\\omega^2\\left(1+\\dfrac rl\\right)$　(2) $1.54\\times10^4\\,\\mathrm{m/s^2}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\theta$ が小さいとき $x\\simeq r\\left(1-\\dfrac{\\theta^2}2\\right)+l-\\dfrac{r^2\\theta^2}{2l}$ なので、$\\ddot x=-\\omega^2\\left(r+\\dfrac{r^2}l\\right)$。よって大きさは $r\\omega^2(1+r/l)$。$\\omega=628\\,\\mathrm{rad/s}$ より $0.03\\times628^2\\times1.3=1.54\\times10^4\\,\\mathrm{m/s^2}$（重力加速度の約 1570 倍）。"
+   }
+  ],
+  "idea": {
+   "tex": "変位 $x=r\\cos\\theta+\\sqrt{l^2-r^2\\sin^2\\theta}$ を2回微分して $\\theta=0$ とする。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) a：rω^2(1+r/l)\n(2) a [m/s^2]：≈15400"
+  },
+  "tags": [
+   "機構",
+   "スライダ・クランク",
+   "加速度"
+  ],
+  "technique_main": "機構の幾何（ループの式）",
+  "technique_support": [
+   "瞬間中心と速度の合成"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "mech",
+   "p": {
+    "m": "slider",
+    "r": 0.3,
+    "l": 1,
+    "w": 6
+   },
+   "t": "寸法の比が同じ模型（r = 0.3 m、l = 1 m）で、加速度の最大と公式を比べられます。"
+  }
+ },
+ {
+  "id": "D-KIN-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-02",
+  "level": 2,
+  "minutes": 12,
+  "value": 2,
+  "theme": "瞬間中心",
+  "statement": {
+   "tex": "長さ $2.0\\,\\mathrm m$ のはしごが、鉛直な壁と水平な床に両端を付けたまま滑り落ちている。はしごと床のなす角が $60^\\circ$ のとき、床の端は $0.50\\,\\mathrm{m/s}$ で壁から遠ざかっていた。\\begin{enumerate}\\item はしごの角速度の大きさ [rad/s] を求めよ。\\item 壁の端が下がる速さ [m/s] を求めよ。\\item はしごの中点の速さ [m/s] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $0.289\\,\\mathrm{rad/s}$　(2) $0.289\\,\\mathrm{m/s}$　(3) $0.289\\,\\mathrm{m/s}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "瞬間中心は、床の端の真上と壁の端の真横の交点。床の端からの距離は $2\\sin60^\\circ=1.732\\,\\mathrm m$ なので $\\omega=0.50/1.732=0.289\\,\\mathrm{rad/s}$。壁の端からの距離は $2\\cos60^\\circ=1.0\\,\\mathrm m$ で $0.289\\,\\mathrm{m/s}$。中点から瞬間中心までは、長方形の対角線の半分で $1.0\\,\\mathrm m$、やはり $0.289\\,\\mathrm{m/s}$。"
+   }
+  ],
+  "idea": {
+   "tex": "両端の速度の向きに垂直な線の交点が瞬間中心。どの点の速さも「瞬間中心からの距離 × 角速度」。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) ω [rad/s]：≈0.289\n(2) v [m/s]：≈0.289\n(3) v [m/s]：≈0.289"
+  },
+  "tags": [
+   "機構",
+   "瞬間中心",
+   "速度"
+  ],
+  "technique_main": "瞬間中心と速度の合成",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "D-KIN-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-02",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "遊星歯車",
+  "statement": {
+   "tex": "太陽歯車（歯数 $z_s$）、遊星歯車（歯数 $z_p$）、内歯車（歯数 $z_r$）、腕からなる遊星歯車機構がある。3つの歯車のモジュールは等しい。内歯車を固定し、太陽歯車を角速度 $\\omega_s$ で回す。\\begin{enumerate}\\item $z_r$ を $z_s,z_p$ で表せ。\\item 腕の角速度を $\\omega_s,z_s,z_r$ で表せ。\\item $z_s=24$、$z_p=18$、$\\omega_s=8\\,\\mathrm{rad/s}$ のとき、腕の角速度 [rad/s] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $z_s+2z_p$　(2) $\\dfrac{z_s}{z_s+z_r}\\omega_s$　(3) $2.29\\,\\mathrm{rad/s}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "半径の関係 $r_r=r_s+2r_p$ から $z_r=z_s+2z_p$。腕（角速度 $\\omega_c$）から見た角速度の比は、間の遊星歯車を通るので符号が反対で \\[ \\frac{\\omega_r-\\omega_c}{\\omega_s-\\omega_c}=-\\frac{z_s}{z_r}. \\] $\\omega_r=0$ とおくと $z_r\\omega_c=z_s(\\omega_s-\\omega_c)$、$\\omega_c=\\dfrac{z_s}{z_s+z_r}\\omega_s$。$z_r=60$ で $8\\times24/84=2.29\\,\\mathrm{rad/s}$。"
+   }
+  ],
+  "idea": {
+   "tex": "腕とともに回る座標から見ると、ふつうの歯車列になる。そこで速度比の式を立てる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) z_r：z_s+2z_p\n(2) ω：z_s ω_s/(z_s+z_r)\n(3) ω [rad/s]：≈2.29"
+  },
+  "tags": [
+   "歯車",
+   "遊星歯車",
+   "速度比"
+  ],
+  "technique_main": "歯車列の速度比",
+  "technique_support": [
+   "瞬間中心と速度の合成"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "mech",
+   "p": {
+    "m": "planet",
+    "zs": 24,
+    "zp": 18,
+    "w": 8
+   },
+   "t": "同じ歯数の遊星歯車で、腕の角速度を確かめられます。"
+  }
+ }
+]

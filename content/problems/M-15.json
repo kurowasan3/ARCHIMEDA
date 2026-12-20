@@ -1,0 +1,361 @@
+[
+ {
+  "id": "M-OPT-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-15",
+  "level": 0,
+  "minutes": 8,
+  "value": 3,
+  "theme": "安全率",
+  "statement": {
+   "tex": "降伏応力 $245\\,\\mathrm{MPa}$ の鋼の丸棒で、$30\\,\\mathrm{kN}$ の引張荷重を支える。\\begin{enumerate}\\item 安全率を $3$ とするときの許容応力 [MPa] を求めよ。\\item 必要な直径 [mm] を求めよ。\\item 直径を $25\\,\\mathrm{mm}$ にしたときの安全率を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $81.7\\,\\mathrm{MPa}$　(2) $21.6\\,\\mathrm{mm}$　(3) $4.01$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$245/3=81.7\\,\\mathrm{MPa}$。$A=30000/81.7=367\\,\\mathrm{mm^2}$、$d=\\sqrt{4A/\\pi}=21.6\\,\\mathrm{mm}$。$25\\,\\mathrm{mm}$ では $\\sigma=61.1\\,\\mathrm{MPa}$、$245/61.1=4.01$。"
+   }
+  ],
+  "idea": {
+   "tex": "許容応力 ＝ 降伏応力 ÷ 安全率。必要な断面積から直径を求める。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) σ [MPa]：≈81.7\n(2) d [mm]：≈21.6\n(3) ≈4.01"
+  },
+  "tags": [
+   "設計",
+   "安全率",
+   "応力"
+  ],
+  "technique_main": "強度設計と安全率",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "M-OPT-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-15",
+  "level": 1,
+  "minutes": 12,
+  "value": 2,
+  "theme": "材料の選び方",
+  "statement": {
+   "tex": "長さと幅が決まっていて、厚さだけを変えられる板状のはりを、決められた曲げ剛性で最も軽くしたい。密度を $\\rho$、縦弾性係数を $E$ とする。\\begin{enumerate}\\item 質量は $\\rho$ と $E$ の組み合わせ $\\rho E^{n}$ に比例する。$n$ を求めよ。\\item 鋼（$E=206\\,\\mathrm{GPa}$、$\\rho=7850$）のはりをアルミ合金（$69\\,\\mathrm{GPa}$、$2700\\,\\mathrm{kg/m^3}$）に替えると、質量は何倍になるか。\\item 引張だけを受ける棒で、伸びを決められた値にする場合は、アルミ合金の質量は鋼の何倍か。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $-\\frac13$　(2) $0.495$ 倍　(3) $1.03$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$t\\propto E^{-1/3}$、質量 $\\propto\\rho t=\\rho E^{-1/3}$。比は $\\dfrac{2700}{7850}\\left(\\dfrac{206}{69}\\right)^{1/3}=0.495$。引張では断面積 $\\propto1/E$ なので $\\dfrac{2700}{7850}\\cdot\\dfrac{206}{69}=1.03$ で、軽くならない。荷重のかかり方で、良い材料が変わる。"
+   }
+  ],
+  "idea": {
+   "tex": "曲げ剛性 $EI\\propto Et^3$ を一定にして、厚さ $t$ を消去する。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) n：-1/3\n(2) ≈0.495倍\n(3) ≈1.03倍"
+  },
+  "tags": [
+   "設計",
+   "材料選択",
+   "軽量化"
+  ],
+  "technique_main": "材料指標による選択",
+  "technique_support": [
+   "たわみの計算と重ね合わせ"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "opt",
+   "p": {
+    "v": "des",
+    "d0": "beam",
+    "b": 40,
+    "h": 60,
+    "mat": "al"
+   },
+   "t": "鋼とアルミ合金のはりを、比較の表に並べて比べられます。"
+  }
+ },
+ {
+  "id": "M-OPT-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-15",
+  "level": 2,
+  "minutes": 15,
+  "value": 3,
+  "theme": "経済的な管径",
+  "statement": {
+   "tex": "内径 $D$ の配管の年間費用が、管の費用 $aD$ と、ポンプの電力費 $\\dfrac b{D^5}$ の和で表せる（$a,b>0$）。\\begin{enumerate}\\item 費用が最小になる $D$ を求めよ。\\item そのとき、管の費用は電力費の何倍か。\\item 流量が2倍になると、$b$ は $8$ 倍になる。最適な内径は何倍になるか。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\left(\\dfrac{5b}a\\right)^{1/6}$　(2) $5$ 倍　(3) $\\sqrt2$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$a-\\dfrac{5b}{D^6}=0$ より $D^6=\\dfrac{5b}a$。このとき $aD=\\dfrac{5b}{D^5}$ なので管の費用は電力費の $5$ 倍。$8^{1/6}=\\sqrt2$ 倍。流量が2倍で断面積も2倍、つまり最適な流速はほとんど変わらない。"
+   }
+  ],
+  "idea": {
+   "tex": "$D$ で微分して $0$ とおく。2つの項の比は、指数の比で決まる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) D：(5b/a)^(1/6)\n(2) 5倍\n(3) sqrt(2)"
+  },
+  "tags": [
+   "設計",
+   "最適化",
+   "管路"
+  ],
+  "technique_main": "制約つきの最小化と感度",
+  "technique_support": [
+   "管の圧力損失"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "opt",
+   "p": {
+    "v": "des",
+    "d0": "pipe",
+    "Q": 60,
+    "L": 200,
+    "d": 100
+   },
+   "t": "管の費用と電力費の和が最小になる内径を探せます（管の費用は内径の 1.3 乗に比例する設定）。"
+  }
+ },
+ {
+  "id": "M-OPT-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-15",
+  "level": 3,
+  "minutes": 20,
+  "value": 2,
+  "theme": "制約つきの最適化",
+  "statement": {
+   "tex": "直径 $d$ の丸太から、幅 $b$、高さ $h$ の長方形断面のはりを切り出す（$b^2+h^2=d^2$）。\\begin{enumerate}\\item 曲げ応力に対して最も強い（$bh^2$ が最大の）とき、$h/b$ を求めよ。\\item たわみに対して最も固い（$bh^3$ が最大の）とき、$h/b$ を求めよ。\\item (1) のはりの断面係数は、丸太のままの断面係数 $\\dfrac{\\pi d^3}{32}$ の何倍か。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\sqrt2$　(2) $\\sqrt3$　(3) $0.653$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\ln(b^ph^q)$ に未定乗数法を使うと $\\dfrac pb=2\\lambda b$、$\\dfrac qh=2\\lambda h$ で $\\dfrac{h^2}{b^2}=\\dfrac qp$。(1) は $\\sqrt2$、(2) は $\\sqrt3$。(1) では $b=d/\\sqrt3$、$h=d\\sqrt{2/3}$、$Z=\\dfrac{bh^2}6=\\dfrac{d^3}{9\\sqrt3}=0.0642d^3$。$\\dfrac\\pi{32}d^3=0.0982d^3$ の $0.653$ 倍。"
+   }
+  ],
+  "idea": {
+   "tex": "$b^2+h^2=d^2$ のもとで $b^ph^q$ が最大になるのは $b^2:h^2=p:q$ のとき（ラグランジュの未定乗数法）。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) h/b：sqrt(2)\n(2) h/b：sqrt(3)\n(3) ≈0.653倍"
+  },
+  "tags": [
+   "設計",
+   "最適化",
+   "断面"
+  ],
+  "technique_main": "制約つきの最小化と感度",
+  "technique_support": [
+   "曲げ応力と断面二次モーメント"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "M-OPT-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-15",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "はりの軽量設計",
+  "statement": {
+   "tex": "両端支持のはり（スパン $L=1.0\\,\\mathrm m$、中央荷重 $P=5.0\\,\\mathrm{kN}$、鋼 $E=206\\,\\mathrm{GPa}$、降伏応力 $245\\,\\mathrm{MPa}$）を、長方形断面で最も軽くしたい。条件は、たわみ $3.0\\,\\mathrm{mm}$ 以下、安全率 $2$ 以上、$h\\le4b$ とする。$h=4b$ としたとき、\\begin{enumerate}\\item 強さの条件から必要な $h$ [mm] を求めよ。\\item たわみの条件から必要な $h$ [mm] を求めよ。\\item 断面積 [mm²] の最小値を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $62.6\\,\\mathrm{mm}$　(2) $53.3\\,\\mathrm{mm}$　(3) $979\\,\\mathrm{mm^2}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$M=\\dfrac{PL}4=1.25\\times10^6\\,\\mathrm{N\\,mm}$、許容応力 $122.5\\,\\mathrm{MPa}$。$\\dfrac{6M}{bh^2}=\\dfrac{24M}{h^3}\\le122.5$ より $h\\ge62.6$。$\\dfrac{PL^3}{48EI}\\le3$ から $I=\\dfrac{h^4}{48}\\ge\\dfrac{5000\\times10^9}{48\\times206000\\times3}$、$h\\ge53.3$。強さの条件が決め手で、$A=h^2/4=979\\,\\mathrm{mm^2}$（約 $7.7\\,\\mathrm{kg}$）。"
+   }
+  ],
+  "idea": {
+   "tex": "$b=h/4$ を入れると、どちらの条件も $h$ だけの式になる。厳しいほうが設計を決める。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) h [mm]：≈62.6 (1%)\n(2) h [mm]：≈53.3 (1%)\n(3) A [mm^2]：≈979"
+  },
+  "tags": [
+   "設計",
+   "最適化",
+   "たわみ",
+   "制約"
+  ],
+  "technique_main": "制約つきの最小化と感度",
+  "technique_support": [
+   "たわみの計算と重ね合わせ"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "opt",
+   "p": {
+    "v": "des",
+    "d0": "beam",
+    "L": 1000,
+    "P": 5000,
+    "b": 40,
+    "h": 60,
+    "dmax": 3,
+    "sf": 2,
+    "mat": "steel"
+   },
+   "t": "「最適な設計を探す」を押すと、同じ答えにたどり着くかを確かめられます。"
+  }
+ },
+ {
+  "id": "M-OPT-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-15",
+  "level": 4,
+  "minutes": 20,
+  "value": 1,
+  "theme": "3本トラスの全応力設計",
+  "statement": {
+   "tex": "天井の2点から、鉛直と角 $\\theta$ をなす同じ2本の棒で、下の節点を支える。節点は天井から鉛直に $H$ だけ下にあり、鉛直荷重 $P$ を受ける。許容応力を $\\sigma_a$、密度を $\\rho$ とし、$\\theta$ を変えられる。\\begin{enumerate}\\item 棒を許容応力ちょうどまで使うとき、2本の質量の合計を求めよ。\\item 質量が最小になる $\\theta$ [°] を求めよ。\\item 節点の鉛直変位を、縦弾性係数 $E$ を使って表せ（(1) の設計）。\\item 荷重が水平に $P$ のときの質量の合計が最小になる $\\theta$ [°] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{\\rho PH}{\\sigma_a\\cos^2\\theta}$　(2) $0^\\circ$　(3) $\\dfrac{\\sigma_aH}{E\\cos^2\\theta}$　(4) $45^\\circ$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "棒の力は $\\dfrac P{2\\cos\\theta}$、断面積 $\\dfrac P{2\\sigma_a\\cos\\theta}$、長さ $\\dfrac H{\\cos\\theta}$。2本で $\\dfrac{\\rho PH}{\\sigma_a\\cos^2\\theta}$、$\\theta=0$（まっすぐつるす）が最小。棒の伸び $\\dfrac{\\sigma_aH}{E\\cos\\theta}$ は節点の変位の $\\cos\\theta$ 倍なので $\\delta=\\dfrac{\\sigma_aH}{E\\cos^2\\theta}$。水平荷重では棒の力が $\\dfrac P{2\\sin\\theta}$ で、質量は $\\dfrac{\\rho PH}{\\sigma_a\\sin\\theta\\cos\\theta}=\\dfrac{2\\rho PH}{\\sigma_a\\sin2\\theta}$、$45^\\circ$ で最小。"
+   }
+  ],
+  "idea": {
+   "tex": "棒の力は釣り合いから、断面積は許容応力から、長さは $H/\\cos\\theta$ から決まる。（答えの入力では $\\sigma_a$ を σ と書く。）"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) m：ρPH/(σ cos(θ)^2)\n(2) 0\n(3) δ：σ H/(E cos(θ)^2)\n(4) 45"
+  },
+  "tags": [
+   "設計",
+   "トラス",
+   "軽量化"
+  ],
+  "technique_main": "制約つきの最小化と感度",
+  "technique_support": [
+   "自由体図と力の釣り合い",
+   "フックの法則と伸び"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "opt",
+   "p": {
+    "v": "top",
+    "cs": "cant",
+    "vol": 25,
+    "rm": 1.6
+   },
+   "t": "横向きの力を受ける形の最適化で、45°に近い部材が現れることを見られます。"
+  }
+ }
+]

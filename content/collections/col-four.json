@@ -1,0 +1,81 @@
+{
+ "id": "col-four",
+ "schema": "archimeda.collection/1",
+ "title": "4力学の標準",
+ "description": "機械力学・材料力学・熱工学・流体工学の標準の問題をひととおり。",
+ "level": 0,
+ "order": 3,
+ "items": [
+  {
+   "id": "D-RIG-002"
+  },
+  {
+   "id": "D-RIG-003"
+  },
+  {
+   "id": "D-KIN-002"
+  },
+  {
+   "id": "D-KIN-003"
+  },
+  {
+   "id": "D-VIB-002"
+  },
+  {
+   "id": "D-VIB-003"
+  },
+  {
+   "id": "S-STR-002"
+  },
+  {
+   "id": "S-STR-003"
+  },
+  {
+   "id": "S-BEA-002"
+  },
+  {
+   "id": "S-BEA-003"
+  },
+  {
+   "id": "S-TOR-002"
+  },
+  {
+   "id": "S-TOR-003"
+  },
+  {
+   "id": "S-FEM-002"
+  },
+  {
+   "id": "T-THD-002"
+  },
+  {
+   "id": "T-THD-003"
+  },
+  {
+   "id": "T-HTR-002"
+  },
+  {
+   "id": "T-HTR-003"
+  },
+  {
+   "id": "T-HEX-002"
+  },
+  {
+   "id": "F-BER-002"
+  },
+  {
+   "id": "F-BER-003"
+  },
+  {
+   "id": "F-PIP-002"
+  },
+  {
+   "id": "F-VIS-002"
+  },
+  {
+   "id": "F-VIS-003"
+  }
+ ],
+ "visibility": "public",
+ "createdBy": "archimeda"
+}

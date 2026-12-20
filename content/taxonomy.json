@@ -1,0 +1,151 @@
+{
+ "schema": "archimeda.taxonomy/1",
+ "note": "分野ID（key）と idPrefix は一度決めたら変えない・再利用しない。並びは order。",
+ "subjects": [
+  {
+   "id": "D",
+   "name": "機械力学"
+  },
+  {
+   "id": "S",
+   "name": "材料力学"
+  },
+  {
+   "id": "T",
+   "name": "熱工学"
+  },
+  {
+   "id": "F",
+   "name": "流体工学"
+  },
+  {
+   "id": "M",
+   "name": "設計"
+  },
+  {
+   "id": "C",
+   "name": "制御・材料"
+  }
+ ],
+ "fields": [
+  {
+   "key": "D-01",
+   "subject": "機械力学",
+   "name": "剛体の力学",
+   "idPrefix": "D-RIG",
+   "order": 1
+  },
+  {
+   "key": "D-02",
+   "subject": "機械力学",
+   "name": "機構学",
+   "idPrefix": "D-KIN",
+   "order": 2
+  },
+  {
+   "key": "D-03",
+   "subject": "機械力学",
+   "name": "振動",
+   "idPrefix": "D-VIB",
+   "order": 3
+  },
+  {
+   "key": "S-04",
+   "subject": "材料力学",
+   "name": "応力とひずみ",
+   "idPrefix": "S-STR",
+   "order": 4
+  },
+  {
+   "key": "S-05",
+   "subject": "材料力学",
+   "name": "はりの曲げ",
+   "idPrefix": "S-BEA",
+   "order": 5
+  },
+  {
+   "key": "S-06",
+   "subject": "材料力学",
+   "name": "ねじり・座屈・組合せ応力",
+   "idPrefix": "S-TOR",
+   "order": 6
+  },
+  {
+   "key": "S-07",
+   "subject": "材料力学",
+   "name": "有限要素法",
+   "idPrefix": "S-FEM",
+   "order": 7
+  },
+  {
+   "key": "T-08",
+   "subject": "熱工学",
+   "name": "熱力学",
+   "idPrefix": "T-THD",
+   "order": 8
+  },
+  {
+   "key": "T-09",
+   "subject": "熱工学",
+   "name": "熱伝導・熱伝達",
+   "idPrefix": "T-HTR",
+   "order": 9
+  },
+  {
+   "key": "T-10",
+   "subject": "熱工学",
+   "name": "熱交換器",
+   "idPrefix": "T-HEX",
+   "order": 10
+  },
+  {
+   "key": "F-11",
+   "subject": "流体工学",
+   "name": "静水圧とベルヌーイの定理",
+   "idPrefix": "F-BER",
+   "order": 11
+  },
+  {
+   "key": "F-12",
+   "subject": "流体工学",
+   "name": "管路と運動量",
+   "idPrefix": "F-PIP",
+   "order": 12
+  },
+  {
+   "key": "F-13",
+   "subject": "流体工学",
+   "name": "粘性・抗力・理想流体",
+   "idPrefix": "F-VIS",
+   "order": 13
+  },
+  {
+   "key": "M-14",
+   "subject": "設計",
+   "name": "機械要素",
+   "idPrefix": "M-ELE",
+   "order": 14
+  },
+  {
+   "key": "M-15",
+   "subject": "設計",
+   "name": "設計と最適化",
+   "idPrefix": "M-OPT",
+   "order": 15
+  },
+  {
+   "key": "C-16",
+   "subject": "制御・材料",
+   "name": "制御工学",
+   "idPrefix": "C-CTL",
+   "order": 16
+  },
+  {
+   "key": "C-17",
+   "subject": "制御・材料",
+   "name": "機械材料と加工",
+   "idPrefix": "C-MAT",
+   "order": 17
+  }
+ ]
+}

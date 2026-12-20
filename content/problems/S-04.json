@@ -1,0 +1,322 @@
+[
+ {
+  "id": "S-STR-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-04",
+  "level": 0,
+  "minutes": 5,
+  "value": 3,
+  "theme": "引張応力とひずみ",
+  "statement": {
+   "tex": "直径 $20\\,\\mathrm{mm}$、長さ $2.0\\,\\mathrm m$ の丸棒を $40\\,\\mathrm{kN}$ の力で引っ張る。縦弾性係数は $206\\,\\mathrm{GPa}$ とする。\\begin{enumerate}\\item 応力 [MPa] を求めよ。\\item 伸び [mm] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $127\\,\\mathrm{MPa}$　(2) $1.24\\,\\mathrm{mm}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$A=\\frac\\pi4\\cdot20^2=314\\,\\mathrm{mm^2}$、$\\sigma=40000/314=127\\,\\mathrm{MPa}$。$\\varepsilon=127/206000=6.18\\times10^{-4}$、$\\delta=6.18\\times10^{-4}\\times2000=1.24\\,\\mathrm{mm}$。"
+   }
+  ],
+  "idea": {
+   "tex": "$\\sigma=P/A$、$\\varepsilon=\\sigma/E$、$\\delta=\\varepsilon L$。N と mm でそろえると応力が MPa になる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) σ [MPa]：≈127\n(2) δ [mm]：≈1.24"
+  },
+  "tags": [
+   "応力",
+   "ひずみ",
+   "フックの法則"
+  ],
+  "technique_main": "フックの法則と伸び",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "S-STR-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-04",
+  "level": 1,
+  "minutes": 10,
+  "value": 3,
+  "theme": "熱応力",
+  "statement": {
+   "tex": "縦弾性係数 $E$、線膨張係数 $\\alpha$ のまっすぐな棒（長さ $L$）がある。\\begin{enumerate}\\item 両端を動かない壁に固定して、温度を $\\Delta T$ 上げた。圧縮応力の大きさを求めよ。\\item 一方の壁との間に、はじめ $\\delta_0$ のすき間があった場合（$\\alpha\\Delta TL>\\delta_0$）の圧縮応力の大きさを求めよ。\\item $E=206\\,\\mathrm{GPa}$、$\\alpha=1.2\\times10^{-5}\\,\\mathrm{/K}$、$\\Delta T=40\\,\\mathrm K$ のとき、(1) の値 [MPa] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $E\\alpha\\Delta T$　(2) $E\\left(\\alpha\\Delta T-\\dfrac{\\delta_0}L\\right)$　(3) $98.9\\,\\mathrm{MPa}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "自由なら $\\alpha\\Delta TL$ 伸びる。壁が許す伸びは (1) で $0$、(2) で $\\delta_0$。差を応力による縮み $\\sigma L/E$ が受け持つので、(1) $\\sigma=E\\alpha\\Delta T$、(2) $\\sigma=E(\\alpha\\Delta T-\\delta_0/L)$。長さによらず、(1) は $206000\\times1.2\\times10^{-5}\\times40=98.9\\,\\mathrm{MPa}$。"
+   }
+  ],
+  "idea": {
+   "tex": "自由に伸びたときの長さから、力で縮める長さを引くと、許された伸びになる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) σ：EαΔT\n(2) σ：E(αΔT-δ_0/L)\n(3) σ [MPa]：≈98.9"
+  },
+  "tags": [
+   "熱応力",
+   "フックの法則",
+   "適合条件"
+  ],
+  "technique_main": "不静定の問題（変形の適合条件）",
+  "technique_support": [
+   "フックの法則と伸び"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "S-STR-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-04",
+  "level": 1,
+  "minutes": 10,
+  "value": 2,
+  "theme": "ポアソン比と体積",
+  "statement": {
+   "tex": "縦弾性係数 $E$、ポアソン比 $\\nu$ の等方な材料が、すべての向きから同じ圧力 $p$ を受けている。\\begin{enumerate}\\item 体積の減る割合を求めよ（ひずみは小さい）。\\item 体積弾性係数 $K$ を $E,\\nu$ で表せ。\\item 圧力をかけても体積が変わらない材料のポアソン比を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{3(1-2\\nu)p}E$　(2) $\\dfrac E{3(1-2\\nu)}$　(3) $\\frac12$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "各向きの縮みのひずみは $\\dfrac pE-\\nu\\dfrac pE-\\nu\\dfrac pE=\\dfrac{(1-2\\nu)p}E$。体積ひずみはその3倍。$K=p/(\\text{体積ひずみ})=\\dfrac E{3(1-2\\nu)}$。体積が変わらないのは $\\nu=\\frac12$（ゴムが近い）。"
+   }
+  ],
+  "idea": {
+   "tex": "1つの向きの縮みは、その向きの圧力による分と、ほかの2つの向きの圧力による膨らみの差になる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) 3(1-2ν)p/E\n(2) K：E/(3(1-2ν))\n(3) ν：1/2"
+  },
+  "tags": [
+   "ポアソン比",
+   "ひずみ",
+   "体積"
+  ],
+  "technique_main": "フックの法則と伸び",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "S-STR-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-04",
+  "level": 2,
+  "minutes": 15,
+  "value": 2,
+  "theme": "組合せ棒",
+  "statement": {
+   "tex": "鋼のボルト（断面積 $A_b=200\\,\\mathrm{mm^2}$、$E_b=200\\,\\mathrm{GPa}$）を、アルミ合金の筒（断面積 $A_t=600\\,\\mathrm{mm^2}$、$E_t=70\\,\\mathrm{GPa}$）に通し、両端をナットで締めて予張力 $20\\,\\mathrm{kN}$ を与えた。どちらも長さは同じとする。ここでボルトの両端に、外から引張力 $10\\,\\mathrm{kN}$ を加える。筒はナットから離れない。\\begin{enumerate}\\item ボルトの力 [kN] を求めよ。\\item 筒の圧縮力 [kN] を求めよ。\\item 筒がナットから離れ始める外力 [kN] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $24.9\\,\\mathrm{kN}$　(2) $14.9\\,\\mathrm{kN}$　(3) $39.0\\,\\mathrm{kN}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "剛性の比は $A_bE_b:A_tE_t=40:42$（$\\times10^6\\,\\mathrm N$）。外力 $P$ のうちボルトが受け持つのは $\\phi=\\dfrac{40}{82}=0.488$。よって $F_b=20+0.488\\times10=24.9\\,\\mathrm{kN}$、筒は $20-0.512\\times10=14.9\\,\\mathrm{kN}$。離れるのは $(1-\\phi)P=20$、$P=39.0\\,\\mathrm{kN}$。予張力があると、ボルトの力の変動が外力より小さくなり、疲労に強い。"
+   }
+  ],
+  "idea": {
+   "tex": "外力を加えると、ボルトの伸びの増加と、筒の縮みの減少は等しい。外力は2つの剛性の比で分かれる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) F_b [kN]：≈24.9 (1%)\n(2) F_t [kN]：≈14.9 (1%)\n(3) P [kN]：≈39.0 (1%)"
+  },
+  "tags": [
+   "不静定",
+   "適合条件",
+   "応力"
+  ],
+  "technique_main": "不静定の問題（変形の適合条件）",
+  "technique_support": [
+   "フックの法則と伸び"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "S-STR-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-04",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "薄肉圧力容器",
+  "statement": {
+   "tex": "内径 $D$、板厚 $t$（$t\\ll D$）の、両端の閉じた円筒容器に内圧 $p$ が加わる。\\begin{enumerate}\\item 円周方向の応力を求めよ。\\item 軸方向の応力を求めよ。\\item 円周方向のひずみを $p,D,t,E,\\nu$ で表せ。\\item 面内の最大せん断応力と、面外も含めた最大せん断応力を、順に求めよ（内圧そのものは応力に比べて無視する）。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{pD}{2t}$　(2) $\\dfrac{pD}{4t}$　(3) $\\dfrac{pD}{4tE}(2-\\nu)$　(4) $\\dfrac{pD}{8t},\\ \\dfrac{pD}{4t}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "縦に割ると $p\\,DL=2\\sigma_1tL$、横に切ると $p\\frac\\pi4D^2=\\sigma_2\\pi Dt$。$\\varepsilon_1=\\dfrac{\\sigma_1-\\nu\\sigma_2}E=\\dfrac{pD}{4tE}(2-\\nu)$。面内の最大せん断応力は $\\dfrac{\\sigma_1-\\sigma_2}2=\\dfrac{pD}{8t}$。板厚方向の応力が $0$ なので、3つの主応力で見ると $\\dfrac{\\sigma_1-0}2=\\dfrac{pD}{4t}$。軸方向の応力は円周方向の半分なので、縦に裂けやすい。"
+   }
+  ],
+  "idea": {
+   "tex": "容器を縦に割った半分、横に切った片側の、力の釣り合いを考える。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) σ_1：pD/(2t)\n(2) σ_2：pD/(4t)\n(3) ε：pD(2-ν)/(4tE)\n(4) 面内：pD/(8t) ; 面外も含む：pD/(4t)"
+  },
+  "tags": [
+   "圧力容器",
+   "応力",
+   "ひずみ"
+  ],
+  "technique_main": "自由体図と力の釣り合い",
+  "technique_support": [
+   "応力の変換とモールの応力円",
+   "フックの法則と伸び"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "beam",
+   "p": {
+    "v": "mohr",
+    "sx": 100,
+    "sy": 50,
+    "tx": 0,
+    "th": 45
+   },
+   "t": "円周方向 100・軸方向 50 MPa の応力円で、面内と面外の最大せん断応力を見比べられます。"
+  }
+ },
+ {
+  "id": "S-STR-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-04",
+  "level": 4,
+  "minutes": 20,
+  "value": 2,
+  "theme": "自重と等強さの棒",
+  "statement": {
+   "tex": "密度 $\\rho$、縦弾性係数 $E$、長さ $L$ の棒の上端を固定してつるす。重力加速度を $g$ とする。\\begin{enumerate}\\item 断面積が一定のとき、自重による伸びを求めよ。\\item 下端に荷重 $P$ をつるす。どの断面でも応力が $\\sigma_0$ になるように断面積を変える。下端から $x$ の所の断面積 $A(x)$ を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{\\rho gL^2}{2E}$　(2) $\\dfrac P{\\sigma_0}e^{\\rho gx/\\sigma_0}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "(1) 下端から $x$ の応力は $\\rho gx$ なので $\\delta=\\int_0^L\\dfrac{\\rho gx}Edx=\\dfrac{\\rho gL^2}{2E}$。(2) $\\sigma_0A(x)=P+\\int_0^x\\rho gA\\,dx$ を微分して $\\sigma_0A'=\\rho gA$、$A(0)=P/\\sigma_0$ より $A=\\dfrac P{\\sigma_0}\\exp\\dfrac{\\rho gx}{\\sigma_0}$。"
+   }
+  ],
+  "idea": {
+   "tex": "下から $x$ の断面が支えているのは、それより下の重さ（と荷重）。微小な長さの釣り合いを式にする。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) δ：ρgL^2/(2E)\n(2) A：P/σ_0 e^(ρgx/σ_0)"
+  },
+  "tags": [
+   "応力",
+   "自重",
+   "微分方程式"
+  ],
+  "technique_main": "フックの法則と伸び",
+  "technique_support": [
+   "自由体図と力の釣り合い"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ }
+]

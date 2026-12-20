@@ -1,0 +1,320 @@
+[
+ {
+  "id": "C-MAT-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-17",
+  "level": 0,
+  "minutes": 8,
+  "value": 3,
+  "theme": "引張試験",
+  "statement": {
+   "tex": "直径 $14\\,\\mathrm{mm}$、標点距離 $50\\,\\mathrm{mm}$ の試験片を引っ張ったところ、最大荷重は $69\\,\\mathrm{kN}$、破断後の標点距離は $65\\,\\mathrm{mm}$、最小の直径は $8.4\\,\\mathrm{mm}$ であった。\\begin{enumerate}\\item 引張強さ [MPa] を求めよ。\\item 破断伸び [%] を求めよ。\\item 絞り [%] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $448\\,\\mathrm{MPa}$　(2) $30\\,\\%$　(3) $64\\,\\%$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$A_0=153.9\\,\\mathrm{mm^2}$、$69000/153.9=448\\,\\mathrm{MPa}$。伸び $15/50=30\\,\\%$。絞り $1-(8.4/14)^2=1-0.36=64\\,\\%$。"
+   }
+  ],
+  "idea": {
+   "tex": "引張強さは、最大荷重を「もとの」断面積で割った値。絞りは断面積の減った割合。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) σ [MPa]：≈448\n(2) [%]：30\n(3) [%]：64"
+  },
+  "tags": [
+   "材料",
+   "引張試験",
+   "公称応力"
+  ],
+  "technique_main": "材料の強さと引張試験",
+  "technique_support": [
+   "フックの法則と伸び"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "C-MAT-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-17",
+  "level": 1,
+  "minutes": 10,
+  "value": 2,
+  "theme": "真応力と真ひずみ",
+  "statement": {
+   "tex": "引張試験のある時点で、公称ひずみが $0.20$、公称応力が $400\\,\\mathrm{MPa}$ であった。くびれは生じておらず、塑性変形で体積は変わらないとする。\\begin{enumerate}\\item 真ひずみを求めよ。\\item 真応力 [MPa] を求めよ。\\item 真応力が $\\sigma=C\\varepsilon^n$ に従う材料で、最大荷重になるときの真ひずみを $n$ で表せ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $0.182$　(2) $480\\,\\mathrm{MPa}$　(3) $n$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\ln1.2=0.182$、$400\\times1.2=480\\,\\mathrm{MPa}$。$F=\\sigma A$、$dA/A=-d\\varepsilon$ より $dF=0$ は $\\dfrac{d\\sigma}{d\\varepsilon}=\\sigma$。$Cn\\varepsilon^{n-1}=C\\varepsilon^n$ から $\\varepsilon=n$。加工硬化指数 $n$ が大きい材料ほど、くびれずに大きく伸ばせる。"
+   }
+  ],
+  "idea": {
+   "tex": "$A=A_0/(1+e)$ から真応力を、$\\ln(L/L_0)$ から真ひずみを求める。最大荷重では $dF=0$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) ε：≈0.182\n(2) σ [MPa]：480\n(3) n"
+  },
+  "tags": [
+   "材料",
+   "真応力",
+   "塑性"
+  ],
+  "technique_main": "材料の強さと引張試験",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "C-MAT-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-17",
+  "level": 1,
+  "minutes": 10,
+  "value": 3,
+  "theme": "切削条件",
+  "statement": {
+   "tex": "直径 $60\\,\\mathrm{mm}$ の丸棒の外周を、切削速度 $150\\,\\mathrm{m/min}$、送り $0.20\\,\\mathrm{mm/rev}$ の旋盤で、長さ $200\\,\\mathrm{mm}$ だけ削る。\\begin{enumerate}\\item 主軸の回転数 [rpm] を求めよ。\\item 1回の加工時間 [s] を求めよ。\\item 切込み $2.0\\,\\mathrm{mm}$、比切削抵抗 $2.0\\,\\mathrm{GPa}$ のとき、切削に要る動力 [kW] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $796\\,\\mathrm{rpm}$　(2) $75.4\\,\\mathrm s$　(3) $2.0\\,\\mathrm{kW}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$n=\\dfrac{150000}{\\pi\\times60}=796\\,\\mathrm{rpm}$。$\\dfrac{200}{0.20\\times796}=1.257\\,\\mathrm{min}=75.4\\,\\mathrm s$。切削抵抗 $2000\\times2.0\\times0.20=800\\,\\mathrm N$、速さ $2.5\\,\\mathrm{m/s}$ で $2.0\\,\\mathrm{kW}$。"
+   }
+  ],
+  "idea": {
+   "tex": "切削速度は工作物の外周の速さ。切削抵抗 ＝ 比切削抵抗 × 切込み × 送り。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) n [rpm]：≈796\n(2) t [s]：≈75.4\n(3) P [kW]：2"
+  },
+  "tags": [
+   "加工",
+   "切削速度",
+   "旋盤"
+  ],
+  "technique_main": "加工条件の計算",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "C-MAT-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-17",
+  "level": 2,
+  "minutes": 15,
+  "value": 3,
+  "theme": "疲労と線形累積損傷",
+  "statement": {
+   "tex": "ある材料の S-N 曲線は、応力振幅 $\\sigma$ [MPa] と破断までの繰り返し数 $N$ について $\\sigma=1200N^{-0.10}$ で表せる。\\begin{enumerate}\\item $\\sigma=300\\,\\mathrm{MPa}$ での寿命（繰り返し数）を求めよ。\\item 応力振幅を $10\\,\\%$ 下げると、寿命は何倍になるか。\\item $300\\,\\mathrm{MPa}$ を $5\\times10^5$ 回受けたあと、$270\\,\\mathrm{MPa}$ にすると、あと何回耐えるか（線形累積損傷則）。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $1.05\\times10^6$ 回　(2) $2.87$ 倍　(3) $1.57\\times10^6$ 回"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$4^{10}=1.05\\times10^6$。$0.9^{-10}=2.87$ 倍なので $270\\,\\mathrm{MPa}$ では $3.01\\times10^6$ 回。使った割合は $0.477$、残り $0.523$ から $0.523\\times3.01\\times10^6=1.57\\times10^6$ 回。応力を少し下げるだけで寿命が大きく延びる。"
+   }
+  ],
+  "idea": {
+   "tex": "$N=(1200/\\sigma)^{10}$。マイナー則では、使った割合 $n/N$ の合計が $1$ で破断する。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) N：≈1.05e6 (2%)\n(2) ≈2.87倍\n(3) n：≈1.57e6 (3%)"
+  },
+  "tags": [
+   "材料",
+   "疲労",
+   "S-N曲線"
+  ],
+  "technique_main": "疲労と累積損傷",
+  "technique_support": [
+   "強度設計と安全率"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "C-MAT-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-17",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "き裂と破壊靱性",
+  "statement": {
+   "tex": "広い板の中央にある長さ $2a$ の貫通き裂の応力拡大係数は $K=\\sigma\\sqrt{\\pi a}$ である。破壊靱性 $K_{IC}=50\\,\\mathrm{MPa\\sqrt m}$、降伏応力 $500\\,\\mathrm{MPa}$ の材料について答えよ。\\begin{enumerate}\\item 応力 $200\\,\\mathrm{MPa}$ のとき、急に壊れるき裂の長さ $2a$ [mm] を求めよ。\\item き裂の長さ $2a=10\\,\\mathrm{mm}$ のとき、壊れる応力 [MPa] を求めよ。\\item 降伏応力に達する前に脆性破壊する、最小のき裂の長さ $2a$ [mm] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $39.8\\,\\mathrm{mm}$　(2) $399\\,\\mathrm{MPa}$　(3) $6.37\\,\\mathrm{mm}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$a=\\dfrac1\\pi\\left(\\dfrac{50}{200}\\right)^2=0.0199\\,\\mathrm m$、$2a=39.8\\,\\mathrm{mm}$。$a=5\\,\\mathrm{mm}$ では $\\sigma=\\dfrac{50}{\\sqrt{\\pi\\times0.005}}=399\\,\\mathrm{MPa}$。$\\sigma=500$ とおくと $2a=\\dfrac2\\pi\\left(\\dfrac{50}{500}\\right)^2=6.37\\,\\mathrm{mm}$。これより短いき裂なら、先に降伏する。"
+   }
+  ],
+  "idea": {
+   "tex": "$K=K_{IC}$ で壊れる。長さは m でそろえる。$a$ は半分の長さであることに注意。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) 2a [mm]：≈39.8\n(2) σ [MPa]：≈399\n(3) 2a [mm]：≈6.37"
+  },
+  "tags": [
+   "材料",
+   "破壊力学",
+   "き裂"
+  ],
+  "technique_main": "破壊力学（応力拡大係数）",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "fem",
+   "p": {
+    "v": "hole",
+    "dw": 0.06,
+    "ab": 3,
+    "kind": "Q4I",
+    "n": 48
+   },
+   "t": "き裂の手前の形として、引張に垂直に長い楕円孔の応力集中を見られます。"
+  }
+ },
+ {
+  "id": "C-MAT-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "C-17",
+  "level": 4,
+  "minutes": 20,
+  "value": 1,
+  "theme": "き裂の進展寿命",
+  "statement": {
+   "tex": "繰り返し応力の範囲 $\\Delta\\sigma$ を受ける広い板の中央のき裂（半分の長さ $a$）が、パリス則 $\\dfrac{da}{dN}=C(\\Delta K)^4$、$\\Delta K=\\Delta\\sigma\\sqrt{\\pi a}$ に従って進む。\\begin{enumerate}\\item 半分の長さが $a_0$ から $a_1$ になるまでの繰り返し数を求めよ。\\item $a_1\\to\\infty$ としたときの繰り返し数を求めよ。\\item $a_0$ から $2a_0$ になるまでに、(2) の何割を使うか。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac1{C\\pi^2\\Delta\\sigma^4}\\left(\\dfrac1{a_0}-\\dfrac1{a_1}\\right)$　(2) $\\dfrac1{C\\pi^2\\Delta\\sigma^4a_0}$　(3) $\\frac12$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\dfrac{da}{a^2}=C\\pi^2\\Delta\\sigma^4dN$ を積分して (1)。$a_1\\to\\infty$ で (2)。$a_1=2a_0$ では $\\dfrac1{a_0}-\\dfrac1{2a_0}=\\dfrac1{2a_0}$ で、ちょうど半分。寿命の大部分は、き裂が小さいうちに費やされる。検査で小さなき裂を見つけることが大切な理由である。"
+   }
+  ],
+  "idea": {
+   "tex": "$\\Delta K^4=\\Delta\\sigma^4\\pi^2a^2$ を入れて変数分離する。（答えの入力では $\\Delta\\sigma$ を S と書く。）"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) N：(1/a_0-1/a_1)/(C π^2 S^4)\n(2) N：1/(C π^2 S^4 a_0)\n(3) 1/2"
+  },
+  "tags": [
+   "材料",
+   "疲労",
+   "パリス則",
+   "き裂"
+  ],
+  "technique_main": "破壊力学（応力拡大係数）",
+  "technique_support": [
+   "疲労と累積損傷"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ }
+]

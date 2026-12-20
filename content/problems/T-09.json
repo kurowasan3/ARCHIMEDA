@@ -1,0 +1,333 @@
+[
+ {
+  "id": "T-HTR-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-09",
+  "level": 0,
+  "minutes": 8,
+  "value": 3,
+  "theme": "熱伝導と熱抵抗",
+  "statement": {
+   "tex": "厚さ $200\\,\\mathrm{mm}$ のコンクリート（熱伝導率 $1.6\\,\\mathrm{W/(m\\,K)}$）の壁の内側に、厚さ $50\\,\\mathrm{mm}$ の断熱材（$0.040\\,\\mathrm{W/(m\\,K)}$）を張る。壁の内外の表面の温度差は $20\\,\\mathrm K$ である。\\begin{enumerate}\\item 断熱材がないときの、$1\\,\\mathrm{m^2}$ あたりの熱の流れ [W/m²] を求めよ。\\item 断熱材を張ったときの熱の流れ [W/m²] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $160\\,\\mathrm{W/m^2}$　(2) $14.5\\,\\mathrm{W/m^2}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "コンクリートの熱抵抗 $0.2/1.6=0.125$、断熱材 $0.05/0.04=1.25\\,\\mathrm{m^2K/W}$。$20/0.125=160$、$20/1.375=14.5\\,\\mathrm{W/m^2}$。ほとんどの温度差は、抵抗の大きい断熱材の中で生じる。"
+   }
+  ],
+  "idea": {
+   "tex": "層の熱抵抗は 厚さ÷熱伝導率。直列なら足し算できる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) q [W/m^2]：160\n(2) q [W/m^2]：≈14.5"
+  },
+  "tags": [
+   "伝熱",
+   "熱伝導",
+   "熱抵抗"
+  ],
+  "technique_main": "熱抵抗の直列・並列",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "heat",
+   "p": {
+    "v": "plate",
+    "m": "foam",
+    "w": 50,
+    "l": "T",
+    "Tl": 40,
+    "r": "T",
+    "Tr": 20,
+    "tb": "q",
+    "st": 1
+   },
+   "t": "厚さ 50 mm の断熱材だけの定常の温度と熱の流れを見られます。"
+  }
+ },
+ {
+  "id": "T-HTR-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-09",
+  "level": 1,
+  "minutes": 12,
+  "value": 3,
+  "theme": "熱通過",
+  "statement": {
+   "tex": "厚さ $4\\,\\mathrm{mm}$ の鋼板（$50\\,\\mathrm{W/(m\\,K)}$）の片側を $90\\,^\\circ\\mathrm C$ の湯（熱伝達率 $1000\\,\\mathrm{W/(m^2K)}$）、反対側を $20\\,^\\circ\\mathrm C$ の空気（$10\\,\\mathrm{W/(m^2K)}$）が流れる。\\begin{enumerate}\\item 熱通過率 [W/(m²·K)] を求めよ。\\item 空気側の表面の温度 [℃] を求めよ。\\item 放熱を増やすために、次のうち最も効くのはどれか。番号で答えよ。1：鋼板を銅板にする、2：湯の流れを速くする、3：空気側にフィンを付ける。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $9.89\\,\\mathrm{W/(m^2K)}$　(2) $89.3\\,^\\circ\\mathrm C$　(3) 3"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "熱抵抗は $\\dfrac1{1000}=0.001$、$\\dfrac{0.004}{50}=0.00008$、$\\dfrac1{10}=0.1$。和は $0.10108$ なので $K=9.89$。熱流束は $9.89\\times70=692.5\\,\\mathrm{W/m^2}$、空気側の表面は $20+692.5/10=89.3\\,^\\circ\\mathrm C$。抵抗の 99 % は空気側にあるので、空気側にフィンを付けて面積を増やすのが最も効く。"
+   }
+  ],
+  "idea": {
+   "tex": "3つの熱抵抗を並べて比べる。最も大きい抵抗を小さくするのが効く。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) K [W/(m^2·K)]：≈9.89\n(2) T [℃]：≈89.3 (0.5%)\n(3) 3"
+  },
+  "tags": [
+   "伝熱",
+   "対流",
+   "熱通過率"
+  ],
+  "technique_main": "熱抵抗の直列・並列",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "T-HTR-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-09",
+  "level": 1,
+  "minutes": 12,
+  "value": 2,
+  "theme": "集中熱容量",
+  "statement": {
+   "tex": "直径 $10\\,\\mathrm{mm}$ の鋼球（密度 $7850\\,\\mathrm{kg/m^3}$、比熱 $460\\,\\mathrm{J/(kg\\,K)}$、熱伝導率 $50\\,\\mathrm{W/(m\\,K)}$）を $800\\,^\\circ\\mathrm C$ から、$20\\,^\\circ\\mathrm C$ の空気中で冷やす。熱伝達率は $80\\,\\mathrm{W/(m^2K)}$ で一定とする。\\begin{enumerate}\\item 代表長さを 体積／表面積 としたビオ数を求めよ。\\item 球の温度を一様とみなすとき、時定数 [s] を求めよ。\\item $100\\,^\\circ\\mathrm C$ になるまでの時間 [s] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $2.67\\times10^{-3}$　(2) $75.2\\,\\mathrm s$　(3) $171\\,\\mathrm s$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$V/A=d/6=1.667\\,\\mathrm{mm}$、$Bi=80\\times0.001667/50=0.0027$。$\\tau=\\dfrac{\\rho cV}{hA}=\\dfrac{7850\\times460\\times0.001667}{80}=75.2\\,\\mathrm s$。$\\dfrac{100-20}{800-20}=e^{-t/\\tau}$ より $t=75.2\\ln9.75=171\\,\\mathrm s$。"
+   }
+  ],
+  "idea": {
+   "tex": "ビオ数が $0.1$ より十分小さければ、内部の温度差を無視して1つの温度で扱える。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) Bi：≈0.00267\n(2) τ [s]：≈75.2\n(3) t [s]：≈171"
+  },
+  "tags": [
+   "伝熱",
+   "非定常",
+   "ビオ数"
+  ],
+  "technique_main": "非定常の熱伝導（集中熱容量・拡散時間）",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "T-HTR-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-09",
+  "level": 2,
+  "minutes": 15,
+  "value": 2,
+  "theme": "円筒の熱伝導と臨界半径",
+  "statement": {
+   "tex": "外半径 $r_1$ の管（表面温度一定）に、熱伝導率 $\\lambda$ の保温材を外半径 $r$ まで巻く。外側の熱伝達率は $h$ で一定とする。\\begin{enumerate}\\item 長さ $L$ あたりの、保温材と外側の対流を合わせた熱抵抗を求めよ。\\item 熱の逃げが最大になる $r$ を求めよ。\\item $\\lambda=0.15\\,\\mathrm{W/(m\\,K)}$、$h=10\\,\\mathrm{W/(m^2K)}$ のとき、その半径 [mm] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{\\ln(r/r_1)}{2\\pi\\lambda L}+\\dfrac1{2\\pi rLh}$　(2) $\\dfrac\\lambda h$　(3) $15\\,\\mathrm{mm}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "円筒の熱伝導の抵抗は $\\int_{r_1}^r\\dfrac{dr}{2\\pi r\\lambda L}$。$\\dfrac{dR}{dr}=\\dfrac1{2\\pi L}\\left(\\dfrac1{\\lambda r}-\\dfrac1{hr^2}\\right)=0$ より $r=\\lambda/h$（抵抗が最小）。$0.15/10=0.015\\,\\mathrm m$。細い電線では、被覆があるほうがよく冷える。太い管（$r_1>\\lambda/h$）では、巻くほど必ず熱の逃げが減る。"
+   }
+  ],
+  "idea": {
+   "tex": "巻くほど保温材の抵抗は増えるが、外側の面積も増えて対流の抵抗が減る。$r$ で微分して $0$ とおく。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) R：ln(r/r_1)/(2πλL)+1/(2πrLh)\n(2) r：λ/h\n(3) r [mm]：15"
+  },
+  "tags": [
+   "伝熱",
+   "熱伝導",
+   "円筒",
+   "断熱"
+  ],
+  "technique_main": "熱抵抗の直列・並列",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "T-HTR-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-09",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "放熱フィン",
+  "statement": {
+   "tex": "厚さ $1\\,\\mathrm{mm}$、長さ $40\\,\\mathrm{mm}$ のアルミ合金の板状フィン（$167\\,\\mathrm{W/(m\\,K)}$）を、根元の温度 $80\\,^\\circ\\mathrm C$、周りの温度 $20\\,^\\circ\\mathrm C$、熱伝達率 $50\\,\\mathrm{W/(m^2K)}$ で使う。先端は断熱、幅は十分広いとする。\\begin{enumerate}\\item $m=\\sqrt{hP/(\\lambda A)}$ の値 [1/m] を求めよ（$P$：周長、$A$：断面積）。\\item 幅 $1\\,\\mathrm m$ あたりの放熱量 [W] を求めよ。\\item フィン効率 [%] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $24.5\\,\\mathrm{m^{-1}}$　(2) $184\\,\\mathrm W$　(3) $76.8\\,\\%$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$m=\\sqrt{\\dfrac{50\\times2}{167\\times0.001}}=24.5$、$mL=0.979$、$\\tanh0.979=0.752$。$\\sqrt{50\\times2\\times167\\times0.001}=4.087$ なので $Q=4.087\\times60\\times0.752=184\\,\\mathrm W$。効率は $\\dfrac{\\tanh mL}{mL}=76.8\\,\\%$。"
+   }
+  ],
+  "idea": {
+   "tex": "幅を $1\\,\\mathrm m$ とすると $P\\simeq2\\,\\mathrm m$、$A=0.001\\,\\mathrm{m^2}$。先端断熱なら放熱量は $\\sqrt{hP\\lambda A}\\,\\theta_b\\tanh mL$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) m [1/m]：≈24.5\n(2) Q [W]：≈184\n(3) η [%]：≈76.8"
+  },
+  "tags": [
+   "伝熱",
+   "フィン",
+   "フィン効率"
+  ],
+  "technique_main": "フィンの温度分布と効率",
+  "technique_support": [
+   "熱抵抗の直列・並列"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "heat",
+   "p": {
+    "v": "fin",
+    "m": "al",
+    "L": 40,
+    "t": 1,
+    "h": 50,
+    "Tb": 80,
+    "Ta": 20
+   }
+  }
+ },
+ {
+  "id": "T-HTR-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-09",
+  "level": 4,
+  "minutes": 20,
+  "value": 2,
+  "theme": "発熱のある平板",
+  "statement": {
+   "tex": "厚さ $2L$ の広い平板の内部で、単位体積あたり $\\dot q$ の発熱が一様に起きている。熱伝導率は $\\lambda$、両側の面は温度 $T_\\infty$ の流体に熱伝達率 $h$ で冷やされている。定常状態について答えよ。\\begin{enumerate}\\item 表面の温度を求めよ。\\item 中心と表面の温度差を求めよ。\\item 中心と表面の温度差と、表面と流体の温度差の比を、$Bi=hL/\\lambda$ で表せ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $T_\\infty+\\dfrac{\\dot qL}h$　(2) $\\dfrac{\\dot qL^2}{2\\lambda}$　(3) $\\dfrac{Bi}2$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "片側の面から出る熱は、半分の厚さの発熱 $\\dot qL$ なので $h(T_s-T_\\infty)=\\dot qL$。内部は $\\lambda T''+\\dot q=0$ で、中心で対称だから $T=T_s+\\dfrac{\\dot q}{2\\lambda}(L^2-x^2)$。中心との差は $\\dfrac{\\dot qL^2}{2\\lambda}$。比は $\\dfrac{\\dot qL^2/2\\lambda}{\\dot qL/h}=\\dfrac{hL}{2\\lambda}=\\dfrac{Bi}2$。ビオ数は、内部と表面の抵抗の比である。"
+   }
+  ],
+  "idea": {
+   "tex": "表面の温度は、全体の熱の釣り合いだけで決まる。（答えの入力では、$T_\\infty$ を T_0、$\\dot q$ を q、$Bi$ を B と書く。）"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) T：T_0+qL/h\n(2) ΔT：qL^2/(2λ)\n(3) B/2"
+  },
+  "tags": [
+   "伝熱",
+   "熱伝導",
+   "発熱",
+   "微分方程式"
+  ],
+  "technique_main": "熱伝導の微分方程式",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ }
+]

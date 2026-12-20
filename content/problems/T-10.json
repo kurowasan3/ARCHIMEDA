@@ -1,0 +1,284 @@
+[
+ {
+  "id": "T-HEX-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-10",
+  "level": 0,
+  "minutes": 8,
+  "value": 3,
+  "theme": "熱の釣り合い",
+  "statement": {
+   "tex": "流量 $2.0\\,\\mathrm{kg/s}$ の湯が $80\\,^\\circ\\mathrm C$ で熱交換器に入り、$50\\,^\\circ\\mathrm C$ で出る。低温側の水は流量 $3.0\\,\\mathrm{kg/s}$、入口 $15\\,^\\circ\\mathrm C$ である。水の比熱は $4.19\\,\\mathrm{kJ/(kg\\,K)}$ とし、外への熱の逃げはない。\\begin{enumerate}\\item 交換した熱量 [kW] を求めよ。\\item 低温側の出口温度 [℃] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $251\\,\\mathrm{kW}$　(2) $35\\,^\\circ\\mathrm C$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$Q=2.0\\times4.19\\times30=251.4\\,\\mathrm{kW}$。温度の上がり幅は流量の逆比で $30\\times\\dfrac{2.0}{3.0}=20\\,\\mathrm K$、出口は $35\\,^\\circ\\mathrm C$。"
+   }
+  ],
+  "idea": {
+   "tex": "湯が失った熱と、水が得た熱は等しい。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) Q [kW]：≈251\n(2) T [℃]：35"
+  },
+  "tags": [
+   "熱交換器",
+   "熱量",
+   "比熱"
+  ],
+  "technique_main": "熱交換器（LMTD・ε-NTU）",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "T-HEX-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-10",
+  "level": 1,
+  "minutes": 12,
+  "value": 3,
+  "theme": "対数平均温度差",
+  "statement": {
+   "tex": "湯が $80\\to50\\,^\\circ\\mathrm C$、水が $15\\to35\\,^\\circ\\mathrm C$ と変わる熱交換器がある。熱通過率は $1200\\,\\mathrm{W/(m^2K)}$、交換熱量は $251\\,\\mathrm{kW}$ である。\\begin{enumerate}\\item 向流のときの対数平均温度差 [K] を求めよ。\\item 並流のときの対数平均温度差 [K] を求めよ。\\item 向流に必要な伝熱面積 [m²] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $39.8\\,\\mathrm K$　(2) $34.1\\,\\mathrm K$　(3) $5.26\\,\\mathrm{m^2}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "向流：$80-35=45$ と $50-15=35$ で $\\dfrac{10}{\\ln(45/35)}=39.8\\,\\mathrm K$。並流：$80-15=65$ と $50-35=15$ で $\\dfrac{50}{\\ln(65/15)}=34.1\\,\\mathrm K$。$A=\\dfrac{251000}{1200\\times39.8}=5.26\\,\\mathrm{m^2}$。同じ仕事なら、向流のほうが面積が小さくて済む。"
+   }
+  ],
+  "idea": {
+   "tex": "両端の温度差を2つとって $\\dfrac{\\Delta T_1-\\Delta T_2}{\\ln(\\Delta T_1/\\Delta T_2)}$。向流と並流で、隣り合う温度の組が違う。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) ΔT [K]：≈39.8 (1%)\n(2) ΔT [K]：≈34.1 (1%)\n(3) A [m^2]：≈5.26"
+  },
+  "tags": [
+   "熱交換器",
+   "対数平均温度差",
+   "向流"
+  ],
+  "technique_main": "熱交換器（LMTD・ε-NTU）",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "heat",
+   "p": {
+    "v": "hx",
+    "type": "counter",
+    "mh": 2,
+    "mc": 3,
+    "Thi": 80,
+    "Tci": 15,
+    "U": 1200,
+    "A": 5.3
+   },
+   "t": "同じ条件の熱交換器で、出口温度と対数平均温度差を確かめられます。"
+  }
+ },
+ {
+  "id": "T-HEX-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-10",
+  "level": 2,
+  "minutes": 15,
+  "value": 2,
+  "theme": "ε-NTU 法",
+  "statement": {
+   "tex": "向流の熱交換器で、高温側と低温側の熱容量流量が等しい（$C_h=C_c=C$）。熱通過率と面積の積を $UA$ とし、$N=UA/C$ とおく。\\begin{enumerate}\\item 温度効率 $\\varepsilon$ を $N$ で表せ。\\item $\\varepsilon=0.8$ とするのに必要な $N$ を求めよ。\\item 並流では、$N$ をいくら大きくしても $\\varepsilon$ はある値を超えない。その値を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac N{1+N}$　(2) $4$　(3) $\\frac12$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "温度差 $\\Delta T$ はどこでも一定で、$Q=UA\\,\\Delta T$。入口温度の差を $\\theta$ とすると $\\Delta T=\\theta-\\dfrac QC$。$Q=\\varepsilon C\\theta$ より $\\varepsilon=N(1-\\varepsilon)$、$\\varepsilon=\\dfrac N{1+N}$。$0.8$ なら $N=4$。並流では、出口で2つの温度が等しくなるのが限界で、そこは中間の温度なので $\\varepsilon=\\frac12$。"
+   }
+  ],
+  "idea": {
+   "tex": "熱容量流量が等しい向流では、2つの流体の温度差がどこでも同じになる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) ε：N/(1+N)\n(2) N：4\n(3) 1/2"
+  },
+  "tags": [
+   "熱交換器",
+   "温度効率",
+   "NTU"
+  ],
+  "technique_main": "熱交換器（LMTD・ε-NTU）",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "heat",
+   "p": {
+    "v": "hx",
+    "type": "counter",
+    "mh": 1,
+    "mc": 1,
+    "Thi": 80,
+    "Tci": 20,
+    "U": 1395,
+    "A": 12
+   },
+   "t": "N = 4 の向流で、温度差が一定になることを見られます。"
+  }
+ },
+ {
+  "id": "T-HEX-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-10",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "汚れの影響",
+  "statement": {
+   "tex": "新品のとき熱通過率が $U_0$ の熱交換器に、使ううちに汚れの層が付き、熱抵抗 $R_f$（単位面積あたり）が加わった。\\begin{enumerate}\\item 汚れたあとの熱通過率を $U_0,R_f$ で表せ。\\item $U_0=2000\\,\\mathrm{W/(m^2K)}$、$R_f=2.0\\times10^{-4}\\,\\mathrm{m^2K/W}$ のとき、その値 [W/(m²·K)] を求めよ。\\item 汚れても同じ性能を出すには、初めから伝熱面積を何倍にしておけばよいか。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{U_0}{1+U_0R_f}$　(2) $1430\\,\\mathrm{W/(m^2K)}$　(3) $1.4$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\dfrac1U=\\dfrac1{U_0}+R_f$。$\\dfrac1{2000}+0.0002=0.0007$ より $U=1429$。同じ $UA$ にするには $A$ を $1+U_0R_f=1.4$ 倍にする。もとの性能が良い熱交換器ほど、汚れの影響が大きい。"
+   }
+  ],
+  "idea": {
+   "tex": "熱抵抗 $1/U$ に、汚れの抵抗が直列に加わる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) U：U_0/(1+U_0R_f)\n(2) U [W/(m^2·K)]：≈1429\n(3) 1.4倍"
+  },
+  "tags": [
+   "熱交換器",
+   "熱抵抗",
+   "熱通過率"
+  ],
+  "technique_main": "熱抵抗の直列・並列",
+  "technique_support": [
+   "熱交換器（LMTD・ε-NTU）"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "T-HEX-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-10",
+  "level": 4,
+  "minutes": 20,
+  "value": 1,
+  "theme": "熱交換器の微分方程式",
+  "statement": {
+   "tex": "並流の熱交換器で、高温側と低温側の熱容量流量を $C_h,C_c$、熱通過率を $U$ とする。入口からの伝熱面積 $a$ の位置での温度差を $\\Delta T(a)$、入口での値を $\\Delta T_1$ とする。\\begin{enumerate}\\item $\\Delta T(a)$ を求めよ。\\item 面積 $A$ 全体での交換熱量を $C_h,C_c,U,A,\\Delta T_1$ で表せ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\Delta T_1\\exp\\left\\{-U\\left(\\dfrac1{C_h}+\\dfrac1{C_c}\\right)a\\right\\}$　(2) $\\dfrac{C_hC_c}{C_h+C_c}\\Delta T_1\\left[1-\\exp\\left\\{-UA\\left(\\dfrac1{C_h}+\\dfrac1{C_c}\\right)\\right\\}\\right]$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$dT_h=-\\dfrac{U\\Delta T}{C_h}da$、$dT_c=\\dfrac{U\\Delta T}{C_c}da$ の差をとると $\\dfrac{d(\\Delta T)}{da}=-U\\left(\\dfrac1{C_h}+\\dfrac1{C_c}\\right)\\Delta T$。指数関数で減る。$Q=\\int_0^AU\\Delta T\\,da$ を計算すると (2)。出口の温度差 $\\Delta T_2$ で書き直すと、$Q=UA\\dfrac{\\Delta T_1-\\Delta T_2}{\\ln(\\Delta T_1/\\Delta T_2)}$（対数平均温度差）になる。"
+   }
+  ],
+  "idea": {
+   "tex": "微小な面積 $da$ で渡る熱は $U\\Delta T\\,da$。高温側は下がり、低温側は上がるので、温度差はその両方で縮む。（答えの入力では $\\Delta T_1$ を D と書く。）"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) ΔT：D e^(-U a(1/C_h+1/C_c))\n(2) Q：D C_h C_c/(C_h+C_c)(1-e^(-U A(1/C_h+1/C_c)))"
+  },
+  "tags": [
+   "熱交換器",
+   "微分方程式",
+   "対数平均温度差"
+  ],
+  "technique_main": "熱交換器（LMTD・ε-NTU）",
+  "technique_support": [
+   "熱伝導の微分方程式"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ }
+]

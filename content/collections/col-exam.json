@@ -1,0 +1,114 @@
+{
+ "id": "col-exam",
+ "schema": "archimeda.collection/1",
+ "title": "院試の準備",
+ "description": "各分野の仕上げ。応用と院試レベルだけを集めたもの。",
+ "level": 0,
+ "order": 4,
+ "items": [
+  {
+   "id": "D-RIG-005"
+  },
+  {
+   "id": "D-RIG-006"
+  },
+  {
+   "id": "D-KIN-006"
+  },
+  {
+   "id": "D-VIB-005"
+  },
+  {
+   "id": "D-VIB-006"
+  },
+  {
+   "id": "S-STR-005"
+  },
+  {
+   "id": "S-STR-006"
+  },
+  {
+   "id": "S-BEA-005"
+  },
+  {
+   "id": "S-BEA-006"
+  },
+  {
+   "id": "S-TOR-005"
+  },
+  {
+   "id": "S-TOR-006"
+  },
+  {
+   "id": "S-FEM-005"
+  },
+  {
+   "id": "S-FEM-006"
+  },
+  {
+   "id": "T-THD-005"
+  },
+  {
+   "id": "T-THD-006"
+  },
+  {
+   "id": "T-HTR-005"
+  },
+  {
+   "id": "T-HTR-006"
+  },
+  {
+   "id": "T-HEX-004"
+  },
+  {
+   "id": "T-HEX-005"
+  },
+  {
+   "id": "F-BER-005"
+  },
+  {
+   "id": "F-BER-006"
+  },
+  {
+   "id": "F-PIP-005"
+  },
+  {
+   "id": "F-PIP-006"
+  },
+  {
+   "id": "F-VIS-005"
+  },
+  {
+   "id": "F-VIS-006"
+  },
+  {
+   "id": "M-ELE-005"
+  },
+  {
+   "id": "M-ELE-006"
+  },
+  {
+   "id": "M-OPT-004"
+  },
+  {
+   "id": "M-OPT-005"
+  },
+  {
+   "id": "M-OPT-006"
+  },
+  {
+   "id": "C-CTL-005"
+  },
+  {
+   "id": "C-CTL-006"
+  },
+  {
+   "id": "C-MAT-005"
+  },
+  {
+   "id": "C-MAT-006"
+  }
+ ],
+ "visibility": "public",
+ "createdBy": "archimeda"
+}

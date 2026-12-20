@@ -1,0 +1,348 @@
+[
+ {
+  "id": "F-PIP-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-12",
+  "level": 0,
+  "minutes": 6,
+  "value": 3,
+  "theme": "レイノルズ数",
+  "statement": {
+   "tex": "内径 $20\\,\\mathrm{mm}$ の管を水（動粘性係数 $1.0\\times10^{-6}\\,\\mathrm{m^2/s}$）が流れる。\\begin{enumerate}\\item 平均流速 $0.50\\,\\mathrm{m/s}$ のときのレイノルズ数を求めよ。\\item 臨界レイノルズ数を $2300$ とするとき、層流でいられる平均流速の上限 [m/s] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $1.0\\times10^4$　(2) $0.115\\,\\mathrm{m/s}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$0.50\\times0.020/10^{-6}=10000$（乱流）。$2300\\times10^{-6}/0.020=0.115\\,\\mathrm{m/s}$。身の回りの水道管の流れは、ほとんど乱流である。"
+   }
+  ],
+  "idea": {
+   "tex": "$Re=VD/\\nu$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) Re：10000\n(2) V [m/s]：0.115"
+  },
+  "tags": [
+   "流体",
+   "レイノルズ数",
+   "層流"
+  ],
+  "technique_main": "無次元数と相似",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "flow",
+   "p": {
+    "v": "pipe",
+    "fl": "water",
+    "d": 20,
+    "L": 10,
+    "V": 0.5,
+    "eps": 0,
+    "K": 0
+   }
+  }
+ },
+ {
+  "id": "F-PIP-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-12",
+  "level": 1,
+  "minutes": 12,
+  "value": 3,
+  "theme": "管摩擦損失",
+  "statement": {
+   "tex": "内径 $50\\,\\mathrm{mm}$、長さ $100\\,\\mathrm m$ の水平な管に、水（$998\\,\\mathrm{kg/m^3}$）を平均流速 $1.5\\,\\mathrm{m/s}$ で流す。管摩擦係数は $0.023$ とする。\\begin{enumerate}\\item 圧力損失 [kPa] を求めよ。\\item 流すのに必要な動力 [W] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $51.6\\,\\mathrm{kPa}$　(2) $152\\,\\mathrm W$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$0.023\\times\\dfrac{100}{0.05}\\times\\dfrac{998\\times1.5^2}2=5.16\\times10^4\\,\\mathrm{Pa}$。$Q=\\dfrac\\pi4\\times0.05^2\\times1.5=2.95\\times10^{-3}\\,\\mathrm{m^3/s}$、$P=\\Delta pQ=152\\,\\mathrm W$。"
+   }
+  ],
+  "idea": {
+   "tex": "ダルシー・ワイスバッハの式 $\\Delta p=f\\dfrac LD\\cdot\\dfrac{\\rho V^2}2$。動力は圧力損失と流量の積。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) Δp [kPa]：≈51.6\n(2) P [W]：≈152"
+  },
+  "tags": [
+   "流体",
+   "管摩擦",
+   "圧力損失"
+  ],
+  "technique_main": "管の圧力損失",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "flow",
+   "p": {
+    "v": "pipe",
+    "fl": "water",
+    "d": 50,
+    "L": 100,
+    "V": 1.5,
+    "eps": 0.05,
+    "K": 0
+   }
+  }
+ },
+ {
+  "id": "F-PIP-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-12",
+  "level": 2,
+  "minutes": 15,
+  "value": 3,
+  "theme": "ハーゲン・ポアズイユ流れ",
+  "statement": {
+   "tex": "半径 $R$ の水平な円管を、粘度 $\\mu$ の流体が定常の層流で流れている。長さ $L$ での圧力降下を $\\Delta p$ とする。\\begin{enumerate}\\item 中心から $r$ の所の流速を求めよ。\\item 流量を求めよ。\\item 中心の流速は平均流速の何倍か。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{\\Delta p}{4\\mu L}(R^2-r^2)$　(2) $\\dfrac{\\pi R^4\\Delta p}{8\\mu L}$　(3) $2$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\pi r^2\\Delta p=2\\pi rL\\tau$、$\\tau=-\\mu\\dfrac{du}{dr}$ より $\\dfrac{du}{dr}=-\\dfrac{\\Delta p\\,r}{2\\mu L}$。壁で $u=0$ として積分すると (1)。$Q=\\int_0^R2\\pi ru\\,dr=\\dfrac{\\pi R^4\\Delta p}{8\\mu L}$。平均 $\\dfrac{R^2\\Delta p}{8\\mu L}$ に対し、中心は $\\dfrac{R^2\\Delta p}{4\\mu L}$。"
+   }
+  ],
+  "idea": {
+   "tex": "半径 $r$ の円柱の、圧力とせん断応力の釣り合いを書く。（答えの入力では $\\Delta p$ を p と書く。）"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) u：p(R^2-r^2)/(4μL)\n(2) Q：πR^4 p/(8μL)\n(3) 2倍"
+  },
+  "tags": [
+   "流体",
+   "層流",
+   "粘性"
+  ],
+  "technique_main": "管の圧力損失",
+  "technique_support": [
+   "自由体図と力の釣り合い"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "flow",
+   "p": {
+    "v": "pipe",
+    "fl": "oil",
+    "d": 20,
+    "L": 10,
+    "V": 1,
+    "eps": 0,
+    "K": 0
+   },
+   "t": "潤滑油の層流の速度分布（放物線）を見られます。"
+  }
+ },
+ {
+  "id": "F-PIP-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-12",
+  "level": 2,
+  "minutes": 15,
+  "value": 2,
+  "theme": "曲がり管に働く力",
+  "statement": {
+   "tex": "内径 $100\\,\\mathrm{mm}$ の水平な $90^\\circ$ の曲がり管を、水（$1000\\,\\mathrm{kg/m^3}$）が $5.0\\,\\mathrm{m/s}$ で流れる。ゲージ圧は入口・出口とも $200\\,\\mathrm{kPa}$ とする。\\begin{enumerate}\\item 水が管に及ぼす力の、入口の流れの向きの成分 [kN] を求めよ。\\item 合力の大きさ [kN] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $1.77\\,\\mathrm{kN}$　(2) $2.50\\,\\mathrm{kN}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "入口の向きでは、水の運動量 $\\rho QV$ が失われ、入口の圧力の力 $pA$ も受け止めるので $F_x=pA+\\rho AV^2=A(200000+25000)$。$A=7.854\\times10^{-3}\\,\\mathrm{m^2}$ より $1.77\\,\\mathrm{kN}$。出口の向きも同じ大きさで、合力は $\\sqrt2$ 倍の $2.50\\,\\mathrm{kN}$。曲がりに支えが要る理由である。"
+   }
+  ],
+  "idea": {
+   "tex": "曲がりの部分を検査体積にとり、圧力による力と運動量の流れの変化を、向きごとに書く。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) F [kN]：≈1.77\n(2) F [kN]：≈2.50"
+  },
+  "tags": [
+   "流体",
+   "運動量の法則",
+   "力"
+  ],
+  "technique_main": "運動量の法則（検査体積）",
+  "technique_support": [
+   "連続の式とベルヌーイの定理"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "F-PIP-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-12",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "噴流と動く板",
+  "statement": {
+   "tex": "断面積 $A$、速さ $V$ の水（密度 $\\rho$）の噴流が、噴流と同じ向きに速さ $u$ で動く水車の羽根に当たり、羽根から見て $180^\\circ$ 向きを変えて出ていく。羽根は次々に来るので、噴流の水はすべて使われる。損失はない。\\begin{enumerate}\\item 羽根の受ける力を求めよ。\\item 動力が最大になる $u/V$ を求めよ。\\item そのとき、噴流の運動エネルギーのうち動力になる割合を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $2\\rho AV(V-u)$　(2) $\\frac12$　(3) $1$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "使われる水の質量流量は $\\rho AV$ なので $F=2\\rho AV(V-u)$。動力 $Fu=2\\rho AVu(V-u)$ は $u=V/2$ で最大値 $\\frac12\\rho AV^3$ をとる。これは噴流の運動エネルギーの流れそのもので、効率は $100\\,\\%$。出ていく水の絶対速度が $0$ になるからである（ペルトン水車の原理）。"
+   }
+  ],
+  "idea": {
+   "tex": "羽根から見た流速は $V-u$。向きが反対になるので、速度の変化は $2(V-u)$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) F：2ρAV(V-u)\n(2) 1/2\n(3) 1"
+  },
+  "tags": [
+   "流体",
+   "運動量の法則",
+   "水車",
+   "効率"
+  ],
+  "technique_main": "運動量の法則（検査体積）",
+  "technique_support": [
+   "制約つきの最小化と感度"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "F-PIP-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-12",
+  "level": 4,
+  "minutes": 20,
+  "value": 2,
+  "theme": "並列管と流量の分配",
+  "statement": {
+   "tex": "長さと管摩擦係数の等しい2本の管（内径 $D_1,D_2$）を並列につなぐ。流れは十分に発達した乱流で、入口・出口の損失は無視する。\\begin{enumerate}\\item 流量の比 $Q_1/Q_2$ を $D_1,D_2$ で表せ。\\item この2本と同じ圧力損失で同じ合計の流量を流せる、同じ長さ・同じ管摩擦係数の1本の管の内径を求めよ。\\item $D_1=D_2=D$ のとき、その内径は $D$ の何倍か。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\left(\\dfrac{D_1}{D_2}\\right)^{5/2}$　(2) $\\left(D_1^{5/2}+D_2^{5/2}\\right)^{2/5}$　(3) $1.32$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\Delta p=\\dfrac{8fL\\rho Q^2}{\\pi^2D^5}$ より、同じ $\\Delta p$ では $Q\\propto D^{5/2}$。合計 $Q\\propto D_1^{5/2}+D_2^{5/2}$ から等価な内径が決まる。等しい2本では $2^{2/5}=1.32$ 倍。"
+   }
+  ],
+  "idea": {
+   "tex": "並列では圧力損失が等しい。$\\Delta p=f\\dfrac LD\\dfrac{\\rho V^2}2$ を流量と内径で書くと $\\Delta p\\propto Q^2/D^5$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) (D_1/D_2)^(5/2)\n(2) D：(D_1^(5/2)+D_2^(5/2))^(2/5)\n(3) ≈1.32倍"
+  },
+  "tags": [
+   "流体",
+   "管路",
+   "圧力損失"
+  ],
+  "technique_main": "管の圧力損失",
+  "technique_support": [
+   "無次元数と相似"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ }
+]

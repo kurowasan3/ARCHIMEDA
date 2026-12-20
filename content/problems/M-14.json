@@ -1,0 +1,336 @@
+[
+ {
+  "id": "M-ELE-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-14",
+  "level": 0,
+  "minutes": 8,
+  "value": 3,
+  "theme": "歯車の寸法",
+  "statement": {
+   "tex": "モジュール $3\\,\\mathrm{mm}$ の標準平歯車の対があり、歯数は $20$ と $60$ である。\\begin{enumerate}\\item 小歯車のピッチ円直径 [mm] を求めよ。\\item 中心距離 [mm] を求めよ。\\item 小歯車の歯先円直径 [mm] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $60\\,\\mathrm{mm}$　(2) $120\\,\\mathrm{mm}$　(3) $66\\,\\mathrm{mm}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$d=mz=60\\,\\mathrm{mm}$、$a=\\dfrac{m(z_1+z_2)}2=120\\,\\mathrm{mm}$、$d_a=m(z+2)=66\\,\\mathrm{mm}$。"
+   }
+  ],
+  "idea": {
+   "tex": "ピッチ円直径 ＝ モジュール × 歯数。標準歯車の歯末のたけはモジュールに等しい。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) d [mm]：60\n(2) a [mm]：120\n(3) d_a [mm]：66"
+  },
+  "tags": [
+   "歯車",
+   "モジュール",
+   "中心距離"
+  ],
+  "technique_main": "歯車の寸法と強さ",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "M-ELE-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-14",
+  "level": 1,
+  "minutes": 12,
+  "value": 3,
+  "theme": "コイルばね",
+  "statement": {
+   "tex": "線径 $4.0\\,\\mathrm{mm}$、コイル平均径 $30\\,\\mathrm{mm}$、有効巻数 $9$ の圧縮コイルばね（横弾性係数 $78.5\\,\\mathrm{GPa}$）がある。\\begin{enumerate}\\item ばね定数 [N/mm] を求めよ。\\item $300\\,\\mathrm N$ の力でのたわみ [mm] を求めよ。\\item ワールの修正係数を $1.20$ として、最大せん断応力 [MPa] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $10.3\\,\\mathrm{N/mm}$　(2) $29.0\\,\\mathrm{mm}$　(3) $430\\,\\mathrm{MPa}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$k=\\dfrac{78500\\times4^4}{8\\times9\\times30^3}=10.3\\,\\mathrm{N/mm}$、$\\delta=300/10.3=29.0\\,\\mathrm{mm}$、$\\tau=1.20\\times\\dfrac{8\\times300\\times30}{\\pi\\times4^3}=430\\,\\mathrm{MPa}$。線径は4乗、コイル径は3乗で効く。"
+   }
+  ],
+  "idea": {
+   "tex": "$k=\\dfrac{Gd^4}{8nD^3}$、$\\tau=\\kappa\\dfrac{8FD}{\\pi d^3}$。素線はねじられている。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) k [N/mm]：≈10.3\n(2) δ [mm]：≈29.0\n(3) τ [MPa]：≈430"
+  },
+  "tags": [
+   "ばね",
+   "せん断応力",
+   "設計"
+  ],
+  "technique_main": "コイルばねの剛性と応力",
+  "technique_support": [
+   "ねじりの応力とねじれ角"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "opt",
+   "p": {
+    "v": "des",
+    "d0": "spring",
+    "F": 300,
+    "k0": 10,
+    "d": 4,
+    "D": 30,
+    "n": 9
+   }
+  }
+ },
+ {
+  "id": "M-ELE-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-14",
+  "level": 1,
+  "minutes": 12,
+  "value": 2,
+  "theme": "ねじの締め付け",
+  "statement": {
+   "tex": "M10 のボルト（ピッチ $1.5\\,\\mathrm{mm}$）を締め付けて、軸力 $20\\,\\mathrm{kN}$ を得たい。\\begin{enumerate}\\item 摩擦がまったくないとした場合に必要なトルク [N·m] を求めよ。\\item 実際には $T=KdF$（トルク係数 $K=0.20$、$d$ は呼び径）で表せる。必要なトルク [N·m] を求めよ。\\item 加えた仕事のうち、軸力を生むのに使われる割合 [%] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $4.77\\,\\mathrm{N\\,m}$　(2) $40\\,\\mathrm{N\\,m}$　(3) $11.9\\,\\%$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$2\\pi T=Fp$ より $T=\\dfrac{20000\\times0.0015}{2\\pi}=4.77\\,\\mathrm{N\\,m}$。実際は $0.20\\times0.010\\times20000=40\\,\\mathrm{N\\,m}$。比は $11.9\\,\\%$ で、残りは座面とねじ面の摩擦に使われる。摩擦のばらつきが、そのまま軸力のばらつきになる。"
+   }
+  ],
+  "idea": {
+   "tex": "1回転の仕事 $2\\pi T$ で、ナットが1ピッチ進む。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) T [N·m]：≈4.77\n(2) T [N·m]：40\n(3) [%]：≈11.9"
+  },
+  "tags": [
+   "ねじ",
+   "摩擦",
+   "締め付けトルク"
+  ],
+  "technique_main": "ねじの力学",
+  "technique_support": [
+   "自由体図と力の釣り合い"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "M-ELE-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-14",
+  "level": 2,
+  "minutes": 15,
+  "value": 2,
+  "theme": "歯車の歯の強さ",
+  "statement": {
+   "tex": "$5.0\\,\\mathrm{kW}$ を $1500\\,\\mathrm{rpm}$ で伝える小歯車（モジュール $3\\,\\mathrm{mm}$、歯数 $20$、歯幅 $30\\,\\mathrm{mm}$）がある。歯を、歯先に接線力 $F_t$ が働く片持ちはりと考え、曲げ応力を $\\sigma=\\dfrac{F_t}{bmY}$、$Y=0.34$ とする。\\begin{enumerate}\\item 接線力 [N] を求めよ。\\item 歯元の曲げ応力 [MPa] を求めよ。\\item 伝える動力と回転数、歯数、歯幅とモジュールの比 $b/m$ を変えないとき、$\\sigma$ はモジュールの何乗に比例するか。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $1061\\,\\mathrm N$　(2) $34.7\\,\\mathrm{MPa}$　(3) $-3$ 乗"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$T=\\dfrac{5000}{157.1}=31.8\\,\\mathrm{N\\,m}$、$d=60\\,\\mathrm{mm}$ より $F_t=1061\\,\\mathrm N$。$\\sigma=\\dfrac{1061}{30\\times3\\times0.34}=34.7\\,\\mathrm{MPa}$。$F_t\\propto1/m$、$b\\propto m$ なので $\\sigma\\propto\\dfrac1{m\\cdot m\\cdot m}=m^{-3}$。"
+   }
+  ],
+  "idea": {
+   "tex": "トルク $T=P/\\omega$、接線力 $F_t=2T/d$。寸法をモジュールで表す。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) F [N]：≈1061\n(2) σ [MPa]：≈34.7\n(3) -3"
+  },
+  "tags": [
+   "歯車",
+   "曲げ応力",
+   "動力"
+  ],
+  "technique_main": "歯車の寸法と強さ",
+  "technique_support": [
+   "曲げ応力と断面二次モーメント"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "opt",
+   "p": {
+    "v": "des",
+    "d0": "gear",
+    "P": 5,
+    "n1": 1500,
+    "u": 3,
+    "m": 3,
+    "z1": 20,
+    "b": 30
+   },
+   "t": "動荷重係数も入れた歯元の曲げと、歯面の接触応力を比べられます。"
+  }
+ },
+ {
+  "id": "M-ELE-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-14",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "転がり軸受の寿命",
+  "statement": {
+   "tex": "基本動定格荷重 $C=30\\,\\mathrm{kN}$ の玉軸受を、$1000\\,\\mathrm{rpm}$ で使う。基本定格寿命は $L_{10}=(C/P)^3\\times10^6$ 回転である。\\begin{enumerate}\\item $P=3.0\\,\\mathrm{kN}$ のときの寿命 [h] を求めよ。\\item 荷重が $20\\,\\%$ 増えると、寿命は何倍になるか。\\item 回転の半分を $2.0\\,\\mathrm{kN}$、残りの半分を $4.0\\,\\mathrm{kN}$ で使うときの、等価な荷重 [kN] を求めよ（損傷は足し合わせられるとする）。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $16700\\,\\mathrm h$　(2) $0.579$ 倍　(3) $3.30\\,\\mathrm{kN}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$10^3\\times10^6=10^9$ 回転を、毎時 $6\\times10^4$ 回転で割って $16700\\,\\mathrm h$。$1.2^{-3}=0.579$。$\\left(\\dfrac{2^3+4^3}2\\right)^{1/3}=36^{1/3}=3.30\\,\\mathrm{kN}$。単純平均 $3.0\\,\\mathrm{kN}$ より大きい。"
+   }
+  ],
+  "idea": {
+   "tex": "寿命は荷重の3乗に反比例する。等価荷重は、荷重の3乗の平均の3乗根。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) L [h]：≈16700\n(2) ≈0.579倍\n(3) P [kN]：≈3.30"
+  },
+  "tags": [
+   "軸受",
+   "寿命",
+   "信頼性"
+  ],
+  "technique_main": "軸受の寿命と等価荷重",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "M-ELE-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "M-14",
+  "level": 4,
+  "minutes": 20,
+  "value": 2,
+  "theme": "ベルト伝動",
+  "statement": {
+   "tex": "平ベルトが、プーリに角 $\\phi$ [rad] だけ巻き付いている。摩擦係数を $\\mu$、張り側・ゆるみ側の張力を $T_1,T_2$ とする。\\begin{enumerate}\\item 遠心力を無視するとき、滑り始める直前の $T_1/T_2$ を求めよ。\\item 単位長さの質量が $w$ のベルトが速さ $V$ で動くときは、$T_1,T_2$ の代わりに $T_1-wV^2,\\ T_2-wV^2$ として同じ式が成り立つ。張り側の張力が許される最大値 $T_0$ のとき、伝えられる動力が最大になる $V$ を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $e^{\\mu\\phi}$　(2) $\\sqrt{\\dfrac{T_0}{3w}}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "微小部分：垂直抗力 $T\\,d\\phi$、摩擦 $\\mu T\\,d\\phi=dT$ より $T_1=T_2e^{\\mu\\phi}$。遠心力があるとき $T_1-T_2=(T_0-wV^2)(1-e^{-\\mu\\phi})$。動力 $\\propto V(T_0-wV^2)$ を微分して $T_0=3wV^2$。張力の $1/3$ が遠心力に使われる速さである。"
+   }
+  ],
+  "idea": {
+   "tex": "ベルトの微小部分の釣り合いから $dT=\\mu T\\,d\\phi$。動力は $(T_1-T_2)V$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) e^(μφ)\n(2) V：sqrt(T_0/(3w))"
+  },
+  "tags": [
+   "ベルト",
+   "摩擦",
+   "動力"
+  ],
+  "technique_main": "自由体図と力の釣り合い",
+  "technique_support": [
+   "制約つきの最小化と感度"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ }
+]

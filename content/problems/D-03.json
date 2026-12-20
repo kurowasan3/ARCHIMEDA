@@ -1,0 +1,370 @@
+[
+ {
+  "id": "D-VIB-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-03",
+  "level": 0,
+  "minutes": 6,
+  "value": 3,
+  "theme": "固有振動数",
+  "statement": {
+   "tex": "質量 $2.0\\,\\mathrm{kg}$ の物体が、ばね定数 $800\\,\\mathrm{N/m}$ のばねで支えられている。\\begin{enumerate}\\item 固有角振動数 [rad/s] を求めよ。\\item 同じばねをもう1本、並列に足したときの固有角振動数は、もとの何倍か。\\item もう1本を直列につないだときは、もとの何倍か。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $20\\,\\mathrm{rad/s}$　(2) $\\sqrt2$ 倍　(3) $\\dfrac1{\\sqrt2}$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\omega_n=\\sqrt{k/m}=\\sqrt{400}=20\\,\\mathrm{rad/s}$。並列では $2k$ なので $\\sqrt2$ 倍、直列では $k/2$ なので $1/\\sqrt2$ 倍。"
+   }
+  ],
+  "idea": {
+   "tex": "並列のばね定数は足し算、直列は逆数の足し算。固有角振動数はばね定数の平方根に比例する。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) ω [rad/s]：20\n(2) sqrt(2)\n(3) 1/sqrt(2)"
+  },
+  "tags": [
+   "振動",
+   "固有振動数",
+   "ばね"
+  ],
+  "technique_main": "固有振動数（等価な質量とばね）",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "vib",
+   "p": {
+    "v": "one",
+    "mode": "free",
+    "m": 2,
+    "k": 800,
+    "c": 0
+   },
+   "t": "質量 2 kg・ばね定数 800 N/m の自由振動を見られます。"
+  }
+ },
+ {
+  "id": "D-VIB-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-03",
+  "level": 1,
+  "minutes": 10,
+  "value": 3,
+  "theme": "減衰自由振動",
+  "statement": {
+   "tex": "1自由度の減衰振動で、変位の山の高さが1周期ごとに $80\\%$ になった。\\begin{enumerate}\\item 対数減衰率 $\\delta$ を求めよ。\\item 減衰比 $\\zeta$ を求めよ。\\item 山の高さが初めの $10\\%$ 以下になるのは、何周期後か（最小の整数）。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $0.223$　(2) $0.0355$　(3) 11 周期後"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\delta=\\ln(1/0.8)=0.223$。$\\zeta=\\dfrac\\delta{\\sqrt{4\\pi^2+\\delta^2}}=0.0355$。$0.8^n\\le0.1$ より $n\\ge\\dfrac{\\ln10}{0.223}=10.3$ なので $11$ 周期後。"
+   }
+  ],
+  "idea": {
+   "tex": "$\\delta=\\ln(x_n/x_{n+1})$、$\\delta=\\dfrac{2\\pi\\zeta}{\\sqrt{1-\\zeta^2}}$。$\\zeta$ が小さいときは $\\delta\\simeq2\\pi\\zeta$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) δ：≈0.223\n(2) ζ：≈0.0355\n(3) 11"
+  },
+  "tags": [
+   "振動",
+   "減衰",
+   "対数減衰率"
+  ],
+  "technique_main": "減衰比と対数減衰率",
+  "technique_support": [
+   "固有振動数（等価な質量とばね）"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "vib",
+   "p": {
+    "v": "one",
+    "mode": "free",
+    "m": 2,
+    "k": 800,
+    "c": 2.84
+   },
+   "t": "同じ減衰比（ζ = 0.0355）の自由振動を見られます。"
+  }
+ },
+ {
+  "id": "D-VIB-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-03",
+  "level": 1,
+  "minutes": 12,
+  "value": 3,
+  "theme": "振動伝達率",
+  "statement": {
+   "tex": "$1500\\,\\mathrm{rpm}$ で回る質量 $200\\,\\mathrm{kg}$ の機械を、減衰の無視できるばねで支え、床に伝わる周期的な力を $1/10$ にしたい。\\begin{enumerate}\\item 振動数の比 $r=\\omega/\\omega_n$ を求めよ。\\item ばね定数の合計 [kN/m] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $r=\\sqrt{11}=3.32$　(2) $449\\,\\mathrm{kN/m}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\dfrac1{r^2-1}=\\dfrac1{10}$ より $r^2=11$。$\\omega=1500\\cdot\\dfrac{2\\pi}{60}=157\\,\\mathrm{rad/s}$、$\\omega_n^2=\\omega^2/11=2243$ なので $k=200\\times2243=4.49\\times10^5\\,\\mathrm{N/m}$。"
+   }
+  ],
+  "idea": {
+   "tex": "減衰がないときの力の伝達率は $\\left|\\dfrac1{1-r^2}\\right|$。小さくするには $r>\\sqrt2$、つまり柔らかいばねが要る。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) r：sqrt(11)\n(2) k [kN/m]：≈449"
+  },
+  "tags": [
+   "振動",
+   "防振",
+   "共振"
+  ],
+  "technique_main": "周波数応答と共振",
+  "technique_support": [
+   "固有振動数（等価な質量とばね）"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "vib",
+   "p": {
+    "v": "one",
+    "mode": "base",
+    "m": 2,
+    "k": 200,
+    "c": 0,
+    "f": 5.28
+   },
+   "t": "振動数の比 3.32 での、床と物体の揺れの伝わり方（伝達率）を見られます。"
+  }
+ },
+ {
+  "id": "D-VIB-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-03",
+  "level": 2,
+  "minutes": 15,
+  "value": 2,
+  "theme": "等価質量",
+  "statement": {
+   "tex": "質量 $M$、半径 $R$ の一様な円板の中心に、ばね定数 $k$ の水平なばねの一端をつなぎ、他端を壁に固定する。円板は水平な床の上を滑らずに転がる。固有角振動数を $k,M$ で表せ。"
+  },
+  "answer": {
+   "tex": "$\\omega_n=\\sqrt{\\dfrac{2k}{3M}}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$T=\\frac12M\\dot x^2+\\frac12\\cdot\\frac12MR^2\\left(\\dfrac{\\dot x}R\\right)^2=\\frac12\\cdot\\frac32M\\dot x^2$、$U=\\frac12kx^2$。等価質量は $\\frac32M$ なので $\\omega_n=\\sqrt{\\dfrac{k}{\\frac32M}}=\\sqrt{\\dfrac{2k}{3M}}$。回転の分だけ、同じ質量の滑る物体より遅い。"
+   }
+  ],
+  "idea": {
+   "tex": "全体の運動エネルギーを $\\frac12m_{eq}\\dot x^2$ の形に書き、等価質量を読み取る。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "ω：sqrt(2k/(3M))"
+  },
+  "tags": [
+   "振動",
+   "固有振動数",
+   "エネルギー"
+  ],
+  "technique_main": "固有振動数（等価な質量とばね）",
+  "technique_support": [
+   "仕事とエネルギー",
+   "慣性モーメントと回転の運動方程式"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "D-VIB-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-03",
+  "level": 3,
+  "minutes": 20,
+  "value": 2,
+  "theme": "2自由度系の固有振動",
+  "statement": {
+   "tex": "2つの質量 $m$ が、3本の同じばね（ばね定数 $k$）で「壁―ばね―$m$―ばね―$m$―ばね―壁」とつながっている。\\begin{enumerate}\\item 2つの固有角振動数を、小さい順に求めよ。\\item 真ん中のばねだけを取りかえて定数を $\\kappa$ にする。2次の固有角振動数が1次の $2$ 倍になるときの $\\kappa$ を $k$ で表せ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\sqrt{k/m},\\ \\sqrt{3k/m}$　(2) $\\kappa=\\frac32k$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "同相では真ん中のばねが伸び縮みしないので $\\omega_1^2=k/m$。逆相では真ん中のばねの中点が動かず、半分の長さ（定数 $2\\kappa$）のばねが付いたのと同じで $\\omega_2^2=\\dfrac{k+2\\kappa}m$。$\\kappa=k$ なら $3k/m$。$\\omega_2=2\\omega_1$ となるのは $k+2\\kappa=4k$、$\\kappa=\\frac32k$。"
+   }
+  ],
+  "idea": {
+   "tex": "対称な系なので、モードは「同じ向きに同じだけ」と「逆向きに同じだけ」の2つ。それぞれで真ん中のばねがどう働くかを考える。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) ω_1：sqrt(k/m) ; ω_2：sqrt(3k/m)\n(2) κ：3k/2"
+  },
+  "tags": [
+   "振動",
+   "固有モード",
+   "固有値"
+  ],
+  "technique_main": "固有モードと固有値",
+  "technique_support": [
+   "固有振動数（等価な質量とばね）"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "vib",
+   "p": {
+    "v": "chain",
+    "n": 2,
+    "end": "wall",
+    "m": 1,
+    "k": 400,
+    "md": 2
+   },
+   "t": "2つの質点の1次・2次のモードの形と振動数を見られます。"
+  }
+ },
+ {
+  "id": "D-VIB-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "D-03",
+  "level": 4,
+  "minutes": 25,
+  "value": 1,
+  "theme": "動吸振器",
+  "statement": {
+   "tex": "質量 $m_1$、ばね定数 $k_1$ の主系に力 $F\\cos\\omega t$ が働く。質量 $m_2$ のおもりを、ばね（定数 $k_2$、減衰なし）で主系につなぐ。\\begin{enumerate}\\item 主系の振幅が $0$ になる角振動数を $k_2,m_2$ で表せ。\\item そのとき、おもりの振幅を $F,k_2$ で表せ。\\item $\\mu=m_2/m_1=0.10$、$k_2/m_2=k_1/m_1=\\omega_1^2$ のとき、新しくできる2つの共振角振動数を $\\omega_1$ の倍数で、小さい順に求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\sqrt{k_2/m_2}$　(2) $F/k_2$　(3) $0.854\\,\\omega_1,\\ 1.171\\,\\omega_1$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$(k_1+k_2-m_1\\omega^2)X_1-k_2X_2=F$、$-k_2X_1+(k_2-m_2\\omega^2)X_2=0$。第2式から、$\\omega^2=k_2/m_2$ のとき $X_1=0$。このとき第1式から $X_2=-F/k_2$（大きさ $F/k_2$）。共振は係数の行列式が $0$：$s=(\\omega/\\omega_1)^2$ とおくと \\[ (1+\\mu-s)(1-s)-\\mu=0\\quad\\Rightarrow\\quad s^2-(2+\\mu)s+1=0. \\] $\\mu=0.1$ で $s=0.730,\\ 1.370$、平方根をとって $0.854,\\ 1.171$。2つの積はちょうど $1$。"
+   }
+  ],
+  "idea": {
+   "tex": "定常応答を $X_1\\cos\\omega t,\\ X_2\\cos\\omega t$ とおいて連立方程式にする。主系が止まるとき、おもりのばねの力が外力をちょうど打ち消す。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) ω：sqrt(k_2/m_2)\n(2) X：F/k_2\n(3) 小さい方：≈0.854 (0.5%) ; 大きい方：≈1.171 (0.5%)"
+  },
+  "tags": [
+   "振動",
+   "動吸振器",
+   "共振"
+  ],
+  "technique_main": "周波数応答と共振",
+  "technique_support": [
+   "固有モードと固有値"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "vib",
+   "p": {
+    "v": "abs",
+    "mu": 0.1,
+    "g": 1,
+    "z": 0,
+    "z1": 0
+   },
+   "t": "質量比 0.1 の動吸振器で、2つの共振点と、その間の揺れの止まる点を見られます。"
+  }
+ }
+]

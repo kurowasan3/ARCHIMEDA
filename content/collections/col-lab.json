@@ -1,0 +1,93 @@
+{
+ "id": "col-lab",
+ "schema": "archimeda.collection/1",
+ "title": "実験室で確かめる",
+ "description": "解いたあと、同じ条件のモデルを実験室で動かせる問題。",
+ "level": 0,
+ "order": 2,
+ "items": [
+  {
+   "id": "D-RIG-002"
+  },
+  {
+   "id": "D-RIG-003"
+  },
+  {
+   "id": "D-KIN-003"
+  },
+  {
+   "id": "D-KIN-004"
+  },
+  {
+   "id": "D-VIB-001"
+  },
+  {
+   "id": "D-VIB-002"
+  },
+  {
+   "id": "D-VIB-003"
+  },
+  {
+   "id": "S-BEA-001"
+  },
+  {
+   "id": "S-BEA-002"
+  },
+  {
+   "id": "S-BEA-003"
+  },
+  {
+   "id": "S-BEA-004"
+  },
+  {
+   "id": "S-TOR-001"
+  },
+  {
+   "id": "S-TOR-002"
+  },
+  {
+   "id": "S-TOR-003"
+  },
+  {
+   "id": "S-TOR-004"
+  },
+  {
+   "id": "T-HTR-001"
+  },
+  {
+   "id": "T-HEX-002"
+  },
+  {
+   "id": "T-HEX-003"
+  },
+  {
+   "id": "F-PIP-001"
+  },
+  {
+   "id": "F-PIP-002"
+  },
+  {
+   "id": "F-PIP-003"
+  },
+  {
+   "id": "F-VIS-002"
+  },
+  {
+   "id": "M-ELE-002"
+  },
+  {
+   "id": "M-ELE-004"
+  },
+  {
+   "id": "M-OPT-002"
+  },
+  {
+   "id": "M-OPT-003"
+  },
+  {
+   "id": "C-CTL-002"
+  }
+ ],
+ "visibility": "public",
+ "createdBy": "archimeda"
+}

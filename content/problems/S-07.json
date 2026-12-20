@@ -1,0 +1,336 @@
+[
+ {
+  "id": "S-FEM-001",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-07",
+  "level": 0,
+  "minutes": 8,
+  "value": 3,
+  "theme": "ばね要素の剛性行列",
+  "statement": {
+   "tex": "ばね定数 $k_1$ のばねが節点1と2を、$k_2$ のばねが節点2と3をつなぐ直線上の系がある。節点1を固定し、節点3を力 $P$ で引く。\\begin{enumerate}\\item 組み立てた $3\\times3$ の剛性行列の $(2,2)$ 成分を求めよ。\\item $(1,3)$ 成分を求めよ。\\item 節点3の変位を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $k_1+k_2$　(2) $0$　(3) $P\\left(\\dfrac1{k_1}+\\dfrac1{k_2}\\right)$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "節点2には両方のばねがつながるので $k_1+k_2$。節点1と3は直接つながっていないので $0$。固定した節点1の行と列を除くと $\\begin{pmatrix}k_1+k_2&-k_2\\\\-k_2&k_2\\end{pmatrix}\\begin{pmatrix}u_2\\\\u_3\\end{pmatrix}=\\begin{pmatrix}0\\\\P\\end{pmatrix}$。解いて $u_2=P/k_1$、$u_3=P/k_1+P/k_2$（直列ばね）。"
+   }
+  ],
+  "idea": {
+   "tex": "要素の剛性行列 $k\\begin{pmatrix}1&-1\\\\-1&1\\end{pmatrix}$ を、節点の番号の場所に足し込む。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) k_1+k_2\n(2) 0\n(3) u_3：P(1/k_1+1/k_2)"
+  },
+  "tags": [
+   "有限要素法",
+   "剛性行列",
+   "ばね"
+  ],
+  "technique_main": "剛性行列の組み立て",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "S-FEM-002",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-07",
+  "level": 1,
+  "minutes": 12,
+  "value": 2,
+  "theme": "棒要素",
+  "statement": {
+   "tex": "長さ $2L$ の棒の左端を固定し、右端を力 $P$ で引く。左半分の断面積は $2A$、右半分は $A$、縦弾性係数は $E$ である。それぞれを1つの棒要素（1次）とする。\\begin{enumerate}\\item 中央の節点の変位を求めよ。\\item 右端の変位を求めよ。\\item 右の要素の応力を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{PL}{2AE}$　(2) $\\dfrac{3PL}{2AE}$　(3) $\\dfrac PA$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$k_1=2AE/L$、$k_2=AE/L$。$u_2=P/k_1=\\dfrac{PL}{2AE}$、$u_3=u_2+P/k_2=\\dfrac{3PL}{2AE}$。$\\sigma=E\\dfrac{u_3-u_2}L=\\dfrac PA$。この問題では、1次要素が厳密解と一致する（要素の中でひずみが一定だから）。"
+   }
+  ],
+  "idea": {
+   "tex": "棒要素の剛性は $AE/L$。応力は、要素の両端の変位の差から求める。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) u_2：PL/(2AE)\n(2) u_3：3PL/(2AE)\n(3) σ：P/A"
+  },
+  "tags": [
+   "有限要素法",
+   "棒要素",
+   "剛性行列"
+  ],
+  "technique_main": "剛性行列の組み立て",
+  "technique_support": [
+   "フックの法則と伸び"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "S-FEM-003",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-07",
+  "level": 2,
+  "minutes": 15,
+  "value": 2,
+  "theme": "等分布力の等価節点力",
+  "statement": {
+   "tex": "長さ $L$ の1次の棒要素（形状関数 $N_1=1-x/L$、$N_2=x/L$）に、軸方向の分布力 $p(x)=p_0x/L$（単位長さあたり）が働く。\\begin{enumerate}\\item 節点1の等価節点力を求めよ。\\item 節点2の等価節点力を求めよ。\\item 左端を固定した長さ $L$、剛性 $AE$ の棒を、この要素1つで解いたときの右端の変位を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{p_0L}6$　(2) $\\dfrac{p_0L}3$　(3) $\\dfrac{p_0L^2}{3AE}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$f_1=\\int_0^L\\left(1-\\dfrac xL\\right)p_0\\dfrac xLdx=p_0L\\left(\\frac12-\\frac13\\right)=\\dfrac{p_0L}6$、$f_2=\\dfrac{p_0L}3$（和は $\\frac12p_0L$）。$u=f_2\\dfrac L{AE}=\\dfrac{p_0L^2}{3AE}$。厳密解 $\\int_0^L\\dfrac{p_0(L^2-x^2)}{2L\\,AE}dx=\\dfrac{p_0L^2}{3AE}$ と節点で一致する。"
+   }
+  ],
+  "idea": {
+   "tex": "$f_i=\\int_0^LN_ip\\,dx$。2つの和が全体の力になることを確かめる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) f_1：p_0L/6\n(2) f_2：p_0L/3\n(3) u：p_0L^2/(3AE)"
+  },
+  "tags": [
+   "有限要素法",
+   "等価節点力",
+   "形状関数"
+  ],
+  "technique_main": "剛性行列の組み立て",
+  "technique_support": [
+   "仕事とエネルギー"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "S-FEM-004",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-07",
+  "level": 2,
+  "minutes": 15,
+  "value": 2,
+  "theme": "トラス要素の座標変換",
+  "statement": {
+   "tex": "同じ長さ $L$、剛性 $AE$ の2本の棒が、固定した上の2点から下の1点へ、それぞれ鉛直から角 $\\theta$ だけ左右に傾いて伸び、下の点でピン結合されている。下の点に鉛直下向きの荷重 $P$ を加える。\\begin{enumerate}\\item 下の点の鉛直方向の剛性（荷重／変位）を求めよ。\\item 変位を求めよ。\\item 下の点の水平方向の剛性を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{2AE}L\\cos^2\\theta$　(2) $\\dfrac{PL}{2AE\\cos^2\\theta}$　(3) $\\dfrac{2AE}L\\sin^2\\theta$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "2本の向きは $(\\pm\\sin\\theta,\\ \\cos\\theta)$。$\\boldsymbol n\\boldsymbol n^T$ の和は対角行列 $\\mathrm{diag}(2\\sin^2\\theta,\\ 2\\cos^2\\theta)$ になる（左右で交差項が消える）。よって鉛直の剛性は $\\dfrac{2AE}L\\cos^2\\theta$、水平は $\\dfrac{2AE}L\\sin^2\\theta$。$\\theta\\to90^\\circ$ で鉛直の剛性が $0$ になり、小さい変形の理論では支えられない。"
+   }
+  ],
+  "idea": {
+   "tex": "棒の向きの単位ベクトルを $\\boldsymbol n$ とすると、節点に対する棒の剛性行列は $\\dfrac{AE}L\\boldsymbol n\\boldsymbol n^{T}$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) 2AE cos(θ)^2/L\n(2) PL/(2AE cos(θ)^2)\n(3) 2AE sin(θ)^2/L"
+  },
+  "tags": [
+   "有限要素法",
+   "トラス",
+   "座標変換"
+  ],
+  "technique_main": "剛性行列の組み立て",
+  "technique_support": [
+   "フックの法則と伸び"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "S-FEM-005",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-07",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "要素の性質と収束",
+  "statement": {
+   "tex": "ある部品の最大変位を、要素の大きさを半分ずつにして3回計算したところ、$0.900$、$0.960$、$0.975$（単位 mm）となった。誤差は要素の大きさ $h$ の累乗 $Ch^p$ に比例するとみなせる。\\begin{enumerate}\\item 収束の次数 $p$ を求めよ。\\item $h\\to0$ での値 [mm] を推定せよ。\\item 3回目の結果の誤差 [%] を、推定値を基準に求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $2$　(2) $0.980\\,\\mathrm{mm}$　(3) $0.51\\,\\%$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$\\dfrac{0.060}{0.015}=4=2^2$ より $p=2$。補外は $u=u_3+\\dfrac{u_3-u_2}{2^p-1}=0.975+\\dfrac{0.015}3=0.980$。誤差は $0.005/0.980=0.51\\,\\%$。変位を仮定する要素では、変位は下から近づく（実際より固く出る）ことが多い。"
+   }
+  ],
+  "idea": {
+   "tex": "差の比 $\\dfrac{u_2-u_1}{u_3-u_2}$ が $2^p$ になる（リチャードソンの補外）。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) p：2\n(2) u [mm]：0.98\n(3) 誤差 [%]：≈0.51"
+  },
+  "tags": [
+   "有限要素法",
+   "収束",
+   "誤差"
+  ],
+  "technique_main": "要素の選び方と収束の確かめ",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "fem",
+   "p": {
+    "v": "hole",
+    "dw": 0.2,
+    "ab": 1,
+    "kind": "Q4",
+    "n": 12
+   },
+   "t": "分割を細かくしたときに、値がどう近づくかを要素の種類ごとに見られます。"
+  }
+ },
+ {
+  "id": "S-FEM-006",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "S-07",
+  "level": 4,
+  "minutes": 25,
+  "value": 1,
+  "theme": "はり要素",
+  "statement": {
+   "tex": "長さ $L$、曲げ剛性 $EI$ のはり要素（節点の未知数はたわみ $v$ とたわみ角 $\\theta$）の剛性行列は \\[ \\frac{EI}{L^3}\\begin{pmatrix}12&6L&-12&6L\\\\6L&4L^2&-6L&2L^2\\\\-12&-6L&12&-6L\\\\6L&2L^2&-6L&4L^2\\end{pmatrix} \\] である。両端を固定した長さ $2L$ のはりを2つの要素に分け、中央に集中荷重 $P$ と、中央に偶力 $M_0$ を加える。\\begin{enumerate}\\item 中央のたわみを求めよ。\\item 中央のたわみ角を求めよ。\\item 中央の節点の自由度についての $2\\times2$ の剛性行列の、非対角成分の値を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{PL^3}{24EI}$　(2) $\\dfrac{M_0L}{8EI}$　(3) $0$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "中央の節点では $\\dfrac{EI}{L^3}\\begin{pmatrix}12+12&-6L+6L\\\\-6L+6L&4L^2+4L^2\\end{pmatrix}=\\dfrac{EI}{L^3}\\begin{pmatrix}24&0\\\\0&8L^2\\end{pmatrix}$。よって $v=\\dfrac{PL^3}{24EI}$、$\\theta=\\dfrac{M_0L}{8EI}$。全長 $\\ell=2L$ で書くと $v=\\dfrac{P\\ell^3}{192EI}$ となり、両端固定はりの公式と一致する。"
+   }
+  ],
+  "idea": {
+   "tex": "左の要素の右端（3・4行）と、右の要素の左端（1・2行）を足す。対称性から、たわみと回転が分かれる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) v：PL^3/(24EI)\n(2) θ：M_0L/(8EI)\n(3) 0"
+  },
+  "tags": [
+   "有限要素法",
+   "はり",
+   "剛性行列"
+  ],
+  "technique_main": "剛性行列の組み立て",
+  "technique_support": [
+   "たわみの計算と重ね合わせ"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-21"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "beam",
+   "p": {
+    "v": "beam",
+    "sup": "fix",
+    "L": 2,
+    "P": 10,
+    "a": 0.5,
+    "q": 0,
+    "sec": "rect",
+    "h": 100,
+    "b": 50,
+    "mat": "steel"
+   }
+  }
+ }
+]
