@@ -12,7 +12,7 @@ function mountDesign(host, api) {
   const vn = (k) => D().vars.find(x => x[0] === k), on = (k) => D().outs.find(x => x[0] === k), u = (x) => (x[2] ? ` [${x[2]}]` : '');
   const run = () => {
     const E = evaluate(id, v, v.mat); out.set(D().outs.map(([k, n, unit]) => ({ name: n, v: E.o[k], unit, n: 4 })));
-    cons.replaceChildren(h('p', { cls: 'lb-cap', text: E.ok ? '条件：すべて満たしています' : '条件：満たしていないものがあります' }), h('div', { cls: 'lb-out' }, E.cons.map(([n, x]) => h('div', { cls: x <= 1e-6 ? 'ok' : 'ng' }, h('span', { text: n }), h('b', { text: x <= 1e-6 ? '○' : '×' }), h('em', { text: x <= 1e-6 ? `余裕 ${sig(-x * 100, 2)} %` : `${sig(x * 100, 2)} % はみ出し` })))));
+    cons.replaceChildren(h('p', { cls: 'lb-cap', text: E.ok ? '条件：すべて満たしています' : '条件：満たしていないものがあります' }), h('div', { cls: 'lb-out' }, E.cons.map(([n, x]) => h('div', { cls: x <= 1e-6 ? 'ok' : 'ng' }, h('span', { text: n }), h('b', { text: x <= 1e-6 ? '○' : '×' }), h('em', { text: x <= 1e-6 ? (x > -5e-5 ? '限界ちょうど' : `余裕 ${sig(-x * 100, 2)} %`) : `${sig(x * 100, 2)} % はみ出し` })))));
     table(); sweepChart();
   };
   const table = () => { const L = [['いま', v], ...plans.map((p, i) => [`案 ${NAMES[i]}`, p])], R = L.map(([, p]) => evaluate(id, p, p.mat)), best = (o) => { if (!o[3]) return null; const ok = R.map((r, i) => [r.o[o[0]], i, r.ok]).filter(x => x[2]); return ok.length > 1 ? ok.reduce((a, b) => (o[3] * b[0] > o[3] * a[0] ? b : a))[1] : null; };

@@ -18,12 +18,12 @@ export const DESIGNS = {
     cons: (o, v) => [['たわみ', o.d / v.dmax - 1], ['強さ（安全率）', v.sf / o.S - 1], ['横倒れ（h ≦ 4b）', v.h / (4 * v.b) - 1]],
   },
   spring: {
-    name: '圧縮コイルばね', note: '丸線の円筒コイルばね。両端の座巻きを1巻ずつとします。せん断応力にはワールの修正係数を掛けます。横弾性係数は 78.5 GPa。',
+    name: '圧縮コイルばね', note: '丸線の円筒コイルばね。両端の座巻きを1巻ずつとします。せん断応力にはワールの修正係数を掛けます。横弾性係数は 78.5 GPa。自由高さは、最大の荷重のときに、密着までたわみの 15 % のすき間が残るように決めます。端の支え方による座屈の違い・へたり・疲労は考えていません。',
     vars: [['F', '最大の荷重 F', 'N', 300, 10, 3000, 10], ['k0', 'ほしいばね定数', 'N/mm', 10, 0.5, 100, 0.5], ['d', '線径 d', 'mm', 4, 1, 14, 0.1], ['D', 'コイル平均径 D', 'mm', 30, 8, 120, 0.5], ['n', '有効巻数 n', '巻', 9, 3, 25, 0.5], ['ta', '許容せん断応力', 'MPa', 600, 200, 900, 10]],
     free: ['d', 'D', 'n'], obj: 'm',
-    outs: [['m', '質量', 'kg', -1], ['k', 'ばね定数', 'N/mm', 0], ['t', '最大せん断応力', 'MPa', -1], ['x', '最大たわみ', 'mm', 0], ['H', '密着高さ', 'mm', -1], ['C', 'ばね指数 D/d', '', 0], ['fs', 'サージングの固有振動数', 'Hz', 1]],
-    calc: (v) => { const G = 78500, C = v.D / v.d, K = (4 * C - 1) / (4 * C - 4) + 0.615 / C, k = G * v.d ** 4 / (8 * v.n * v.D ** 3), m = 7850e-9 * Math.PI * v.d ** 2 / 4 * Math.PI * v.D * (v.n + 2), ma = 7850e-9 * Math.PI * v.d ** 2 / 4 * Math.PI * v.D * v.n; return { k, t: K * 8 * v.F * v.D / (Math.PI * v.d ** 3), x: v.F / k, H: (v.n + 2) * v.d, C, m, fs: 0.5 * Math.sqrt(k * 1e3 / ma) }; },
-    cons: (o, v) => [['ばね定数（±2%）', Math.abs(o.k / v.k0 - 1) / 0.02 - 1], ['せん断応力', o.t / v.ta - 1], ['ばね指数 4 以上', 4 / o.C - 1], ['ばね指数 12 以下', o.C / 12 - 1]],
+    outs: [['m', '質量', 'kg', -1], ['k', 'ばね定数', 'N/mm', 0], ['t', '最大せん断応力', 'MPa', -1], ['x', '最大たわみ', 'mm', 0], ['H', '密着高さ', 'mm', -1], ['h0', '自由高さ', 'mm', -1], ['C', 'ばね指数 D/d', '', 0], ['fs', 'サージングの固有振動数', 'Hz', 1]],
+    calc: (v) => { const G = 78500, C = v.D / v.d, K = (4 * C - 1) / (4 * C - 4) + 0.615 / C, k = G * v.d ** 4 / (8 * v.n * v.D ** 3), m = 7850e-9 * Math.PI * v.d ** 2 / 4 * Math.PI * v.D * (v.n + 2), ma = 7850e-9 * Math.PI * v.d ** 2 / 4 * Math.PI * v.D * v.n; const H = (v.n + 2) * v.d; return { k, t: K * 8 * v.F * v.D / (Math.PI * v.d ** 3), x: v.F / k, H, h0: H + 1.15 * v.F / k, C, m, fs: 0.5 * Math.sqrt(k * 1e3 / ma) }; },
+    cons: (o, v) => [['ばね定数（±2%）', Math.abs(o.k / v.k0 - 1) / 0.02 - 1], ['せん断応力', o.t / v.ta - 1], ['ばね指数 4 以上', 4 / o.C - 1], ['ばね指数 12 以下', o.C / 12 - 1], ['座屈しにくい（自由高さ ≦ 4D）', o.h0 / (4 * v.D) - 1]],
   },
   gear: {
     name: '平歯車の対', note: '圧力角 20°の標準平歯車。歯元の曲げはルイスの式、歯面はヘルツの式（鋼どうし）。速度・荷重分布などの係数は1つの動荷重係数にまとめた簡単な見積もりです。',
@@ -58,9 +58,15 @@ export function optimize(id, v0, free, mat = 'steel', obj = DESIGNS[id].obj) {
   const D = DESIGNS[id], R = free.map(k => D.vars.find(x => x[0] === k)), dir = -(D.outs.find(x => x[0] === obj) || [0, 0, 0, -1])[3] || 1;
   const put = (x) => { const v = { ...v0 }; free.forEach((k, i) => { v[k] = x[i]; }); return v; };
   const fix = (x) => x.map((y, i) => ((D.int || []).includes(free[i]) ? Math.round(y) : y));
-  const r = diffEvo((x) => { const { o, cons } = evaluate(id, put(x), mat); return { obj: dir * o[obj], viol: cons.reduce((s, c) => s + Math.max(0, c[1]), 0) }; }, R.map(x => x[4]), R.map(x => x[5]), { fix });
+  const f = (x) => { const { o, cons } = evaluate(id, put(x), mat); return { obj: dir * o[obj], viol: cons.reduce((s, c) => s + Math.max(0, c[1]), 0) }; };
+  // 条件を満たす範囲が細いとき（ばね定数 ±2 % など）は、1回の探索だと途中の案に集まって止まることがある。
+  // 種を変えて4回探し、そのあと最も良い案のまわり（範囲の ±5 %・±1 %）だけを探し直す
+  const lo = R.map(x => x[4]), hi = R.map(x => x[5]); let r = null, evals = 0;
+  const go = (seed, l, h) => { const q = diffEvo(f, l, h, { fix, seed, pop: 48, gen: 300 }), a = q.viol <= 1e-12; evals += q.evals; if (!r || (a && r.viol <= 1e-12 ? q.obj < r.obj : q.viol < r.viol)) r = q; };
+  for (let seed = 1; seed <= 4; seed++) go(seed, lo, hi);
+  for (const [seed, w] of [[5, 0.05], [6, 0.01]]) { const c = r.x, near = (s) => c.map((x, i) => Math.min(hi[i], Math.max(lo[i], x + s * w * (hi[i] - lo[i])))); go(seed, near(-1), near(1)); }
   const v = put(r.x);
-  return { v, ...evaluate(id, v, mat), evals: r.evals };
+  return { v, ...evaluate(id, v, mat), evals };
 }
 // 2つの結果 a・b の折り合い：条件を満たす設計をたくさん作り、どちらかを良くするともう片方が悪くなる設計（パレート解）を選ぶ
 export function pareto(id, v0, free, a, b, mat = 'steel', n = 3000) {

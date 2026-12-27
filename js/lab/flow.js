@@ -91,6 +91,8 @@ export class LBM {
     }
     return Number.isFinite(this.rho[(ny >> 1) * nx + (nx >> 1)]);
   }
+  // 縦の列 x を右へ横切る質量流量（定常なら、どの列でも同じ）
+  flux(x) { const { nx, ny, f } = this; let s = 0; for (let y = 0; y < ny; y++) { const c = y * nx + x; if (!this.solid[c]) s += f[1][c] + f[5][c] + f[8][c] - f[3][c] - f[6][c] - f[7][c]; } return s; }
   vort(x, y) { const { nx, ny, ux, uy } = this; if (x < 1 || y < 1 || x > nx - 2 || y > ny - 2) return 0; const c = y * nx + x; return (uy[c + 1] - uy[c - 1] - ux[c + nx] + ux[c - nx]) / 2; }
 }
 // 揚力の記録 h = [[時間, CD, CL]…] から、渦の放出を調べる。amp：揚力係数の振れ、St：ストローハル数（放出が続いていなければ NaN）、fade：揺れが減っている途中

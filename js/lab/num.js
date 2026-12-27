@@ -101,6 +101,7 @@ export function diffEvo(f, lo, hi, { pop = 36, gen = 140, seed = 1, fix = (x) =>
   let evals = pop;
   for (let g = 0; g < gen; g++) {
     const best = P.reduce((a, b) => (better(a, b) ? a : b));
+    if (P.every(p => p.viol <= 1e-12 && p.obj - best.obj <= 1e-10 * Math.abs(best.obj))) break;   // 全部の案が同じ値に集まったら終わり
     P = P.map((p) => {
       const a = P[Math.floor(r() * pop)], b = P[Math.floor(r() * pop)], base = r() < 0.4 ? best : P[Math.floor(r() * pop)], k = Math.floor(r() * n), F = 0.45 + 0.4 * r();
       const t = mk(p.x.map((v, i) => (i === k || r() < 0.85 ? base.x[i] + F * (a.x[i] - b.x[i]) : v)));
