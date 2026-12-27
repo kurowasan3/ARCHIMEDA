@@ -238,6 +238,17 @@
     "human": false
    },
    "verified": false
+  },
+  "lab": {
+   "m": "vib",
+   "p": {
+    "v": "one",
+    "mode": "free",
+    "m": 3,
+    "k": 1200,
+    "c": 0
+   },
+   "t": "円板 M = 2 kg を、等価質量 3M/2 = 3 kg の質点に置きかえた自由振動です。k = 1200 N/m で ωn = 20 rad/s になります。"
   }
  },
  {

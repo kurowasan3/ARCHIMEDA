@@ -2,7 +2,7 @@
 import fs from 'fs';
 globalThis.document = { documentElement: {} };
 const [B, F, H, W, V, Op, M, beam, opt, mech] = await Promise.all(['view-beam', 'view-fem', 'view-heat', 'view-flow', 'view-vib', 'view-opt', 'view-mech', 'beam', 'opt', 'mech'].map(x => import(`../js/lab/${x}.js`)));
-const IO = await import('../js/lab/model-io.js');
+const IO = await import('../js/lab/model-io.js'), Vb = await import('../js/lab/vib.js');
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('✗ ' + m); } }, near = (a, b, t, m) => ok(Math.abs(a / b - 1) < t, `${m}：${a} と ${b}`);
 const DEFS = { 'beam/beam': B.BEAM_DEFS, 'beam/shaft': B.SHAFT_DEFS, 'beam/mohr': [...B.MOHR_DEFS, { k: 'mat', options: [['steel']] }], 'fem/draw': F.FEM_DEFS, 'fem/hole': F.HOLE_DEFS, 'heat/plate': H.PLATE_DEFS, 'heat/fin': H.FIN_DEFS, 'heat/hx': H.HX_DEFS, 'flow/visc': W.FLOW_DEFS, 'flow/pot': W.POT_DEFS, 'flow/pipe': W.PIPE_DEFS, 'vib/one': V.V1_DEFS, 'vib/abs': V.ABS_DEFS, 'vib/chain': V.CH_DEFS, 'opt/top': Op.TOP_DEFS };
 const P = {};
@@ -16,6 +16,19 @@ const lab = (id) => P[id].lab.p, beamOf = (id) => B.beamCase({ ...B.BEAM0, ...la
 near(beamOf('S-BEA-001').smax, 60e6, 1e-6, 'S-BEA-001 の曲げ応力'); near(Math.abs(beamOf('S-BEA-002').r.Mmax), 1e4, 1e-5, 'S-BEA-002 の固定端モーメント qL²/2'); near(Math.abs(beamOf('S-BEA-004').r.Mmax), 5000, 1e-5, 'S-BEA-004 qL²/8'); near(beamOf('S-BEA-003').S.I, 2.293e-5, 1e-3, 'S-BEA-003 の I');
 near(H.hxCase({ ...lab('T-HEX-002') }).Q, 251000, 0.01, 'T-HEX-002 の交換熱量'); near(H.finCase(lab('T-HTR-005')).q, 184, 0.01, 'T-HTR-005 の放熱量'); near(H.hxCase(lab('T-HEX-003')).NTU, 4, 0.001, 'T-HEX-003 の NTU'); near(W.pipeCase(lab('F-PIP-002')).dp, 51600, 0.02, 'F-PIP-002 の圧力損失');
 const o = opt.optimize('beam', { ...opt.defaults('beam'), ...lab('M-OPT-005') }, ['b', 'h']); near(o.v.b * o.v.h, 979, 0.01, 'M-OPT-005 の最小の断面積');
+{ // 問題の答えと、開いた条件での実験室の値（説明文で「こう変えると」と書いた条件も）
+  const hx = (id, q = {}) => H.hxCase({ ...lab(id), ...q }), h1 = hx('T-HEX-001'); near(h1.Q, 251400, 0.005, 'T-HEX-001 の交換熱量'); near(h1.Tho, 50, 0.002, 'T-HEX-001 の高温側の出口'); near(h1.Tco, 35, 0.002, 'T-HEX-001 の低温側の出口');
+  const h4 = hx('T-HEX-004'); ok(hx('T-HEX-004', { U: 1430 }).Q < 0.9 * h4.Q, 'T-HEX-004 汚れると熱量が減る'); near(hx('T-HEX-004', { U: 1430, A: 4.2 }).Q, h4.Q, 0.001, 'T-HEX-004 面積 1.4 倍で元の熱量');
+  const h5 = hx('T-HEX-005'), s = 1 / 4185 + 1 / 6277.5; near(h5.Q, 60 / s * (1 - Math.exp(-4500 * s)), 1e-6, 'T-HEX-005 (2) の式'); for (const [x, a, b] of h5.prof) near(a - b, 60 * Math.exp(-4500 * s * x), 1e-3, `T-HEX-005 (1) の式（位置 ${x}）`);
+  const step = (id) => { const { m, k, c, F } = lab(id), X = Vb.simulate({ m, k, c, F: () => F, dt: 0.0005, T: 20 }), end = X.at(-1)[1], at = (f) => X.find(q => q[1] >= f * end)[0]; return { end, at, max: Math.max(...X.map(q => q[1])), z: Vb.params(m, k, c).z }; };
+  const c1 = step('C-CTL-001'); near(c1.end, 4, 1e-3, 'C-CTL-001 の最終値'); near(c1.at(1 - Math.exp(-1)), 2, 0.005, 'C-CTL-001 の時定数'); near(c1.at(0.95), 5.99, 0.005, 'C-CTL-001 の 95 % の時刻');
+  const c3 = step('C-CTL-003'); near(1 - c3.end, 0.05, 1e-3, 'C-CTL-003 の定常偏差'); near(c3.at(1 - Math.exp(-1)), 5 / 20, 0.01, 'C-CTL-003 の時定数 5/(1+K)');
+  const c5 = step('C-CTL-005'); near(c5.z, 1 / (2 * 2 ** 0.25), 1e-3, 'C-CTL-005 の減衰比'); near(c5.end, 1, 1e-3, 'C-CTL-005 の最終値'); near(c5.max - 1, Math.exp(-Math.PI * c5.z / Math.sqrt(1 - c5.z ** 2)), 0.01, 'C-CTL-005 の行き過ぎ');
+  const d4 = lab('D-VIB-004'); near(Vb.params(d4.m, d4.k, d4.c).wn, Math.sqrt(2 * d4.k / (3 * 2)), 1e-9, 'D-VIB-004 の固有角振動数（M = 2 kg）');
+  const id = 'M-OPT-004', o4 = beamOf(id), alt = (q) => B.beamCase({ ...B.BEAM0, ...lab(id), ...q }), stiff = alt({ b: 100, h: 173.2 }), y = (r) => Math.abs(r.r.vmax); near(Math.hypot(lab(id).b, lab(id).h), 200, 1e-3, 'M-OPT-004 丸太の直径'); near(alt({ sec: 'circle', h: 200 }).smax / o4.smax, 0.653, 0.002, 'M-OPT-004 (3) 断面係数の比');
+  for (const b of [90, 100, 108, 123, 130, 141]) { const q = alt({ b, h: Math.sqrt(4e4 - b * b) }); ok(q.smax > o4.smax, `M-OPT-004 応力は √2 のとき最小（幅 ${b}）`); ok(b === 100 || y(q) > y(stiff), `M-OPT-004 たわみは √3 のとき最小（幅 ${b}）`); }
+  near(opt.evaluate('gear', { ...opt.defaults('gear'), ...lab('M-ELE-001') }).o.a, 120, 1e-9, 'M-ELE-001 の中心距離');
+}
 // 予想の問題（計算で確かめられるもの）
 const b0 = { ...B.BEAM0 }, v = (q) => Math.abs(B.beamCase({ ...b0, ...q }).r.vmax); near(v({ h: 200 }) / v({}), 1 / 8, 1e-4, '高さ2倍でたわみ 1/8'); near(v({ sup: 'fix' }) / v({}), 1 / 4, 1e-4, '両端固定でたわみ 1/4'); near(B.beamCase({ ...b0, mat: 'al' }).smax, B.beamCase(b0).smax, 1e-6, '材料を変えても応力は同じ');
 near(beam.shaft({ d: 1, di: 0.5, T: 1 }).tau / beam.shaft({ d: 1, T: 1 }).tau, 16 / 15, 1e-9, '中空軸の応力');

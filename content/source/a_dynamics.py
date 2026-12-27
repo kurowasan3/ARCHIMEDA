@@ -101,7 +101,7 @@ P(2, 15, 2, '等価質量', ['振動', '固有振動数', 'エネルギー'], '�
  r'$\omega_n=\sqrt{\dfrac{2k}{3M}}$', 'ω：sqrt(2k/(3M))',
  r'全体の運動エネルギーを $\frac12m_{eq}\dot x^2$ の形に書き、等価質量を読み取る。',
  r'$T=\frac12M\dot x^2+\frac12\cdot\frac12MR^2\left(\dfrac{\dot x}R\right)^2=\frac12\cdot\frac32M\dot x^2$、$U=\frac12kx^2$。等価質量は $\frac32M$ なので $\omega_n=\sqrt{\dfrac{k}{\frac32M}}=\sqrt{\dfrac{2k}{3M}}$。回転の分だけ、同じ質量の滑る物体より遅い。',
- ['sqrt(k/(M+M/2))'])
+ ['sqrt(k/(M+M/2))'], lab=('vib', dict(v='one', mode='free', m=3, k=1200, c=0), '円板 M = 2 kg を、等価質量 3M/2 = 3 kg の質点に置きかえた自由振動です。k = 1200 N/m で ωn = 20 rad/s になります。'))
 P(3, 20, 2, '2自由度系の固有振動', ['振動', '固有モード', '固有値'], '固有モードと固有値', ['固有振動数（等価な質量とばね）'],
  r'2つの質量 $m$ が、3本の同じばね（ばね定数 $k$）で「壁―ばね―$m$―ばね―$m$―ばね―壁」とつながっている。\begin{enumerate}\item 2つの固有角振動数を、小さい順に求めよ。\item 真ん中のばねだけを取りかえて定数を $\kappa$ にする。2次の固有角振動数が1次の $2$ 倍になるときの $\kappa$ を $k$ で表せ。\end{enumerate}',
  r'(1) $\sqrt{k/m},\ \sqrt{3k/m}$　(2) $\kappa=\frac32k$', '(1) ω_1：sqrt(k/m) ; ω_2：sqrt(3k/m)\n(2) κ：3k/2',
