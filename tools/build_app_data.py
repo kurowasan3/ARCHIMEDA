@@ -324,6 +324,9 @@ def build(content=ROOT / 'content', out=ROOT / 'data'):
         # 実験室へのリンク（原稿の lab）：{m: 実験室ID, p: 条件, t: 説明}
         if p.get('lab'):
             b['lab'] = p['lab']
+            # 一覧には「実験室ID」か「実験室ID/画面」だけを出す（実験室から関係する問題を引くため）
+            v = p['lab'].get('p', {}).get('v')
+            e['lb'] = f"{p['lab']['m']}/{v}" if v else p['lab']['m']
         ch = choices.get(p['id'])
         if ch and b.get('in') == ch['spec']:
             b['ch'] = ch['f']      # 選択式の選択肢（欄の順。先頭が正解、表示のときに混ぜる。null の欄は入力式）

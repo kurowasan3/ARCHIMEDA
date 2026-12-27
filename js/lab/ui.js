@@ -189,7 +189,8 @@ export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matc
 export function shell(host, ctx, views, first) {
   const body = h('div'), keys = Object.keys(views); let off = null, share = () => '', req = ctx.params;
   const want = ctx.params.get('v'); let cur = views[want] ? want : first || keys[0];
-  const open = (k) => { if (off) off(); cur = k; body.replaceChildren(); off = views[k].mount(body, { ...ctx, params: req, onShare: (f) => { share = f; } }) || null; req = new URLSearchParams(); };
+  // 開いている画面を知らせる（画面の指定が無いリンクは、最初の画面を指す）
+  const open = (k) => { if (off) off(); cur = k; if (ctx.onView) ctx.onView(k, k === keys[0]); body.replaceChildren(); off = views[k].mount(body, { ...ctx, params: req, onShare: (f) => { share = f; } }) || null; req = new URLSearchParams(); };
   const T = keys.length > 1 ? tabs(keys.map(k => [k, views[k].name]), cur, (k) => { T.pick(k); open(k); }) : null;
   host.replaceChildren(h('div', { cls: 'lb' }, T, body, row(btn('この条件のリンクをコピー', () => ctx.share([keys.length > 1 ? `v=${cur}` : '', share()].filter(Boolean).join('&'))))));
   open(cur);

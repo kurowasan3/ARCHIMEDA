@@ -1178,8 +1178,8 @@ button.c-row.s-exact { margin-bottom: var(--sp-8); border: 2px solid var(--prima
 .s-exact .c-row__chev { color: var(--primary); font-size: 20px; }
 /* 結果の行：1行目テーマ 15px、2行目 番号・分野・難易度・頻出度・状態 13px（12px は使わない） */
 .search-page .results { margin-top: var(--sp-8); }
-.search-page .res-row, .tech-page .res-row { min-height: var(--tap); gap: 2px; padding: var(--sp-8) var(--sp-12); }
-.search-page .res-row .nm, .tech-page .res-row .nm { font-size: var(--fs-15); font-weight: var(--fw-semibold); line-height: 1.5; }
+.search-page .res-row, .tech-page .res-row, .lab-probs .res-row { min-height: var(--tap); gap: 2px; padding: var(--sp-8) var(--sp-12); }
+.search-page .res-row .nm, .tech-page .res-row .nm, .lab-probs .res-row .nm { font-size: var(--fs-15); font-weight: var(--fw-semibold); line-height: 1.5; }
 .r-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--sp-8); font-size: var(--fs-13); color: var(--text-2); }
 .r-meta .rid { font-size: var(--fs-13); }
 .r-meta .chip { transform: none; font-size: var(--fs-13); }
@@ -1384,6 +1384,9 @@ body[data-tab="search"] #bird { bottom: calc(var(--tabbar-h) + env(safe-area-ins
 .lab-ico svg { width: 30px; height: 30px; fill: none; stroke: var(--primary); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 .lab-caution { margin-top: 18px; }
 .lab-page h1 { margin-top: 0; }
+.lab-probs { margin-top: 24px; }
+.lab-probs h2 { margin: 0; }
+.lab-probs > p { margin: 4px 0 8px; }
 .lab-link { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 6px; justify-items: start; }
 .lab-link .btn { text-decoration: none; }
 .lab-link .lab-ico svg { width: 20px; height: 20px; }

@@ -12,6 +12,12 @@ for (const f of fs.readdirSync('content/problems')) for (const p of JSON.parse(f
   ok(defs, `${p.id}：実験室 ${m}/${q.v} が無い`); if (!defs) continue;
   for (const [k, v] of Object.entries(q)) { if (['v', 'd0', 'st'].includes(k) || (m === 'mech' && k === 'm')) continue; const d = defs.find(x => x.k === k); ok(d, `${p.id}：条件 ${k} は ${m} に無い`); if (d) ok(d.options ? d.options.some(o => String(o[0]) === String(v)) : v >= d.min && v <= d.max, `${p.id}：${k} = ${v} が範囲の外`); }
 }
+{ // 実験室 → 問題：一覧の lb が原稿のリンクと過不足なく合い、どの画面かが実際の実験室にある
+  const idx = JSON.parse(fs.readFileSync('data/index.json', 'utf8')).problems, want = Object.values(P).filter(p => p.lab), views = {};
+  const src = (m) => fs.readFileSync(`js/lab/view-${m}.js`, 'utf8').split('\n').find(l => l.startsWith('export function mount(host, ctx)'));
+  ok(idx.filter(e => e.lb).length === want.length, `一覧の lb の数 ${idx.filter(e => e.lb).length} と原稿のリンク ${want.length}`);
+  for (const e of idx) { const l = P[e.id].lab, w = l && (l.p.v ? `${l.m}/${l.p.v}` : l.m); ok((e.lb || undefined) === (w || undefined), `${e.id}：一覧の lb ${e.lb} と原稿 ${w}`); if (!e.lb) continue; const [m, v] = e.lb.split('/'); views[m] ??= [...src(m).matchAll(/(\w+): \{ name:/g)].map(x => x[1]); ok(v ? views[m].includes(v) : views[m].length > 0, `${e.id}：画面 ${e.lb} が無い`); }
+}
 const lab = (id) => P[id].lab.p, beamOf = (id) => B.beamCase({ ...B.BEAM0, ...lab(id) });
 near(beamOf('S-BEA-001').smax, 60e6, 1e-6, 'S-BEA-001 の曲げ応力'); near(Math.abs(beamOf('S-BEA-002').r.Mmax), 1e4, 1e-5, 'S-BEA-002 の固定端モーメント qL²/2'); near(Math.abs(beamOf('S-BEA-004').r.Mmax), 5000, 1e-5, 'S-BEA-004 qL²/8'); near(beamOf('S-BEA-003').S.I, 2.293e-5, 1e-3, 'S-BEA-003 の I');
 near(H.hxCase({ ...lab('T-HEX-002') }).Q, 251000, 0.01, 'T-HEX-002 の交換熱量'); near(H.finCase(lab('T-HTR-005')).q, 184, 0.01, 'T-HTR-005 の放熱量'); near(H.hxCase(lab('T-HEX-003')).NTU, 4, 0.001, 'T-HEX-003 の NTU'); near(W.pipeCase(lab('F-PIP-002')).dp, 51600, 0.02, 'F-PIP-002 の圧力損失');

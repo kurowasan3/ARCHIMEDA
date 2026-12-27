@@ -2534,19 +2534,34 @@ function renderLabPage(arg) {
   const params = new URLSearchParams(raw.includes('&') ? raw.slice(raw.indexOf('&') + 1) : '');
   const lab = LABS.find(l => l.id === id);
   if (!lab) { toast('その実験室は見つかりません'); location.hash = '#lab'; return; }
-  view.innerHTML = `<div class="lab-page"><a class="back-link" href="#lab">‹ 実験室</a><h1>${esc(lab.name)}</h1><div id="labhost"><p class="muted">読み込んでいます…</p></div></div>`;
+  view.innerHTML = `<div class="lab-page"><a class="back-link" href="#lab">‹ 実験室</a><h1>${esc(lab.name)}</h1><div id="labhost"><p class="muted">読み込んでいます…</p></div><section id="labprobs" class="lab-probs" hidden></section></div>`;
   lab.load().then((M) => {
     if (req !== labReq || location.hash !== hash) return;   // 読み込みのあいだに別の画面へ移った
     if (M.FILE_VERSION !== VERSION) showBanner(`<b>古いファイルが混ざっています（v${VERSION}）</b>js/lab/ が更新されていません。ページを再読み込みしてください。`);
     const host = $('#labhost');
     if (!host) return;
-    activeGraphs.push(M.mount(host, { params, toast, math, esc, id, share: (frag) => copyLink(shareURL(`lab=${id}${frag ? '&' + frag : ''}`)) }));
+    activeGraphs.push(M.mount(host, { params, toast, math, esc, id, onView: (v, first) => renderLabProblems(id, v, first), share: (frag) => copyLink(shareURL(`lab=${id}${frag ? '&' + frag : ''}`)) }));
   }).catch((e) => {
     console.error(e);
     if (req !== labReq || location.hash !== hash) return;
     const host = $('#labhost');
     if (host) host.innerHTML = '<p class="inline-err" role="alert">実験室を読み込めませんでした。通信を確かめて、ページを再読み込みしてください。</p>';
   });
+}
+// 実験室の、開いている画面を解説で使う問題の一覧（問題の一覧の lb 項目）
+function renderLabProblems(id, v, first) {
+  const box = $('#labprobs');
+  if (!box) return;
+  const list = listOrder(ENTRIES.filter(e => e.lb === `${id}/${v}` || (first && e.lb === id)));
+  box.hidden = !list.length;
+  box.innerHTML = list.length ? `<h2>この実験に関係する問題</h2>
+    <p class="muted small">先に自分で解いてから、解説のリンクで同じ条件の実験を開くと、答えと計算の結果を比べられます。</p>
+    <div class="results">${list.map(e => resRow(e)).join('')}</div>` : '';
+  math(box);
+  $$('.res-row', box).forEach(b => b.addEventListener('click', () => {
+    if (savedSession() && !confirm('途中の演習があります。この問題を開くと、途中の演習の続きは消えます（解いた記録は残ります）。開きますか？')) return;
+    openIds([b.dataset.pid]);
+  }));
 }
 // 問題の解説から、同じ条件の実験室を開く（問題の lab 項目）。解いている途中の演習はそのまま残り、「今日」から続きに戻れる
 function labLinkHTML(b) {
