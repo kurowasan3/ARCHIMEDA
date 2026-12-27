@@ -23,7 +23,7 @@ function frac(n, d) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return
 const ftex = (f) => f.d === 1 ? `${f.n}` : `${f.n < 0 ? '-' : ''}\\dfrac{${Math.abs(f.n)}}{${f.d}}`;
 // ---------------------------------------------------------------- 問題テンプレート
 // T(id, axes, sec, tech, gen)（v0.59.0。docs/calculation-improvement-plan.md 第5・8・12章）
-//   id   ：「分野.名前」。一度出した ID は変えない・消さない（tests/golden/drill-ids.txt で守る）
+//   id   ：「分野.名前」。一度出した ID は変えない・消さない（tests/drill_independent.test.mjs が、消えた ID・検算の無い ID を見つける）
 //   axes ：難易度の5軸を 0〜3 の数字5つで「V T I P K」の順に書く（v0.68.0 で同じ物差しで付け直した）
 //          V 計算量（紙に書く行数：0 は1行・1 は2〜3行・2 は4〜5行・3 は6行以上）
 //          T 変形の複雑さ（0 公式に当てはめる・1 書き換え1回・2 書き換えを2〜3回つなぐ・3 見通しのきかない中間の形）
@@ -56,7 +56,7 @@ const GEN = {
     T('unit.flow', '12010', 60, card('bernoulli'), () => { const Q = pick([6, 12, 18, 30, 60, 90]), d = pick([25, 40, 50, 80, 100]);
       return { look: '流量 ÷ 断面積。L/min を m³/s に直す', how: '$1\\,\\mathrm{L/min}=\\dfrac1{60000}\\,\\mathrm{m^3/s}$', step: `断面積は $\\dfrac\\pi4\\times${d / 1000}^2$`, q: `Q=${Q * 10}${U('L/min')},\\ d=${d}${U('mm')}`, ask: '円管の平均流速 [m/s] を求めよ', ...near(Q * 10 / 6e4 / (Math.PI / 4 * (d / 1e3) ** 2), 'm/s') }; }),
     T('unit.re', '12020', 70, card('dimless'), () => { const V = pick([0.2, 0.5, 1, 2, 3]), d = pick([10, 20, 50, 100]), w = pick([0, 1]);
-      return { look: '$Re=VD/\\nu$', how: '長さを m にそろえてから代入する', step: `$${V}\\times${d / 1000}\\div${w ? '1.5\\times10^{-5}' : '10^{-6}'}$`, q: `V=${V}${U('m/s')},\\ D=${d}${U('mm')},\\ \\nu=${w ? '1.5\\times10^{-5}' : '1.0\\times10^{-6}'}${U('m^2/s')}`, ask: 'レイノルズ数を求めよ', ...near(V * d / 1e3 / (w ? 1.5e-5 : 1e-6)) }; }),
+      return { look: '$Re=VD/\\nu$', how: '長さを m にそろえてから代入する', step: `$${V}\\times${d / 1000}\\div${w ? '(1.5\\times10^{-5})' : '10^{-6}'}$`, q: `V=${V}${U('m/s')},\\ D=${d}${U('mm')},\\ \\nu=${w ? '1.5\\times10^{-5}' : '1.0\\times10^{-6}'}${U('m^2/s')}`, ask: 'レイノルズ数を求めよ', ...near(V * d / 1e3 / (w ? 1.5e-5 : 1e-6)) }; }),
   ],
   axial: [
     T('axial.elong', '12010', 60, card('hooke'), () => { const s = pick([50, 80, 100, 120, 150]), L = pick([0.5, 1, 1.5, 2, 3]), E = pick([206, 70, 117]);
@@ -76,7 +76,7 @@ const GEN = {
     T('beam.stress', '22120', 110, card('bending', 'sfd'), () => { const P = pick([1, 2, 3, 4]), L = pick([0.5, 1, 1.5]), b = pick([20, 30, 40]), h = pick([50, 60, 80, 100]);
       return { look: '固定端で最大。$M=PL$', how: '$\\sigma=\\dfrac{6M}{bh^2}$。N·mm にそろえる', step: `$M=${P * L}\\times10^6${U('N\\,mm')}$`, q: `P=${P}${U('kN')},\\ L=${L}${U('m')},\\ ${b}\\times${h}${U('mm')}\\text{（幅×高さ）}`, ask: '先端に荷重を受ける片持ちはりの最大曲げ応力 [MPa] を求めよ', ...near(6 * P * L * 1e6 / b / h / h, 'MPa') }; }),
     T('beam.defl', '23130', 200, card('deflection', 'bending'), () => { const P = pick([1, 2, 5]), L = pick([1, 1.5, 2]), b = pick([30, 40, 50]), h = pick([60, 80, 100]), I = b * h ** 3 / 12;
-      return { look: '中央集中荷重の両端支持はり', how: '$\\delta=\\dfrac{PL^3}{48EI}$。N と mm でそろえる', step: `$I=${(I / 1e6).toFixed(3)}\\times10^6${U('mm^4')}$`, q: `P=${P}${U('kN')},\\ L=${L}${U('m')},\\ ${b}\\times${h}${U('mm')},\\ E=206${U('GPa')}`, ask: '最大たわみ [mm] を求めよ', ...near(P * 1e3 * (L * 1e3) ** 3 / 48 / 206e3 / I, 'mm') }; }),
+      return { look: '中央集中荷重の両端支持はり', how: '$\\delta=\\dfrac{PL^3}{48EI}$。N と mm でそろえる', step: `$I=${(I / 1e6).toFixed(3)}\\times10^6${U('mm^4')}$`, q: `P=${P}${U('kN')},\\ L=${L}${U('m')},\\ ${b}\\times${h}${U('mm')},\\ E=206${U('GPa')}`, ask: '中央に集中荷重 $P$ を受ける両端支持はりの最大たわみ [mm] を求めよ（断面は 幅×高さ）', ...near(P * 1e3 * (L * 1e3) ** 3 / 48 / 206e3 / I, 'mm') }; }),
     T('beam.scale', '11200', 50, card('deflection'), () => { const k = pick([2, 3]), w = pick([['はりの高さ', 'たわみ', -3], ['はりの長さ', 'たわみ', 3], ['はりの幅', 'たわみ', -1], ['はりの高さ', '最大曲げ応力', -2]]), v = k ** Math.abs(w[2]);
       return { look: '式の中の、変えた量の何乗かを見る', how: 'たわみ $\\propto\\dfrac{PL^3}{bh^3}$、応力 $\\propto\\dfrac{PL}{bh^2}$', step: `$${k}$ の $${w[2]}$ 乗`, q: `\\text{${w[0]}}\\times${k}`, ask: `集中荷重を受ける長方形断面のはりで、${w[0]}だけを ${k} 倍にすると、${w[1]}は何倍か`, ans: w[2] > 0 ? `${v}` : `1/${v}`, a: w[2] > 0 ? `${v}` : `\\dfrac1{${v}}` }; }),
   ],
@@ -86,7 +86,7 @@ const GEN = {
     T('rot.torque', '12010', 60, card('torsion', 'energy'), () => { const P = pick([1, 2, 3, 5, 7.5, 10, 15]), n = pick([300, 600, 1000, 1500, 3000]);
       return { look: '動力 ＝ トルク × 角速度', how: '$T=\\dfrac{60P}{2\\pi n}$', step: `$\\omega=${(2 * Math.PI * n / 60).toFixed(1)}${U('rad/s')}$`, q: `P=${P}${U('kW')},\\ n=${n}${U('rpm')}`, ask: 'トルク [N·m] を求めよ', ...near(P * 1e3 * 60 / 2 / Math.PI / n, 'N\\,m') }; }),
     T('rot.tau', '12120', 95, card('torsion'), () => { const T0 = pick([50, 100, 200, 400]), d = pick([20, 25, 30, 40]);
-      return { look: '丸軸の外周で最大', how: '$\\tau=\\dfrac{16T}{\\pi d^3}$', step: `$T=${T0}000${U('N\\,mm')}$`, q: `T=${T0}${U('N\\,m')},\\ d=${d}${U('mm')}`, ask: '最大ねじり応力 [MPa] を求めよ', ...near(16 * T0 * 1e3 / Math.PI / d ** 3, 'MPa') }; }),
+      return { look: '丸軸の外周で最大', how: '$\\tau=\\dfrac{16T}{\\pi d^3}$', step: `$T=${T0}000${U('N\\,mm')}$`, q: `T=${T0}${U('N\\,m')},\\ d=${d}${U('mm')}`, ask: '中実の丸軸の最大ねじり応力 [MPa] を求めよ', ...near(16 * T0 * 1e3 / Math.PI / d ** 3, 'MPa') }; }),
     T('rot.wheel', '22120', 120, card('energy', 'inertia'), () => { const m = pick([10, 20, 50, 100]), R = pick([0.2, 0.3, 0.4, 0.5]), n = pick([300, 600, 900, 1200]);
       return { look: '一様な円板の慣性モーメントは $\\frac12mR^2$', how: '$E=\\frac12I\\omega^2$', step: `$I=${+(m * R * R / 2).toFixed(4)}${U('kg\\,m^2')}$`, q: `m=${m}${U('kg')},\\ R=${R}${U('m')},\\ n=${n}${U('rpm')}`, ask: 'はずみ車（円板）の運動エネルギー [kJ] を求めよ', ...near(0.25 * m * R * R * (2 * Math.PI * n / 60) ** 2 / 1e3, 'kJ') }; }),
   ],
@@ -108,7 +108,7 @@ const GEN = {
     T('fluid.torr', '12010', 60, card('bernoulli'), () => { const h = pick([0.5, 1, 2, 3, 5]);
       return { look: '水面と出口にベルヌーイの定理', how: '$V=\\sqrt{2gh}$', step: `$\\sqrt{2\\times9.81\\times${h}}$`, q: `h=${h}${U('m')}`, ask: 'タンクの穴から出る水の速さ [m/s] を求めよ（損失なし、$g=9.81$）', ...near(Math.sqrt(2 * 9.81 * h), 'm/s') }; }),
     T('fluid.loss', '23120', 130, card('pipe-loss'), () => { const f = pick([0.02, 0.025, 0.03]), L = pick([10, 50, 100]), D = pick([25, 50, 100]), V = pick([1, 2, 3]);
-      return { look: '$\\Delta p=f\\dfrac LD\\cdot\\dfrac{\\rho V^2}2$', how: '動圧 → $L/D$ の順に計算する', step: `動圧 $${500 * V * V}${U('Pa')}$、$L/D=${L * 1000 / D}$`, q: `f=${f},\\ L=${L}${U('m')},\\ D=${D}${U('mm')},\\ V=${V}${U('m/s')}`, ask: '水（$1000\\,\\mathrm{kg/m^3}$）の圧力損失 [kPa] を求めよ', ...near(f * L * 1e3 / D * 500 * V * V / 1e3, 'kPa') }; }),
+      return { look: '$\\Delta p=f\\dfrac LD\\cdot\\dfrac{\\rho V^2}2$', how: '動圧 → $L/D$ の順に計算する', step: `動圧 $${500 * V * V}${U('Pa')}$、$L/D=${L * 1000 / D}$`, q: `f=${f},\\ L=${L}${U('m')},\\ D=${D}${U('mm')},\\ V=${V}${U('m/s')}`, ask: '水（$1000\\,\\mathrm{kg/m^3}$）が流れる円管の圧力損失 [kPa] を求めよ（$f$ はダルシーの管摩擦係数）', ...near(f * L * 1e3 / D * 500 * V * V / 1e3, 'kPa') }; }),
     T('fluid.drag', '22120', 110, card('drag'), () => { const C = pick([0.3, 0.5, 1, 1.2]), S = pick([0.5, 1, 2]), V = pick([10, 20, 30]);
       return { look: '動圧 × 面積 × 係数', how: '$D=C_D\\frac12\\rho V^2S$', step: `動圧 $${0.6 * V * V}${U('Pa')}$`, q: `C_D=${C},\\ S=${S}${U('m^2')},\\ V=${V}${U('m/s')},\\ \\rho=1.2${U('kg/m^3')}`, ask: '空気抵抗 [N] を求めよ', ...near(C * S * 0.6 * V * V, 'N') }; }),
   ],
@@ -116,9 +116,9 @@ const GEN = {
     T('heat.wall', '12010', 55, card('thermal-r'), () => { const l = pick([0.04, 0.15, 1, 1.6, 16, 50]), t = pick([10, 20, 50, 100]), dT = pick([10, 20, 40]);
       return { look: 'フーリエの法則', how: '$q=\\lambda\\dfrac{\\Delta T}L$', step: `$${l}\\times${dT}/${t / 1000}$`, q: `\\lambda=${l}${U('W/(m\\,K)')},\\ L=${t}${U('mm')},\\ \\Delta T=${dT}${U('K')}`, ask: '平板の熱流束 [W/m²] を求めよ', ...near(l * dT / t * 1e3, 'W/m^2') }; }),
     T('heat.sens', '12010', 50, card('hx', 'first-law'), () => { const m = pick([0.5, 1, 2, 3]), dT = pick([5, 10, 20, 30]);
-      return { look: '流量 × 比熱 × 温度差', how: '水の比熱は $4.19\\,\\mathrm{kJ/(kg\\,K)}$', step: `$${m}\\times4.19\\times${dT}$`, q: `\\dot m=${m}${U('kg/s')},\\ \\Delta T=${dT}${U('K')}`, ask: '水の温度を $\\Delta T$ 上げるのに必要な熱 [kW] を求めよ', ...near(4.19 * m * dT, 'kW') }; }),
+      return { look: '流量 × 比熱 × 温度差', how: '水の比熱は $4.19\\,\\mathrm{kJ/(kg\\,K)}$', step: `$${m}\\times4.19\\times${dT}$`, q: `\\dot m=${m}${U('kg/s')},\\ \\Delta T=${dT}${U('K')}`, ask: '水（比熱 $4.19\\,\\mathrm{kJ/(kg\\,K)}$）の温度を $\\Delta T$ 上げるのに必要な熱 [kW] を求めよ', ...near(4.19 * m * dT, 'kW') }; }),
     T('heat.series', '23120', 120, card('thermal-r'), () => { const a = pick([5, 10, 20]), b = pick([100, 500, 1000]), L = pick([5, 10, 20]), l = pick([0.2, 1, 16, 50]);
-      return { look: '3つの熱抵抗を直列に足す', how: '$\\dfrac1K=\\dfrac1{h_1}+\\dfrac L\\lambda+\\dfrac1{h_2}$', step: `$${1 / a}+${+(L / 1e3 / l).toPrecision(3)}+${1 / b}$`, q: `h_1=${a},\\ h_2=${b}${U('W/(m^2K)')},\\ L=${L}${U('mm')},\\ \\lambda=${l}${U('W/(m\\,K)')}`, ask: '熱通過率 [W/(m²·K)] を求めよ', ...near(1 / (1 / a + L / 1e3 / l + 1 / b), 'W/(m^2K)') }; }),
+      return { look: '3つの熱抵抗を直列に足す', how: '$\\dfrac1K=\\dfrac1{h_1}+\\dfrac L\\lambda+\\dfrac1{h_2}$', step: `$${1 / a}+${+(L / 1e3 / l).toPrecision(3)}+${1 / b}$`, q: `h_1=${a},\\ h_2=${b}${U('W/(m^2K)')},\\ L=${L}${U('mm')},\\ \\lambda=${l}${U('W/(m\\,K)')}`, ask: '厚さ $L$ の平板をはさむ2つの流体の間の熱通過率 [W/(m²·K)] を求めよ', ...near(1 / (1 / a + L / 1e3 / l + 1 / b), 'W/(m^2K)') }; }),
     T('heat.lmtd', '23130', 150, card('hx'), () => { const c = pick([20, 30, 40]), d = pick([5, 10, 15]), a = c + pick([10, 20, 30]);
       return { look: '両端の温度差から平均を作る', how: '$\\dfrac{\\Delta T_1-\\Delta T_2}{\\ln(\\Delta T_1/\\Delta T_2)}$', step: `$\\dfrac{${a - d}}{\\ln(${a}/${d})}$`, q: `\\Delta T_1=${a},\\ \\Delta T_2=${d}${U('K')}`, ask: '対数平均温度差 [K] を求めよ', ...near((a - d) / Math.log(a / d), 'K') }; }),
     T('heat.carnot', '11000', 35, card('cycle'), () => { const H = pick([600, 800, 1000, 1200, 1500]), L = 300;
@@ -361,7 +361,8 @@ function runDrill(view, ctx, topic, opts = {}) {
         <p class="muted small dhint-note" id="dhintnote">ヒントを開いて正解しても記録に残ります（段数つき）。3段のあとは答えを見られます（不正解として記録）。</p>
         <div id="dfb"></div>
       </div>`;
-    ctx.tex(view.querySelector('#dexpr'), p.q, true);
+    // 条件は「,」で区切って1つずつ描く（狭い画面では折り返す。1本の式だと右端で切れ、残りの条件に気づけない）
+    view.querySelector('#dexpr').replaceChildren(...p.q.split(',\\ ').map((x, i, a) => { const e = document.createElement('span'); ctx.tex(e, x + (i < a.length - 1 ? ',' : ''), false); return e; }));
     ctx.math(view.querySelector('.dask'));
     const inp = view.querySelector('#dans'), pv = view.querySelector('#dpv');
     inp.focus({ preventScroll: true });
