@@ -591,7 +591,7 @@ function renderTech(id) {
           ${m.wrong.length ? `<button class="btn" id="twrong">完答できなかった問題 ${Math.min(m.wrong.length, 20)}問</button>` : ''}
           ${transfer.length ? `<button class="btn" id="ttransfer">違う文脈で使う ${transfer.length}問</button>` : ''}
         </div>
-        <p class="muted small" style="margin:8px 0 0">ホームで選んでいる難易度（${pr.levels.map(l => LEVELS[l]).join('・') || 'なし'}）の中から、この解法を主に使う問題を、まだ解いていないものからやさしい順に出します。ここから解いた結果は「解法を知らされて解いた」として記録し、習得の判定では区別します。</p>
+        <p class="muted small" style="margin:8px 0 0">ホームで選んでいる難易度（${pr.levels.filter(l => LEVELS[l]).map(l => LEVELS[l]).join('・') || 'なし'}）の中から、この解法を主に使う問題を、まだ解いていないものからやさしい順に出します。ここから解いた結果は「解法を知らされて解いた」として記録し、習得の判定では区別します。</p>
       </div>
       <h2>この解法を使う問題</h2>
       <p class="muted small" style="margin:-4px 0 6px">主に使う ${t.main.length}問・補助的に使う ${t.ids.length - t.main.length}問。${TECH.manual.size ? '' : '問題のタグから自動で結びつけています。'}</p>
@@ -729,7 +729,7 @@ function levelToolbar(pr, onChange) {
       </div>`,
     bind() {
       $$('#lv .tog').forEach(b => b.addEventListener('click', () => {
-        const k = +b.dataset.l, set = new Set(pr.levels);
+        const k = +b.dataset.l, set = new Set(pr.levels.filter(l => LEVELS[l]));
         if (set.has(k) && set.size === 1) { toast('難易度は1つ以上選んでください'); return; }
         set.has(k) ? set.delete(k) : set.add(k);
         pr.levels = [...set].sort((x, y) => x - y); save(); onChange();
@@ -754,7 +754,7 @@ function planSummary(plan) {
 const subjLabel = (name) => name;
 // 選んだ難易度の要約：続いていれば「基礎〜演習」、全部なら「全難易度」
 function levelsLabel(levels) {
-  const ls = [...levels].sort((x, y) => x - y);
+  const ls = levels.filter(k => LEVELS[k]).sort((x, y) => x - y);   // 記録には、このアプリに無い難易度の番号（5）が入っていることがある
   if (ls.length === Object.keys(LEVELS).length) return '全難易度';
   if (ls.length === 1) return LEVELS[ls[0]];
   const run = ls.every((v, i) => !i || v === ls[i - 1] + 1);

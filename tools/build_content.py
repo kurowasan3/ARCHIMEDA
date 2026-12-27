@@ -47,7 +47,8 @@ def make():
             m, prm, *t = p['lab']
             o['lab'] = {'m': m, 'p': {k: v for k, v in prm.items()}, **({'t': t[0]} if t else {})}
         out[o['field']].append(o)
-        check[p['id']] = [c if isinstance(c, str) else repr(float(c)) for c in p['check']]
+        # 最後の桁は計算機によって違う（Mac と Linux の pow など）ので、有効数字 12 桁で書く
+        check[p['id']] = [c if isinstance(c, str) else repr(float(f'{float(c):.12g}')) for c in p['check']]
     dump = lambda d: json.dumps(d, ensure_ascii=False, indent=1) + '\n'  # noqa: E731
     files = {f'problems/{k}.json': dump(v) for k, v in out.items()}
     files['quality/check.json'] = dump(check)

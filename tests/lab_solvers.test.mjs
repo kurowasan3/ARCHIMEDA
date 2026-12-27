@@ -3,7 +3,7 @@ import { Mech, presetModel, PRESETS, grashof } from '../js/lab/mech.js';
 import { section, solveBeam, shaft, plane, euler } from '../js/lab/beam.js';
 import { gridMesh, holeMesh, solveFEM, holePlate, topopt } from '../js/lab/fem.js';
 import { Plate, fin, hx } from '../js/lab/heat.js';
-import { potential, cylinder, surfaceForce, LBM, pipe, friction } from '../js/lab/flow.js';
+import { potential, cylinder, surfaceForce, LBM, pipe, friction, shedding } from '../js/lab/flow.js';
 import * as V from '../js/lab/vib.js';
 import * as O from '../js/lab/opt.js';
 import { BandSPD, eigSym, rank } from '../js/lab/num.js';
@@ -35,6 +35,12 @@ ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラス
   const S = section({ type: 'I', b: 0.1, h: 0.2, tf: 0.01, tw: 0.01 }); eq(S.I, 2.292667e-5, 1e-6, 'I 形断面'); let a = 0; for (let i = 0; i < 4000; i++) { const y = -0.1 + 0.2 * (i + 0.5) / 4000; a += S.b(y) * y * y * 0.2 / 4000; } eq(a, S.I, 1e-3, 'I 形断面（積分）'); const c = section({ type: 'circle', d: 2 }); eq(c.S(0) / (c.I * c.b(0)), 4 / 3 / c.A, 1e-9, '円断面の最大せん断応力 4V/3A');
   eq(shaft({ d: 0.04, T: 400 }).tau, 16 * 400 / Math.PI / 0.04 ** 3, 1e-9, 'ねじり'); eq(plane(80, -20, 50).s1, 30 + 50 * Math.SQRT2, 1e-9, '主応力'); eq(plane(80, -20, 50).th, 22.5, 1e-9, '主応力の向き'); eq(euler(206e9, 0.04 * 0.02 ** 3 / 12, 1.5), 24096, 1e-3, '座屈'); }
 
+{ // 荷重が等分点のすぐ隣にあっても狂わない（位置 0.33333 で反力が 12 % 小さく出た不具合）。固定端・支点の公式と、釣り合い・仕事で確かめる
+  const L = 2, EI = 1e4, P = 100, pin = (x) => ({ x, type: 'pin' }), fx = (x) => ({ x, type: 'fix' });
+  for (const k of [0.333, 0.33333, 0.333333, 0.5000001, 0.666667, 0.123456, 1e-7]) { const a = k * L, b = L - a, ld = [{ type: 'P', x: a, P }]; let r = solveBeam({ L, EI, supports: [pin(0), pin(L)], loads: ld }), i = r.X.findIndex(x => Math.abs(x - a) < 1e-9); eq(r.reactions[0].R, P * b / L, 1e-7, `両端支持の反力（荷重の位置 ${k}）`); if (k > 1e-3) eq(r.v[i], -P * a * a * b * b / (3 * EI * L), 1e-6, `荷重の点のたわみ（${k}）`); eq(r.M(a), P * a * b / L, 1e-6, `荷重の点の M（${k}）`); r = solveBeam({ L, EI, supports: [fx(0), fx(L)], loads: ld }); eq(r.reactions[0].R, P * b * b * (L + 2 * a) / L ** 3, 1e-7, `両端固定の反力（${k}）`); }
+  for (const c of [0.7, 0.33334]) { const r = solveBeam({ L, EI, supports: [fx(0)], loads: [{ type: 'M', x: c * L, M: 80 }] }); eq(r.v.at(-1), 80 * c * L * (L - c * L / 2) / EI, 1e-6, `片持ちの途中の偶力（${c}）`); }
+  const a = 0.33334 * L, b = 0.71 * L, r = solveBeam({ L, EI, supports: [pin(0), pin(L)], loads: [{ type: 'q', a, b, q: 50 }] }); eq(r.reactions[1].R, 50 * (b * b - a * a) / 2 / L, 1e-7, '一部だけの等分布荷重の反力'); let W = 0, U = 0; for (let i = 0; i < 20000; i++) { const x = L * (i + 0.5) / 20000; U += r.M(x) ** 2 / (2 * EI) * L / 20000; } for (let i = 1; i < r.X.length; i++) { const m = (r.X[i] + r.X[i - 1]) / 2; if (m > a && m < b) W -= 0.5 * 50 * (r.v[i] + r.v[i - 1]) / 2 * (r.X[i] - r.X[i - 1]); } eq(W, U, 2e-4, '荷重の仕事 ＝ ひずみエネルギー'); }
+
 // ---- 有限要素法
 { for (const kind of ['T3', 'Q4', 'Q4I']) { // パッチテスト：ゆがんだ要素でも、一様な応力を正確に出す
     const X = new Float64Array([0, 0, 0, 1, 0, 2, 1.2, 0, 0.9, 1.15, 1.1, 2, 2, 0, 2, 0.9, 2, 2]), mesh = { X, E: [[0, 3, 4, 1], [1, 4, 5, 2], [3, 6, 7, 4], [4, 7, 8, 5]], alt: 2 }, r = solveFEM({ mesh, E: 200, nu: 0.3, kind, fix: new Map([[0, 0], [1, 0], [2, 0], [4, 0]]), load: new Map([[12, 10 * 0.45], [14, 10], [16, 10 * 0.55]]) });
@@ -52,7 +58,14 @@ ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラス
   const F = fin({ k: 167, h: 50, P: 2, A: 0.001, L: 0.04, Tb: 80, Ta: 20 }); eq(F.q, 167 * 0.001 * (F.T(0) - F.T(1e-6)) / 1e-6, 1e-4, 'フィンの放熱量 ＝ 根元の熱伝導'); let q = 0; for (let i = 0; i < 2000; i++) q += 50 * 2 * (F.T(0.04 * (i + 0.5) / 2000) - 20) * 0.04 / 2000; eq(q, F.q, 1e-5, 'フィンの放熱量 ＝ 表面の対流の合計');
   for (const type of ['parallel', 'counter']) for (const [a, c] of [[2000, 3000], [4000, 1500], [2000, 2000]]) { const r = hx({ type, Ch: a, Cc: c, UA: 4000, Thi: 90, Tci: 20 }), e = r.prof.at(-1); eq(r.Q, 4000 * r.lmtd, 1e-6, `${type}：ε-NTU と対数平均温度差`); eq(e[1], r.Tho, 1e-4, `${type}：温度分布の出口`); eq(e[2], type === 'parallel' ? r.Tco : 20, 1e-3, `${type}：低温側の端`); } }
 
+{ // 刻みを半分にしたときの誤差の減り方（空間は2次、時間は1次）と、材料の境目の熱流束
+  const w = { type: 'T', T: 0 }, f = (n, i) => Math.sin(Math.PI * (i % n + 0.5) / n) * Math.sin(Math.PI * (Math.floor(i / n) + 0.5) / n), bc = { l: w, r: w, b: w, t: w };
+  const sp = (n) => { const p = new Plate({ nx: n, ny: n, w: 1, h: 1, k: 1, rc: 1, q: Array.from({ length: n * n }, (_, i) => 2 * Math.PI ** 2 * f(n, i)), T0: 0, bc }); p.step(Infinity, 1e-12); return Math.max(...p.T.map((t, i) => Math.abs(t - f(n, i)))); }; eq(Math.log2(sp(16) / sp(32)), 2, 0.05, '熱伝導：升目の収束の次数');
+  const tm = (m) => { const n = 48, p = new Plate({ nx: n, ny: n, w: 1, h: 1, k: 1, rc: 1, T0: Array.from({ length: n * n }, (_, i) => f(n, i)), bc }); for (let i = 0; i < m; i++) p.step(0.04 / m, 1e-11); return Math.max(...p.T.map((t, i) => Math.abs(t - Math.exp(-2 * Math.PI ** 2 * 0.04) * f(n, i)))); }; eq(Math.log2(tm(20) / tm(40)), 1, 0.15, '熱伝導：時間の刻みの収束の次数');
+  const ad = { type: 'q', q: 0 }, k = Array.from({ length: 48 * 4 }, (_, i) => (i % 48 < 24 ? 398 : 0.035)), p = new Plate({ nx: 48, ny: 4, w: 0.12, h: 0.01, k, rc: 1e6, T0: 0, bc: { l: { type: 'T', T: 100 }, r: w, b: ad, t: ad } }); p.step(Infinity, 1e-12); for (const i of [0, 22, 23, 24, 25, 47]) eq(p.flux(i, 1)[0], 100 / (0.06 / 398 + 0.06 / 0.035), 1e-5, `銅と断熱材の境目の熱流束（升目 ${i}）`); }
+
 // ---- 流体
+{ const rec = (d) => Array.from({ length: 400 }, (_, i) => { const t = 40 + i * 0.1; return [t, 1.5, 0.02 + 0.3 * Math.exp(-d * i * 0.1) * Math.sin(2 * Math.PI * 0.18 * t)]; }); eq(shedding(rec(0)).St, 0.18, 0.01, '続いている渦の放出のストローハル数'); ok(Number.isNaN(shedding(rec(0.02)).St) && shedding(rec(0.02)).fade, '減っていく揺れを、渦の放出と数えない'); }
 { const [D, L] = surfaceForce(cylinder(10, 0.5, -8), 0.5, 10, 1.2); ok(Math.abs(D) < 1e-8, 'ダランベールの背理'); eq(L, 96, 1e-9, 'クッタ・ジュコーフスキーの定理（表面圧力の積分）'); const P = potential(cylinder(10, 0.5, -8)), d = 1e-5; for (const [x, y] of [[1, 0.4], [-0.7, 0.6]]) { const [u, v] = P.vel(x, y); eq((P.psi(x, y + d) - P.psi(x, y - d)) / 2 / d, u, 1e-5, '流れ関数と u'); eq(-(P.psi(x + d, y) - P.psi(x - d, y)) / 2 / d, v, 1e-4, '流れ関数と v'); }
   eq(friction(1e5), 0.01799, 2e-3, 'なめらかな管 Re = 10⁵ の管摩擦係数'); eq(friction(1e5, 1e-3), 0.02217, 2e-3, '粗い管'); const q = pipe({ d: 0.02, L: 1, Q: 1e-5, nu: 46e-6, rho: 860 }); eq(q.dp, 128 * 46e-6 * 860 * 1e-5 / Math.PI / 0.02 ** 4, 1e-9, 'ハーゲン・ポアズイユ');
   let b = new LBM({ nx: 4, ny: 20, nu: 0.05, wall: true, inlet: 'force', g: 1e-5 }); b.step(10000); eq(b.ux[40], 1e-5 / 0.1 * 10.5 * 9.5, 2e-3, '格子ボルツマン法：平行な壁の間の流れ（放物線）');

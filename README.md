@@ -20,7 +20,7 @@ iPhone・iPad・PC のブラウザで動き、ホーム画面に追加すると�
 
 - どの実験室にも「**予想してから動かす**」問題があり、答えを選ぶとその条件に変わります
 - 「この条件のリンクをコピー」で、いまの条件（描いた形・組み立てたモデルも）を共有できます
-- 各画面の「このモデルの仮定と計算方法」に、仮定と限界を書いています。理論解との照合は [docs/lab-models.md](docs/lab-models.md)
+- 各画面の「このモデルの仮定と計算方法」に、仮定と限界を書いています。理論解との照合は [docs/lab-models.md](docs/lab-models.md)、改善の記録と残りの項目は [docs/improvement-log.md](docs/improvement-log.md)
 
 ## 学習（Lemma と同じ）
 
