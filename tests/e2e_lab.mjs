@@ -51,6 +51,13 @@ for (const size of [{ width: 390, height: 844 }, { width: 1200, height: 900 }]) 
 // 5. 計算・検索・解法カード・定着度・設定・グラフ
 for (const h of ['#drill', '#search=座屈', '#techs', '#tech=resonance', '#map', '#settings', '#graph', '#sets', '#practice', '#today']) { const p = await open(h); await p.waitForTimeout(700); await clean(p, h); await p.context().close(); }
 { const p = await open('#drill'); await p.waitForSelector('.drill-card'); await p.click('.drill-card[data-t="vib"]'); await p.waitForSelector('#dans'); await p.fill('#dans', '1'); await p.click('#dgo'); await p.waitForSelector('#dfb .result'); await clean(p, '計算の1問'); await p.context().close(); }
+// 公式の欄で、分数の上が切れたり、縦のスクロールバーが出たりしない（すべての解法カード）
+{ const p = await open('#techs'); const r = await p.evaluate(async () => {
+    const j = await (await fetch('data/techniques.json')).json(), out = []; let seen = 0;
+    for (const t of j.techniques || j) { location.hash = '#tech=' + t.id; let e = null; for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 50)); if (document.querySelector('h1')?.textContent.includes(t.name) && (e = document.querySelector('.formula'))) break; }
+      if (!e) { if (t.formula) out.push(t.id + '（公式が出ない）'); continue; } seen++; if (e.scrollHeight > e.clientHeight) out.push(t.id); }
+    return { seen, out }; });
+  ok(r.seen > 50 && !r.out.length, `公式の欄が縦にはみ出す：${r.seen} 枚中 ${r.out.join(' ')}`); await clean(p, '解法カードの公式'); await p.context().close(); }
 // 6. ほかのアプリの記録・キャッシュに触らない
 { const p = await open('#today'); await p.evaluate(async () => { localStorage.setItem('lemma.v2', 'x'); await caches.open('lemma-v1'); await navigator.serviceWorker.ready; }); await p.waitForTimeout(800); const r = await p.evaluate(async () => [localStorage.getItem('lemma.v2'), (await caches.keys()).includes('lemma-v1'), Object.keys(localStorage).filter(k => !k.startsWith('archimeda.') && k !== 'lemma.v2')]); ok(r[0] === 'x' && r[1] && !r[2].length, 'ほかのアプリの記録・キャッシュはそのまま：' + JSON.stringify(r)); 
   await p.context().setOffline(true); await p.goto(base + '#lab=beam'); await p.reload(); await p.waitForSelector('#labhost .lb-out b', { timeout: 8000 }).catch(() => {}); ok(await p.$('#labhost .lb-out b'), 'オフラインで実験室が開く'); await p.context().close(); }

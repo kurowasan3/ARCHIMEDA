@@ -634,7 +634,8 @@ a.back { display: inline-block; margin: 2px 0 8px; font-size: 13.5px; color: var
 @media (max-width: 480px) { .tech-dl { grid-template-columns: 1fr; gap: 2px; } .tech-dl dd { margin-bottom: 10px; } }
 /* 解法カードの解説の拡張項目（v0.61.0）：公式・使える条件・典型例・よくある誤り */
 .tech-units { font-weight: 400; }
-.tech-formula .formula { margin: 0; font-size: 15px; line-height: 2; overflow-x: auto; }
+/* 上下の余白は、分数の上端が切れたり、縦のスクロールバーが出たりしないため */
+.tech-formula .formula { margin: 0; padding: 8px 0; font-size: 15px; line-height: 2; overflow-x: auto; }
 .tech-formula .tech-cond-h { margin: 8px 0 2px; font-weight: 700; color: var(--ink-2); }
 .tech-formula .tech-cond, .tech-example ol { margin: 0; padding-left: 1.4em; line-height: 1.8; }
 .tech-example > p { margin: 0 0 6px; line-height: 1.8; }
