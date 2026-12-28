@@ -1,10 +1,10 @@
 // 問題から開く実験室の条件（鍵・範囲・選択肢）が正しいか、その条件の計算が問題の答えと合うか。予想の問題の答えが計算と合うか
 import fs from 'fs';
 globalThis.document = { documentElement: {} };
-const [B, F, H, W, V, Op, M, beam, opt, mech] = await Promise.all(['view-beam', 'view-fem', 'view-heat', 'view-flow', 'view-vib', 'view-opt', 'view-mech', 'beam', 'opt', 'mech'].map(x => import(`../js/lab/${x}.js`)));
+const [B, F, H, W, V, Op, M, beam, opt, mech, Cy] = await Promise.all(['view-beam', 'view-fem', 'view-heat', 'view-flow', 'view-vib', 'view-opt', 'view-mech', 'beam', 'opt', 'mech', 'view-cycle'].map(x => import(`../js/lab/${x}.js`)));
 const IO = await import('../js/lab/model-io.js'), Vb = await import('../js/lab/vib.js');
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('✗ ' + m); } }, near = (a, b, t, m) => ok(Math.abs(a / b - 1) < t, `${m}：${a} と ${b}`);
-const DEFS = { 'beam/beam': B.BEAM_DEFS, 'beam/shaft': B.SHAFT_DEFS, 'beam/mohr': [...B.MOHR_DEFS, { k: 'mat', options: [['steel']] }], 'fem/draw': F.FEM_DEFS, 'fem/hole': F.HOLE_DEFS, 'heat/plate': H.PLATE_DEFS, 'heat/fin': H.FIN_DEFS, 'heat/hx': H.HX_DEFS, 'flow/visc': W.FLOW_DEFS, 'flow/pot': W.POT_DEFS, 'flow/pipe': W.PIPE_DEFS, 'vib/one': V.V1_DEFS, 'vib/abs': V.ABS_DEFS, 'vib/chain': V.CH_DEFS, 'opt/top': Op.TOP_DEFS };
+const DEFS = { 'beam/beam': B.BEAM_DEFS, 'beam/shaft': B.SHAFT_DEFS, 'beam/mohr': [...B.MOHR_DEFS, { k: 'mat', options: [['steel']] }], 'fem/draw': F.FEM_DEFS, 'fem/hole': F.HOLE_DEFS, 'heat/plate': H.PLATE_DEFS, 'heat/fin': H.FIN_DEFS, 'heat/hx': H.HX_DEFS, 'cycle/gas': Cy.GAS_DEFS, 'cycle/hp': Cy.HP_DEFS, 'cycle/noz': Cy.NOZ_DEFS, 'flow/visc': W.FLOW_DEFS, 'flow/pot': W.POT_DEFS, 'flow/pipe': W.PIPE_DEFS, 'vib/one': V.V1_DEFS, 'vib/abs': V.ABS_DEFS, 'vib/chain': V.CH_DEFS, 'opt/top': Op.TOP_DEFS };
 const P = {};
 for (const f of fs.readdirSync('content/problems')) for (const p of JSON.parse(fs.readFileSync(`content/problems/${f}`, 'utf8'))) {
   P[p.id] = p; if (!p.lab) continue; const { m, p: q } = p.lab;
@@ -20,6 +20,12 @@ for (const f of fs.readdirSync('content/problems')) for (const p of JSON.parse(f
 }
 const lab = (id) => P[id].lab.p, beamOf = (id) => B.beamCase({ ...B.BEAM0, ...lab(id) });
 near(beamOf('S-BEA-001').smax, 60e6, 1e-6, 'S-BEA-001 の曲げ応力'); near(Math.abs(beamOf('S-BEA-002').r.Mmax), 1e4, 1e-5, 'S-BEA-002 の固定端モーメント qL²/2'); near(Math.abs(beamOf('S-BEA-004').r.Mmax), 5000, 1e-5, 'S-BEA-004 qL²/8'); near(beamOf('S-BEA-003').S.I, 2.293e-5, 1e-3, 'S-BEA-003 の I');
+{ // 熱サイクル：問題の答えと、開いた条件での値
+  const g = (id) => Cy.gasCase({ ...Cy.GAS0, ...lab(id) }), d = g('T-THD-002'), o = g('T-THD-003'), b = g('T-THD-004'), h = Cy.hpCase(lab('T-THD-005')), n = Cy.nozCase(lab('T-THD-006'));
+  near(d.S[1].T, 953, 0.001, 'T-THD-002 の温度'); near(d.S[1].p, 5.72e6, 0.001, 'T-THD-002 の圧力'); near(o.eta, 0.602, 0.001, 'T-THD-003 の熱効率'); near(o.carnot, 0.88, 1e-9, 'T-THD-003 のカルノー'); near(b.S[1].T, 610, 0.001, 'T-THD-004 の温度'); near(b.w, 403e3, 0.002, 'T-THD-004 の仕事'); near(b.eta, 0.508, 0.001, 'T-THD-004 の熱効率');
+  near(h.rev, 14.75, 0.001, 'T-THD-005 の可逆の性能係数'); near(h.W, 775, 0.002, 'T-THD-005 の電力'); near(h.Sgen, 1.83, 0.003, 'T-THD-005 のエントロピー'); near(n.crit, 0.528, 0.001, 'T-THD-006 の臨界圧力比'); near(n.M, 1, 1e-9, 'T-THD-006 の出口は音速'); near(n.T / 300, 2 / 2.4, 1e-9, 'T-THD-006 の温度比');
+  for (const id of ['T-THD-002', 'T-THD-003', 'T-THD-004']) ok(g(id).ok, `${id}：成り立つ条件で開く`);
+}
 near(H.hxCase({ ...lab('T-HEX-002') }).Q, 251000, 0.01, 'T-HEX-002 の交換熱量'); near(H.finCase(lab('T-HTR-005')).q, 184, 0.01, 'T-HTR-005 の放熱量'); near(H.hxCase(lab('T-HEX-003')).NTU, 4, 0.001, 'T-HEX-003 の NTU'); near(W.pipeCase(lab('F-PIP-002')).dp, 51600, 0.02, 'F-PIP-002 の圧力損失');
 const o = opt.optimize('beam', { ...opt.defaults('beam'), ...lab('M-OPT-005') }, ['b', 'h']); near(o.v.b * o.v.h, 979, 0.01, 'M-OPT-005 の最小の断面積');
 { // 問題の答えと、開いた条件での実験室の値（説明文で「こう変えると」と書いた条件も）

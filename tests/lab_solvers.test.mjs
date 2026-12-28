@@ -3,6 +3,7 @@ import { Mech, presetModel, PRESETS, grashof } from '../js/lab/mech.js';
 import { section, solveBeam, shaft, plane, euler } from '../js/lab/beam.js';
 import { gridMesh, holeMesh, solveFEM, holePlate, topopt } from '../js/lab/fem.js';
 import { Plate, fin, hx } from '../js/lab/heat.js';
+import { gasCycle, path, heatPump, nozzle, RA } from '../js/lab/cycle.js';
 import { potential, cylinder, surfaceForce, LBM, pipe, friction, shedding } from '../js/lab/flow.js';
 import * as V from '../js/lab/vib.js';
 import * as O from '../js/lab/opt.js';
@@ -32,6 +33,28 @@ for (const k in PRESETS) { const s = new Mech(presetModel(k)); ok(s.dof === (k =
   for (const [k, m] of [['double', presetModel('double')], ['slider', presetModel('slider')], ['spring', presetModel('spring')], ['fourbar', presetModel('fourbar')], ['荷重とばねを付けた4節リンク', load]]) { const s = new Mech(m); let e = 0, big = 1e-9; for (let i = 0; i < 900; i++) { s.step(1 / 600); if (i % 30) continue; s.B.forEach((b, j) => { let x = 0, y = -b.m * s.g; for (const n of s.model.nodes) for (const p of s.joint(n.id)?.parts || []) if (p.id === b.id) { x += p.f[0]; y += p.f[1]; } big = Math.max(big, Math.hypot(x, y)); e = Math.max(e, Math.hypot(x - b.m * s.a[3 * j], y - b.m * s.a[3 * j + 1])); }); } ok(e < 1e-6 * big, `${k}：部品ごとの力の合計 = 質量×加速度（ずれ ${e} / ${big}）`); } }
 ok(new Mech({ ...presetModel('fourbar'), motor: { body: 'b1', w: 5 } }) && !run(presetModel('fourbar', { a: 0.8, b: 0.9, c: 0.7, d: 1.2, w: 3 }), 4).err < 1, '回れない4節リンクは止まる'); ok(run(presetModel('fourbar', { a: 0.8, b: 0.9, c: 0.7, d: 1.2, w: 3 }), 4).bad, '回れない4節リンクを検出する'); ok(!run(presetModel('fourbar', { a: 0.4, b: 1.1, c: 0.9, d: 1.2, w: 3 }), 5).bad, '回れる4節リンクは回り続ける');
 ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラスホフの判定');
+
+// ---- 熱サイクル。式を使わず、熱力学第一法則（cv dT = −p dv ＋ q）を小さな刻みで積み上げた値と比べる
+{ const step = (T, v, dv, cv) => { const k1 = -RA * T / v / cv, k2 = -RA * (T + k1 * dv / 2) / (v + dv / 2) / cv; return [T + k2 * dv, v + dv, RA * (T + k1 * dv / 2) / (v + dv / 2) * dv]; };
+  const adi = (T, v, end, cv, n = 4000) => { let w = 0; const r = (end(T, v) / v) ** (1 / n); for (let i = 0; i < n; i++) { const q = step(T, v, v * (r - 1), cv); T = q[0]; v = q[1]; w += q[2]; } return [T, v, w]; };   // 体積を end まで変える
+  for (const [c, x, T1, T3, k] of [['otto', 10, 300, 2500, 1.4], ['otto', 6, 280, 1500, 1.3], ['diesel', 18, 300, 2000, 1.4], ['diesel', 22, 330, 2400, 1.35], ['brayton', 12, 300, 1400, 1.4], ['brayton', 30, 270, 1700, 1.33]]) {
+    const R = gasCycle({ c, x, T1, T3, k }), cv = RA / (k - 1), v1 = RA * T1 / 1e5, name = `${c} ${x}`; let T, v, w, W, q, T4, v4;
+    if (c !== 'brayton') { [T, v, w] = adi(T1, v1, () => v1 / x, cv); if (c === 'otto') { q = cv * (T3 - T); W = w; } else { const v3 = v * T3 / T, p = RA * T / v; W = w + p * (v3 - v); q = cv * (T3 - T) + p * (v3 - v); v = v3; } [T4, v4, w] = adi(T3, v, () => v1, cv); W += w; } else {
+      const to = (T0, v0, p) => { let a = v0 / 100, b = v0 * 100; for (let i = 0; i < 60; i++) { const m = Math.sqrt(a * b), r = adi(T0, v0, () => m, cv, 400); if (RA * r[0] / r[1] > p) a = m; else b = m; } return adi(T0, v0, () => a, cv); };   // 圧力が p になる体積を探す
+      [T, v, w] = to(T1, v1, 1e5 * x); W = w; const v3 = RA * T3 / (1e5 * x); W += 1e5 * x * (v3 - v); q = cv * (T3 - T) + 1e5 * x * (v3 - v); [T4, v4, w] = to(T3, v3, 1e5); W += w + 1e5 * (v1 - v4); }
+    eq(R.w, W, 1e-4, `${name}：正味の仕事 = 囲む面積（積み上げ）`); eq(R.q, q, 1e-4, `${name}：加えた熱（積み上げ）`); eq(R.eta, W / q, 1e-4, `${name}：熱効率（積み上げ）`); eq(R.S[3].T, T4, 1e-4, `${name}：膨張後の温度（積み上げ）`);
+    let A = 0, H = 0; for (let i = 0; i < 4; i++) { const P = path(R, i, 2000); for (let j = 1; j < P.length; j++) { A += (P[j].p + P[j - 1].p) / 2 * (P[j].v - P[j - 1].v); H += (P[j].T + P[j - 1].T) / 2 * (P[j].s - P[j - 1].s); } } eq(A, R.w, 1e-4, `${name}：p–v 図の面積`); eq(H, R.w, 1e-4, `${name}：T–s 図の面積`); ok(R.eta < R.carnot, `${name}：カルノーを超えない`); }
+  const base = { c: 'brayton', x: 12, T1: 300, T3: 1400 }, L = gasCycle({ ...base, ec: 0.85, et: 0.85 }), I = gasCycle(base); eq(L.wt - L.wc, L.w, 1e-9, '損失つきブレイトン：仕事の差 = 熱の差'); eq(L.wc, I.wc / 0.85, 1e-9, '圧縮機の断熱効率'); eq(L.wt, I.wt * 0.85, 1e-9, 'タービンの断熱効率'); ok(L.S[1].s > 1 && L.S[3].s > L.S[2].s + 1, '損失のある過程でエントロピーが増える'); ok(Math.abs(1 - L.w / I.w - 0.4) < 0.02, '効率 85 % で仕事が約 40 % 減る（画面の説明）');
+  let best = [0, 0]; for (let x = 2; x < 40; x += 0.01) { const w = gasCycle({ ...base, x }).w; if (w > best[0]) best = [w, x]; } eq(gasCycle({ ...base, x: best[1] }).S[1].T, Math.sqrt(300 * 1400), 1e-3, '仕事が最大になる圧力比（画面の説明）'); ok(!gasCycle({ x: 25, T1: 350, T3: 800 }).ok, '圧縮だけで最高温度を超える条件を見分ける');
+}
+{ // ヒートポンプ・冷凍機：エネルギーとエントロピーの収支
+  for (const use of ['heat', 'cool']) { const r = heatPump({ use, TL: 270, TH: 300, Q: 5000, f: 1 }), a = heatPump({ use, TL: 270, TH: 300, Q: 5000, f: 0.4 }); ok(Math.abs(r.Sgen) < 1e-9, `${use}：可逆ならエントロピーは増えない`); eq(a.QH, a.QL + a.W, 1e-12, `${use}：エネルギーの収支`); eq(300 * a.Sgen * (use === 'heat' ? 270 / 300 : 1), a.W - r.W, 1e-9, `${use}：余分な仕事 = 捨てる側の温度 × エントロピーの増加`); eq(use === 'heat' ? a.QH : a.QL, 5000, 1e-12, `${use}：必要な熱`); }
+}
+{ // 先細ノズル：流速は V²/2 = ∫v dp、最大の流量は圧力を総当たりした最大値と比べる
+  const g = { p0: 5e5, T0: 300, A: 1e-4 }; for (const [pb, k] of [[4e5, 1.4], [3e5, 1.4], [1e5, 1.4], [2e5, 1.3]]) { const N = nozzle({ ...g, pb, k }), rho = (p) => 5e5 / (RA * 300) * (p / 5e5) ** (1 / k); let e = 0; const n = 20000; for (let i = 0; i < n; i++) { const p = N.p + (5e5 - N.p) * (i + 0.5) / n; e += (5e5 - N.p) / n / rho(p); } eq(N.V, Math.sqrt(2 * e), 1e-6, `ノズルの流速 ${pb} ${k}`);
+    let m = 0; for (let p = 5e5 - 50; p >= pb; p -= 50) { let T = 300 * (p / 5e5) ** ((k - 1) / k); m = Math.max(m, rho(p) * Math.sqrt(2 * RA * k / (k - 1) * (300 - T)) * 1e-4); } eq(N.m, m, 1e-6, `ノズルの流量 ${pb} ${k}`); ok(N.M <= 1 + 1e-12, '先細ノズルの出口は音速を超えない'); }
+  eq(nozzle({ ...g, pb: 1e5 }).m, nozzle({ ...g, pb: 5e4 }).m, 1e-12, '閉そくのあとは流量が変わらない');
+}
 
 // ---- はり・軸
 { const B = (sup, loads, L = 2) => solveBeam({ L, EI: 1e4, supports: sup, loads }), pin = (x) => ({ x, type: 'pin' }), fx = (x) => ({ x, type: 'fix' }), P = [{ type: 'P', x: 1, P: 100 }], q = [{ type: 'q', a: 0, b: 2, q: 50 }];

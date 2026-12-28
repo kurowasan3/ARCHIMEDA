@@ -74,7 +74,7 @@ node tests/content_check.mjs
 ## 構成
 
 ```
-js/lab/           実験室。mech・beam・fem・heat・flow・vib・opt.js＝計算（画面なし）、view-*.js＝画面、ui.js＝部品、model-io.js＝モデルの保存
+js/lab/           実験室。mech・beam・fem・heat・cycle・flow・vib・opt.js＝計算（画面なし）、view-*.js＝画面、ui.js＝部品、model-io.js＝モデルの保存
 js/（そのほか）   Lemma と共通の仕組み（app・catalog・store・answer・parser・graph など）と、機械工学の計算トレーニング drill.js
 content/          原稿 source/、分野 taxonomy.json、解法カード techniques.json、問題セット collections/
 data/             アプリが読むデータ（自動で作る）

@@ -84,7 +84,7 @@ export function quests(qs, apply) {
   return el;
 }
 
-// ---------- 折れ線グラフ（SVG）。set({ title, xl, yl, series: [{ name, pts: [[x, y]…], color, dash, area }], vx: [{ x, t }], pts: [{ x, y, t, color }], y0: 0 を含める, ylim, xlim, log })
+// ---------- 折れ線グラフ（SVG）。set({ title, xl, yl, series: [{ name, pts: [[x, y]…], color, dash, area }], vx: [{ x, t }], pts: [{ x, y, t, color }], y0: 0 を含める, ylim, xlim, table・tip: false で数の表・指した所の値を出さない（同じ x に点が2つある、輪になる線） })
 const SER = ['--s1', '--s2', '--s3', '--s4'];
 function ticks(lo, hi, n) { const s = (hi - lo) / n || 1, p = 10 ** Math.floor(Math.log10(s)), e = s / p, st = (e < 1.5 ? 1 : e < 3.5 ? 2 : e < 7.5 ? 5 : 10) * p, r = []; for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-6; v += st) r.push(Math.abs(v) < st * 1e-9 ? 0 : v); return r; }
 const tickText = (v, all) => { const m = Math.max(...all.map(Math.abs)); if (m >= 1e5 || (m < 1e-2 && m > 0)) { if (v === 0) return '0'; const e = Math.floor(Math.log10(m)); return `${+(v / 10 ** e).toPrecision(3)}e${e}`; } return String(+v.toPrecision(6)); };
@@ -115,7 +115,7 @@ export function chart(height = 210) {
       <line class="cx" y1="${T}" y2="${H - B}" stroke="${g2}" visibility="hidden"/><rect class="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg>`;
     const svg = el.querySelector('svg'), cx = el.querySelector('.cx'); let tip = null;
     const off = () => { cx.setAttribute('visibility', 'hidden'); tip?.remove(); tip = null; };
-    if (!S.some(s => s.dots)) svg.addEventListener('pointermove', (ev) => {
+    if (spec.tip !== false && !S.some(s => s.dots)) svg.addEventListener('pointermove', (ev) => {
       const b = svg.getBoundingClientRect(), x = x0 + (ev.clientX - b.left - L) / (W - L - R) * (x1 - x0); if (x < x0 || x > x1 || !S.length) return off();
       const near = S.map(s => s.pts.reduce((a, p) => (Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a))), xx = X(near[0][0]);
       cx.setAttribute('x1', xx); cx.setAttribute('x2', xx); cx.setAttribute('visibility', 'visible');
