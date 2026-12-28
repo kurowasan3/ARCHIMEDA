@@ -433,5 +433,111 @@
    },
    "verified": false
   }
+ },
+ {
+  "id": "T-HTR-009",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-09",
+  "level": 2,
+  "minutes": 12,
+  "value": 3,
+  "theme": "管内の乱流の熱伝達率",
+  "statement": {
+   "tex": "内径 $20\\,\\mathrm{mm}$ の長い管の中を、水が平均流速 $1.5\\,\\mathrm{m/s}$ で流れ、管の壁から加熱されている。水の動粘性係数は $0.80\\times10^{-6}\\,\\mathrm{m^2/s}$、熱伝導率は $0.615\\,\\mathrm{W/(m\\,K)}$、プラントル数は $5.4$ とする。ヌセルト数は、乱流の実験式 $Nu=0.023\\,Re^{0.8}Pr^{0.4}$（$Re$ がおよそ $10^4$ 以上で使う）で求める。\\begin{enumerate}\\item レイノルズ数を求めよ。\\item 熱伝達率 [W/(m²·K)] を求めよ。\\item 管を変えずに流速を2倍にすると、熱伝達率は何倍になるか。\\item 流量を変えずに内径を半分にすると、熱伝達率は何倍になるか。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $37500$　(2) $6340\\,\\mathrm{W/(m^2K)}$　(3) $1.74$ 倍　(4) $3.48$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$Re=\\dfrac{1.5\\times0.020}{0.80\\times10^{-6}}=37500$ で乱流。$Nu=0.023\\times37500^{0.8}\\times5.4^{0.4}=206$ なので $h=\\dfrac{206\\times0.615}{0.020}=6340\\,\\mathrm{W/(m^2K)}$。流速だけなら $h\\propto V^{0.8}$ で $2^{0.8}=1.74$ 倍。流量が同じで内径が半分なら、流速は $4$ 倍、$Re$ は $2$ 倍になり、$h\\propto\\dfrac{Re^{0.8}}d$ より $2^{1.8}=3.48$ 倍。そのかわり圧力損失は、管摩擦係数が同じとしても $2^5=32$ 倍になる。実験式には 10〜20 % ほどの誤差があると考えて使う。"
+   }
+  ],
+  "idea": {
+   "tex": "レイノルズ数を出して、式の使える範囲かを確かめてから、$h=\\dfrac{Nu\\,\\lambda}d$ とする。(4) では、流速が $4$ 倍になる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) Re：37500\n(2) h [W/(m^2·K)]：≈6340\n(3) ≈1.74倍\n(4) ≈3.48倍"
+  },
+  "tags": [
+   "伝熱",
+   "対流",
+   "ヌセルト数",
+   "乱流"
+  ],
+  "technique_main": "対流の相関式（ヌセルト数）",
+  "technique_support": [
+   "無次元数と相似"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-29"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "T-HTR-010",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-09",
+  "level": 2,
+  "minutes": 15,
+  "value": 2,
+  "theme": "平板に沿う層流の熱伝達",
+  "statement": {
+   "tex": "流れの方向の長さ $0.50\\,\\mathrm m$、幅 $0.30\\,\\mathrm m$ の平板の片面に沿って、空気が $5.0\\,\\mathrm{m/s}$ で流れる。板の表面は、空気より $40\\,\\mathrm K$ 高い一定の温度である。空気の動粘性係数は $1.6\\times10^{-5}\\,\\mathrm{m^2/s}$、熱伝導率は $0.026\\,\\mathrm{W/(m\\,K)}$、プラントル数は $0.71$ とする。前縁から $x$ の位置の局所ヌセルト数は、層流境界層では $Nu_x=\\dfrac{h_xx}\\lambda=0.332\\,Re_x^{1/2}Pr^{1/3}$ である。\\begin{enumerate}\\item 板の後端でのレイノルズ数を求めよ。\\item 板全体の平均の熱伝達率は、後端での局所の熱伝達率の何倍か。\\item 板全体の平均の熱伝達率 [W/(m²·K)] を求めよ。\\item 板の片面からの放熱量 [W] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $1.56\\times10^5$　(2) $2$ 倍　(3) $12.2\\,\\mathrm{W/(m^2K)}$　(4) $73.0\\,\\mathrm W$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$Re_L=\\dfrac{5.0\\times0.50}{1.6\\times10^{-5}}=1.56\\times10^5$ で、平板の境界層が乱流に移る目安の $5\\times10^5$ より小さく、層流とみてよい。$h_x=Cx^{-1/2}$ とすると平均は $\\dfrac1L\\int_0^LCx^{-1/2}dx=2CL^{-1/2}$ で、後端の値の $2$ 倍。後端では $Nu_L=0.332\\times395\\times0.892=117$、$h_L=6.09$ なので、平均は $12.2\\,\\mathrm{W/(m^2K)}$。放熱量は $12.2\\times0.15\\times40=73.0\\,\\mathrm W$。前縁ほど境界層が薄く、よく冷える。板を短く切って並べると、平均の熱伝達率が上がる。"
+   }
+  ],
+  "idea": {
+   "tex": "$h_x$ は $x^{-1/2}$ に比例する。平均は $\\dfrac1L\\int_0^Lh_x\\,dx$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) Re：≈156000\n(2) 2倍\n(3) h [W/(m^2·K)]：≈12.2\n(4) Q [W]：≈73.0"
+  },
+  "tags": [
+   "伝熱",
+   "対流",
+   "ヌセルト数",
+   "境界層"
+  ],
+  "technique_main": "対流の相関式（ヌセルト数）",
+  "technique_support": [
+   "粘性と境界層"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-29"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
  }
 ]
