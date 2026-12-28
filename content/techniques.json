@@ -615,6 +615,26 @@
    "reviewed": false
   },
   {
+   "id": "radiation",
+   "name": "ふく射による熱の移動",
+   "group": "heat",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "面が出すふく射は絶対温度の4乗に比例し、面どうしのやりとりの差が正味の熱の移動になる。",
+   "essence": "間に物が無くても熱が伝わる。放射率の小さい面は、出しにくく、受け取りにくい。",
+   "when": "高温の炉、真空断熱、自然対流で冷やす機器の放熱、宇宙機。",
+   "cue": "対流やほかの熱の逃げと大きさを比べる。向き合う面では、放射率から決まる抵抗を直列に並べる。",
+   "caution": "温度は必ず絶対温度にする。面の大きさと向きで形が変わる（形態係数）。放射率は、表面の仕上げ・汚れ・温度で大きく変わる。",
+   "formula": "$Q=\\varepsilon\\sigma A(T_s^4-T_w^4)$（広い空間の中の小さな物体）$,\\quad q=\\dfrac{\\sigma(T_1^4-T_2^4)}{\\frac1{\\varepsilon_1}+\\frac1{\\varepsilon_2}-1}$（広い平行な2面）",
+   "pre": [],
+   "rec": [
+    "thermal-r"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
    "id": "hydrostatic",
    "name": "静水圧と浮力",
    "group": "flu",
@@ -764,6 +784,27 @@
    "formula": "$L=\\rho U\\Gamma,\\quad C_p=1-\\left(\\dfrac VU\\right)^2$",
    "pre": [],
    "rec": [
+    "bernoulli"
+   ],
+   "rel": [],
+   "alt": [],
+   "reviewed": false
+  },
+  {
+   "id": "pump",
+   "name": "ポンプの運転点と吸込み条件",
+   "group": "flu",
+   "kind": "theorem",
+   "tags": [],
+   "summary": "ポンプの出せる揚程と、管路に必要な揚程が等しくなる流量で運転される。",
+   "essence": "流量を決めるのは、ポンプだけでも管路だけでもなく、両方の曲線の交点である。",
+   "when": "送水設備の流量と動力、ポンプの台数、据え付ける高さ。",
+   "cue": "高さの差と損失を流量の式で書き、ポンプの曲線と等しくおく。次に、入口の圧力が蒸気圧を上回る余裕を調べる。",
+   "caution": "2台並列にしても流量は2倍にならない。入口の圧力が飽和蒸気圧に近づくと泡ができ（キャビテーション）、揚程が落ち、羽根が傷む。液の温度が高いほど起きやすい。",
+   "formula": "$H(Q)=H_a+h_L(Q),\\quad P=\\dfrac{\\rho gQH}\\eta,\\quad \\mathrm{NPSH}=\\dfrac{p_a-p_v}{\\rho g}-z-h_L$",
+   "pre": [],
+   "rec": [
+    "pipe-loss",
     "bernoulli"
    ],
    "rel": [],

@@ -41,7 +41,7 @@ def make():
         o = {'id': p['id'], 'schema': 'archimeda.problem/1', 'kind': 'written', 'field': by[p['prefix']], 'level': p['level'], 'minutes': p['minutes'], 'value': p['value'],
              'theme': p['theme'], 'statement': {'tex': p['q']}, 'answer': {'tex': p['a']}, 'solutions': [{'id': 'main', 'kind': 'main', 'tex': p['sol']}], 'idea': {'tex': p['key']},
              'grading': {'format': 'archimeda-input/1', 'spec': p['spec']}, 'tags': p['tags'], 'technique_main': p['main'], 'technique_support': p['support'],
-             'provenance': {'origin': 'original', 'author': 'ai', 'created': '2026-12-21'},
+             'provenance': {'origin': 'original', 'author': 'ai', 'created': p['created']},
              'quality': {'status': 'published', 'checks': {'recalc': True, 'human': False}, 'verified': False}}
         if p['lab']:
             m, prm, *t = p['lab']

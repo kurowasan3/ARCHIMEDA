@@ -329,5 +329,109 @@
    },
    "verified": false
   }
+ },
+ {
+  "id": "T-HTR-007",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-09",
+  "level": 1,
+  "minutes": 12,
+  "value": 3,
+  "theme": "ふく射と対流の比べ方",
+  "statement": {
+   "tex": "表面積 $0.50\\,\\mathrm{m^2}$、表面温度 $127\\,^\\circ\\mathrm C$ の機器が、壁も空気も $27\\,^\\circ\\mathrm C$ の広い部屋に置かれている。表面の放射率は $0.80$、自然対流の熱伝達率は $8.0\\,\\mathrm{W/(m^2K)}$ である。ステファン・ボルツマン定数を $5.67\\times10^{-8}\\,\\mathrm{W/(m^2K^4)}$、$0\\,^\\circ\\mathrm C=273\\,\\mathrm K$ とする。\\begin{enumerate}\\item ふく射で逃げる正味の熱 [W] を求めよ。\\item 対流で逃げる熱 [W] を求めよ。\\item 表面を磨いて放射率を $0.10$ にすると、逃げる熱の合計は何 W になるか。表面温度と熱伝達率は変わらないとする。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $397\\,\\mathrm W$　(2) $400\\,\\mathrm W$　(3) $450\\,\\mathrm W$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$T_s=400\\,\\mathrm K$、$T_w=300\\,\\mathrm K$ なので $T_s^4-T_w^4=(256-81)\\times10^8=1.75\\times10^{10}\\,\\mathrm{K^4}$。ふく射は $0.80\\times5.67\\times10^{-8}\\times0.50\\times1.75\\times10^{10}=397\\,\\mathrm W$。対流は $8.0\\times0.50\\times100=400\\,\\mathrm W$。磨くとふく射は $1/8$ の $49.6\\,\\mathrm W$ になり、合計は $450\\,\\mathrm W$。自然対流では、この程度の温度でもふく射が対流と同じくらい効く。放熱したい機器の表面を黒く塗る（放射率を上げる）のはこのためである。"
+   }
+  ],
+  "idea": {
+   "tex": "広い部屋の中の小さな物体なら、正味のふく射は $\\varepsilon\\sigma A(T_s^4-T_w^4)$。温度は必ず絶対温度にする。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) Q [W]：≈397\n(2) Q [W]：400\n(3) Q [W]：≈450"
+  },
+  "tags": [
+   "伝熱",
+   "ふく射",
+   "放射率",
+   "対流"
+  ],
+  "technique_main": "ふく射による熱の移動",
+  "technique_support": [],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-29"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
+ },
+ {
+  "id": "T-HTR-008",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "T-09",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "ふく射の遮へい板",
+  "statement": {
+   "tex": "温度 $T_1,T_2$（$T_1>T_2$、絶対温度）の広い平行な2枚の板が、真空をはさんで向き合っている。どちらの板も放射率は $\\varepsilon$ で、表面は灰色・拡散面とする。ステファン・ボルツマン定数を $\\sigma$ とする。\\begin{enumerate}\\item 単位面積あたりの正味のふく射の熱流束を求めよ。\\item 2枚の間に、両面の放射率が同じ $\\varepsilon$ の薄い板を1枚入れる。定常状態の熱流束は、入れる前の何倍か。\\item $\\varepsilon=0.80$ とし、入れる薄い板の両面の放射率を $0.050$ にすると、熱流束は、入れる前の何倍か。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $\\dfrac{\\sigma(T_1^4-T_2^4)}{2/\\varepsilon-1}$　(2) $\\dfrac12$ 倍　(3) $0.0370$ 倍"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "面から出ていくふく射の合計を $J$ とすると、$q=\\dfrac{\\varepsilon}{1-\\varepsilon}(\\sigma T_1^4-J_1)=J_1-J_2=\\dfrac{\\varepsilon}{1-\\varepsilon}(J_2-\\sigma T_2^4)$。足し合わせると抵抗は $2\\cdot\\dfrac{1-\\varepsilon}\\varepsilon+1=\\dfrac2\\varepsilon-1$。同じ放射率の板を入れると、同じ抵抗が2つ直列になるので $\\dfrac12$ 倍。放射率 $0.050$ の板では $2\\left(\\dfrac1{0.80}+\\dfrac1{0.050}-1\\right)=40.5$ で、入れる前の $\\dfrac2{0.80}-1=1.5$ と比べて $\\dfrac{1.5}{40.5}=0.0370$ 倍。薄くて熱伝導の抵抗がほとんど無い板でも、ふく射には大きな抵抗になる。真空断熱に、光る薄い膜を重ねて使う理由である。"
+   }
+  ],
+  "idea": {
+   "tex": "$\\sigma T^4$ を電圧、熱流束を電流とみる。向き合う2面の間の抵抗は $\\dfrac1{\\varepsilon_1}+\\dfrac1{\\varepsilon_2}-1$。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) q：σ(T_1^4-T_2^4)/(2/ε-1)\n(2) 1/2倍\n(3) ≈0.0370倍"
+  },
+  "tags": [
+   "伝熱",
+   "ふく射",
+   "放射率",
+   "断熱"
+  ],
+  "technique_main": "ふく射による熱の移動",
+  "technique_support": [
+   "熱抵抗の直列・並列"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-29"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  }
  }
 ]
