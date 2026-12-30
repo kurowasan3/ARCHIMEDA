@@ -5,6 +5,7 @@ import { gridMesh, holeMesh, solveFEM, holePlate, topopt } from '../js/lab/fem.j
 import { Plate, fin, hx } from '../js/lab/heat.js';
 import { gasCycle, path, heatPump, nozzle, RA } from '../js/lab/cycle.js';
 import * as D from '../js/lab/digital.js';
+import * as Rc from '../js/lab/radconv.js';
 import * as Jo from '../js/lab/joint.js';
 import * as Pu from '../js/lab/pump.js';
 import { potential, cylinder, surfaceForce, LBM, pipe, friction, shedding } from '../js/lab/flow.js';
@@ -73,6 +74,22 @@ ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラス
   }
   for (const o of [{ c: 'p1', tau: 5, K: 19 }, { c: 'p2', tau: 1, K: 1.414 }, { c: 'p2', tau: 1, K: 0.1 }, { c: 'p2', tau: 1, K: 0.25 }]) { const Y = sim({ ...o, T: 1e-3, d: 0 }, 3000, 1); for (const t of [0.5, 3]) ok(Math.abs(D.smooth(o, t) - Y[Math.round(t * 1e3) - 1]) < 3e-3, `連続の制御 = 周期をごく短くした制御 ${JSON.stringify(o)} ${t}`); }
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647 * 3 - 1.5; let diff = 0, st = 0; for (let i = 0; i < 2000; i++) { const p = [1, rnd(), rnd(), rnd()], a = D.schur(p), b = Math.max(...D.roots(p).map(z => Math.hypot(...z))); st += a; if (Math.abs(b - 1) > 1e-6 && a !== b < 1) diff++; } ok(!diff && st > 100, `安定の判定 = 根の大きさ（2000 式、安定 ${st}）`);
+}
+
+// ---- ふく射と対流。σ はプランクの法則の積分、遮へい板は反射をくり返す収支、対流の係数は境界層・管内の微分方程式の数値解と比べる
+{ const hP = 6.62607015e-34, c0 = 299792458, kB = 1.380649e-23, black = (T) => { let s = 0; const N = 4000, X = 40; for (let i = 1; i <= N; i++) { const x = (i - 0.5) * X / N; s += x ** 3 / Math.expm1(x) * X / N; } return s * 2 * Math.PI * kB ** 4 * T ** 4 / (hP ** 3 * c0 ** 2); };
+  for (const T of [300, 600]) eq(Rc.SB * T ** 4, black(T), 1e-5, `黒体のふく射 ${T} K`); const r = Rc.surface({ A: 2, eps: 0.6, h: 5, Ts: 200, Ta: 20 }); eq(r.rad, 1.2 * (black(473.15) - black(293.15)), 1e-5, '物体のふく射'); eq(Rc.surface({ A: 1, eps: 0.6, h: 0, Ts: 50, Ta: 50 }).hr, Rc.surface({ A: 1, eps: 0.6, h: 0, Ts: 50.001, Ta: 50 }).rad / 0.001, 1e-4, '温度差が 0 のときの換算');
+  for (const o of [{ T1: 127, T2: 27, e1: 0.8, e2: 0.8, n: 1, es: 0.05 }, { T1: 400, T2: -100, e1: 0.9, e2: 0.3, n: 4, es: 0.4 }, { T1: 100, T2: 20, e1: 0.5, e2: 0.7, n: 0, es: 0.1 }]) { const R = Rc.shields(o), eps = [o.e1, ...Array(o.n).fill(o.es), o.e2], E = R.T.map(t => Rc.SB * (t + 273.15) ** 4), n = `n=${o.n}`;
+    for (let i = 0; i <= o.n; i++) { let a = 0, b = 0; for (let k = 0; k < 4000; k++) { a = eps[i] * E[i] + (1 - eps[i]) * b; b = eps[i + 1] * E[i + 1] + (1 - eps[i + 1]) * a; } eq(a - b, R.q, 1e-7, `すき間 ${i} を通る熱が、どこも同じ ${n}`); } }
+  // ブラジウスの式 f''' + f f''/2 = 0 と温度の式 θ'' + Pr f θ'/2 = 0（局所ヌセルト数 = 壁での温度の傾き × √Re）
+  const blas = (Pr) => { const H = 0.005, N = 2400, run = (s) => { let y = [0, 0, s, 0, 1]; const f = ([a, b, c, , g]) => [b, c, -a * c / 2, g, -Pr * a * g / 2]; for (let i = 0; i < N; i++) { const ad = (p, q, m) => p.map((x, j) => x + m * q[j]), k1 = f(y), k2 = f(ad(y, k1, H / 2)), k3 = f(ad(y, k2, H / 2)), k4 = f(ad(y, k3, H)); y = y.map((x, j) => x + H / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j])); } return y; }; let a = 0.1, b = 1; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (run(m)[1] < 1) a = m; else b = m; } return 1 / run(a)[3]; };
+  for (const Pr of [0.71, 5.4, 10]) { const x = 0.2, o = { V: 5, L: 0.5, nu: 1.6e-5, k: 0.026, Pr }; eq(Rc.plate(o).at(x) * x / o.k / Math.sqrt(o.V * x / o.nu), blas(Pr), 0.02, `層流の平板の係数 Pr=${Pr}（0.332 Pr^(1/3) は、厳密解と 2 % 以内の近似）`); }
+  for (const V of [5, 15.9, 16.1, 40]) { const o = { V, L: 0.5, nu: 1.6e-5, k: 0.026, Pr: 0.71 }, R = Rc.plate(o); let s = 0; const N = 40000; for (let i = 0; i < N; i++) { const u = (i + 0.5) / N; s += R.at(o.L * u * u) * 2 * u / N; } eq(R.h, s, 2e-4, `板の平均 = その場所の値の平均 ${V} m/s`); }
+  // 管内の層流：f'' + f'/r + λ²(1 − r²)f = 0、f(1) = 0 の最小の λ² の半分がヌセルト数
+  { const end = (l) => { const H = 5e-4; let r = 1e-6, y = 1, w = 0; const f = (r, y, w) => [w, -w / r - l * (1 - r * r) * y]; while (r < 1 - 1e-9) { const h = Math.min(H, 1 - r), k1 = f(r, y, w), k2 = f(r + h / 2, y + h / 2 * k1[0], w + h / 2 * k1[1]), k3 = f(r + h / 2, y + h / 2 * k2[0], w + h / 2 * k2[1]), k4 = f(r + h, y + h * k3[0], w + h * k3[1]); y += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); w += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]); r += h; } return y; }; let a = 5, b = 10; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (end(m) > 0) a = m; else b = m; } eq(Rc.tube({ V: 0.05, d: 0.01, nu: 1e-6, k: 0.6, Pr: 5 }).Nu, a / 2, 2e-3, '管内の層流のヌセルト数'); }
+  // 管内の乱流：別の実験式（グニエリンスキーの式）と、実験式どうしの差の範囲で合う
+  for (const [V, Pr] of [[1.5, 5.4], [4, 5.4], [3, 0.71], [10, 2]]) { const R = Rc.tube({ V, d: 0.02, nu: 0.8e-6, k: 0.6, Pr }), f = (0.79 * Math.log(R.Re) - 1.64) ** -2, g = f / 8 * (R.Re - 1000) * Pr / (1 + 12.7 * Math.sqrt(f / 8) * (Pr ** (2 / 3) - 1)); eq(R.Nu, g, 0.25, `管内の乱流を別の実験式と比べる Re=${Math.round(R.Re)} Pr=${Pr}`); }
+  ok(Number.isNaN(Rc.tube({ V: 0.2, d: 0.02, nu: 0.8e-6, k: 0.6, Pr: 5 }).h), '層流と乱流の間では、熱伝達率を出さない');
 }
 
 // ---- 圧入。ラーメの式を使わず、半径方向の変位の微分方程式 u'' + u'/r − u/r² = 0 を数値で解き、軸とハブの変位の差がしめしろになるかを見る

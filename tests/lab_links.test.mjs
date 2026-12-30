@@ -1,10 +1,10 @@
 // 問題から開く実験室の条件（鍵・範囲・選択肢）が正しいか、その条件の計算が問題の答えと合うか。予想の問題の答えが計算と合うか
 import fs from 'fs';
 globalThis.document = { documentElement: {} };
-const [B, F, H, W, V, Op, M, beam, opt, mech, Cy, Dg, Pp, Jv] = await Promise.all(['view-beam', 'view-fem', 'view-heat', 'view-flow', 'view-vib', 'view-opt', 'view-mech', 'beam', 'opt', 'mech', 'view-cycle', 'view-digital', 'view-pump', 'view-joint'].map(x => import(`../js/lab/${x}.js`)));
+const [B, F, H, W, V, Op, M, beam, opt, mech, Cy, Dg, Pp, Jv, Rc] = await Promise.all(['view-beam', 'view-fem', 'view-heat', 'view-flow', 'view-vib', 'view-opt', 'view-mech', 'beam', 'opt', 'mech', 'view-cycle', 'view-digital', 'view-pump', 'view-joint', 'view-radconv'].map(x => import(`../js/lab/${x}.js`)));
 const IO = await import('../js/lab/model-io.js'), Vb = await import('../js/lab/vib.js');
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('✗ ' + m); } }, near = (a, b, t, m) => ok(Math.abs(a / b - 1) < t, `${m}：${a} と ${b}`);
-const DEFS = { 'beam/beam': B.BEAM_DEFS, 'beam/shaft': B.SHAFT_DEFS, 'beam/mohr': [...B.MOHR_DEFS, { k: 'mat', options: [['steel']] }], 'fem/draw': F.FEM_DEFS, 'fem/hole': F.HOLE_DEFS, 'heat/plate': H.PLATE_DEFS, 'heat/fin': H.FIN_DEFS, 'heat/hx': H.HX_DEFS, 'cycle/gas': Cy.GAS_DEFS, 'cycle/hp': Cy.HP_DEFS, 'cycle/noz': Cy.NOZ_DEFS, 'digital/smp': Dg.SMP_DEFS, 'digital/dig': Dg.DIG_DEFS, 'flow/visc': W.FLOW_DEFS, 'flow/pot': W.POT_DEFS, 'flow/pipe': W.PIPE_DEFS, 'flow/pump': Pp.PUMP_DEFS, 'flow/npsh': Pp.NPSH_DEFS, 'joint/fit': Jv.FIT_DEFS, 'joint/weld': Jv.WELD_DEFS, 'vib/one': V.V1_DEFS, 'vib/abs': V.ABS_DEFS, 'vib/chain': V.CH_DEFS, 'opt/top': Op.TOP_DEFS };
+const DEFS = { 'beam/beam': B.BEAM_DEFS, 'beam/shaft': B.SHAFT_DEFS, 'beam/mohr': [...B.MOHR_DEFS, { k: 'mat', options: [['steel']] }], 'fem/draw': F.FEM_DEFS, 'fem/hole': F.HOLE_DEFS, 'heat/plate': H.PLATE_DEFS, 'heat/fin': H.FIN_DEFS, 'heat/hx': H.HX_DEFS, 'heat/rad': Rc.RAD_DEFS, 'heat/shld': Rc.SHLD_DEFS, 'heat/conv': Rc.CONV_DEFS, 'cycle/gas': Cy.GAS_DEFS, 'cycle/hp': Cy.HP_DEFS, 'cycle/noz': Cy.NOZ_DEFS, 'digital/smp': Dg.SMP_DEFS, 'digital/dig': Dg.DIG_DEFS, 'flow/visc': W.FLOW_DEFS, 'flow/pot': W.POT_DEFS, 'flow/pipe': W.PIPE_DEFS, 'flow/pump': Pp.PUMP_DEFS, 'flow/npsh': Pp.NPSH_DEFS, 'joint/fit': Jv.FIT_DEFS, 'joint/weld': Jv.WELD_DEFS, 'vib/one': V.V1_DEFS, 'vib/abs': V.ABS_DEFS, 'vib/chain': V.CH_DEFS, 'opt/top': Op.TOP_DEFS };
 const P = {};
 for (const f of fs.readdirSync('content/problems')) for (const p of JSON.parse(fs.readFileSync(`content/problems/${f}`, 'utf8'))) {
   P[p.id] = p; if (!p.lab) continue; const { m, p: q } = p.lab;
@@ -20,6 +20,13 @@ for (const f of fs.readdirSync('content/problems')) for (const p of JSON.parse(f
 }
 const lab = (id) => P[id].lab.p, beamOf = (id) => B.beamCase({ ...B.BEAM0, ...lab(id) });
 near(beamOf('S-BEA-001').smax, 60e6, 1e-6, 'S-BEA-001 の曲げ応力'); near(Math.abs(beamOf('S-BEA-002').r.Mmax), 1e4, 1e-5, 'S-BEA-002 の固定端モーメント qL²/2'); near(Math.abs(beamOf('S-BEA-004').r.Mmax), 5000, 1e-5, 'S-BEA-004 qL²/8'); near(beamOf('S-BEA-003').S.I, 2.293e-5, 1e-3, 'S-BEA-003 の I');
+{ // ふく射と対流：問題の答えと、開いた条件・説明文と予想の問題に書いた条件での値
+  const Q = await import('../js/lab/radconv.js'), r = (o) => Q.surface({ ...lab('T-HTR-007'), ...o }), s = (o) => Rc.shldCase({ ...lab('T-HTR-008'), ...o }), t = (o) => Rc.convCase({ ...lab('T-HTR-009'), ...o }), p = (o) => Rc.convCase({ ...lab('T-HTR-010'), ...o });
+  near(r({}).rad, 397, 0.002, 'T-HTR-007 のふく射'); near(r({}).conv, 400, 1e-9, 'T-HTR-007 の対流'); near(r({ eps: 0.1 }).sum, 450, 0.002, 'T-HTR-007 の磨いた面'); near(r({ eps: 0.1 }).sum / r({}).sum, 0.564, 0.002, '予想の問題：6 割弱'); near(r({ Ts: 327, Ta: 227 }).rad / r({}).rad, 3.83, 0.002, '予想の問題：4 倍近く'); near(r({ Ts: 327, Ta: 227 }).conv, r({}).conv, 1e-9, '予想の問題：対流は同じ');
+  near(s({}).ratio, 0.037, 0.002, 'T-HTR-008 の放射率 0.05 の板'); near(s({ es: 0.8 }).ratio, 0.5, 1e-9, 'T-HTR-008 の同じ放射率の板'); near(s({ T1: 500, T2: -100 }).ratio, s({}).ratio, 1e-9, 'T-HTR-008：倍率は温度によらない（説明文）'); near(s({ es: 0.8, n: 5 }).ratio, 1 / 6, 1e-9, '予想の問題：n＋1 分の 1');
+  near(t({}).Re, 37500, 1e-9, 'T-HTR-009 のレイノルズ数'); near(t({}).h, 6340, 0.001, 'T-HTR-009 の熱伝達率'); near(t({ V: 3 }).h / t({}).h, 1.74, 0.001, 'T-HTR-009 の流速 2 倍'); near(t({ V: 6, d: 10 }).h / t({}).h, 3.48, 0.001, 'T-HTR-009 の内径半分'); { const x = t({ V: 6, d: 10 }).loss / t({}).loss; ok(x > 26 && x < 32, `予想の問題：損失水頭が 30 倍近く ${x}`); }
+  near(p({}).Re, 1.56e5, 0.002, 'T-HTR-010 のレイノルズ数'); near(p({}).h / p({}).end, 2, 1e-9, 'T-HTR-010 の平均と後端'); near(p({}).h, 12.2, 0.003, 'T-HTR-010 の平均'); near(p({}).Q, 73.1, 0.001, 'T-HTR-010 の放熱量'); near(p({ L: 0.125 }).h / p({}).h, 2, 1e-9, '予想の問題：4 分の 1 に切る'); ok(!p({ V: 20 }).lam, 'T-HTR-010：20 m/s で乱流に移る（説明文）');
+}
 { // はめあいと溶接：問題の答えと、開いた条件・説明文と予想の問題に書いた条件での値
   const J = (id, o = {}) => Jv.fitCase({ ...lab(id), ...o }), w = (id, o = {}) => Jv.weldCase({ ...lab(id), ...o }), a = J('M-ELE-007', { s1: -25, s2: -9 }), b = J('M-ELE-007'), c = J('M-ELE-008');
   ok(a.kind === 'clear' && a.cmax === 50 && a.cmin === 9, 'M-ELE-007 の軸 A'); ok(b.kind === 'tight' && b.cmin === -42 && b.cmax === -1, 'M-ELE-007 の軸 B'); near(c.hi.p, 46.4, 0.002, 'M-ELE-008 の圧力'); near(c.hi.T / 1e3, 874, 0.001, 'M-ELE-008 のトルク'); near(c.hi.sh, 77.3, 0.002, 'M-ELE-008 の応力');
