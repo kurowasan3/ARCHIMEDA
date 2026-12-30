@@ -4,6 +4,7 @@ import { section, solveBeam, shaft, plane, euler } from '../js/lab/beam.js';
 import { gridMesh, holeMesh, solveFEM, holePlate, topopt } from '../js/lab/fem.js';
 import { Plate, fin, hx } from '../js/lab/heat.js';
 import { gasCycle, path, heatPump, nozzle, RA } from '../js/lab/cycle.js';
+import * as D from '../js/lab/digital.js';
 import { potential, cylinder, surfaceForce, LBM, pipe, friction, shedding } from '../js/lab/flow.js';
 import * as V from '../js/lab/vib.js';
 import * as O from '../js/lab/opt.js';
@@ -54,6 +55,22 @@ ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラス
   const g = { p0: 5e5, T0: 300, A: 1e-4 }; for (const [pb, k] of [[4e5, 1.4], [3e5, 1.4], [1e5, 1.4], [2e5, 1.3]]) { const N = nozzle({ ...g, pb, k }), rho = (p) => 5e5 / (RA * 300) * (p / 5e5) ** (1 / k); let e = 0; const n = 20000; for (let i = 0; i < n; i++) { const p = N.p + (5e5 - N.p) * (i + 0.5) / n; e += (5e5 - N.p) / n / rho(p); } eq(N.V, Math.sqrt(2 * e), 1e-6, `ノズルの流速 ${pb} ${k}`);
     let m = 0; for (let p = 5e5 - 50; p >= pb; p -= 50) { let T = 300 * (p / 5e5) ** ((k - 1) / k); m = Math.max(m, rho(p) * Math.sqrt(2 * RA * k / (k - 1) * (300 - T)) * 1e-4); } eq(N.m, m, 1e-6, `ノズルの流量 ${pb} ${k}`); ok(N.M <= 1 + 1e-12, '先細ノズルの出口は音速を超えない'); }
   eq(nozzle({ ...g, pb: 1e5 }).m, nozzle({ ...g, pb: 5e4 }).m, 1e-12, '閉そくのあとは流量が変わらない');
+}
+
+// ---- 標本化と計算機制御。式を使わず、標本の値・微分方程式の数値解（RK4）・折り返しの無限和と比べる
+{ for (const [f, fs] of [[870, 1000], [870, 1600], [130, 1000], [1999, 60], [50, 100], [1000, 1000]]) { const a = D.alias(f, fs); let e = 0; for (let i = 0; i < 500; i++) e = Math.max(e, Math.abs(Math.sin(2 * Math.PI * f * i / fs + D.PHASE) - Math.sin(2 * Math.PI * a.s * i / fs + D.PHASE))); ok(e < 1e-9, `見かけの振動は、測った点をすべて通る ${f}/${fs}`); ok(a.f <= fs / 2 && a.folded === (f >= fs / 2), `見かけの周波数は半分以下 ${f}/${fs}`); }
+  const pk = (fr, fs, T) => D.spectrum(fr, fs, T).pts.filter(p => p[1] > 0.5).map(p => +p[0].toFixed(6)); ok(String(pk([870], 1000, 1)) === '130' && String(pk([870], 1600, 1)) === '730', '測った値だけから、見かけの周波数が出る'); ok(String(pk([24.5, 25], 200, 2)) === '24.5,25' && pk([24.5, 25], 200, 1).length < 3 && !pk([24.5, 25], 200, 1).includes(24.5), '2 秒なら 2 つの成分になる・1 秒ではならない');
+  const S = D.spectrum([123.4, 7.7], 400, 1.3), x = Array.from({ length: S.N }, (_, i) => Math.sin(2 * Math.PI * 123.4 * i / 400 + 0.3) + Math.sin(2 * Math.PI * 7.7 * i / 400 + 0.3)); eq(S.pts.reduce((s, [q, a], k) => s + (k === 0 || k === S.N / 2 ? a * a : a * a / 2), 0), x.reduce((s, q) => s + q * q, 0) / S.N, 1e-9, '振幅の 2 乗の和 = 測った値の 2 乗平均（パーセバル）');
+  const sim = ({ c, tau, K, T, d }, N, m = 200) => { let y = 0, v = 0, prev = 0; const f = c === 'p1' ? (y, v, u) => [(u - y) / tau, 0] : (y, v, u) => [v, (u - v) / tau], h = T / m, Y = []; for (let k = 0; k < N; k++) { const now = K * (1 - y), u = d ? prev : now; prev = now; for (let i = 0; i < m; i++) { const a = f(y, v, u), b = f(y + h / 2 * a[0], v + h / 2 * a[1], u), q = f(y + h / 2 * b[0], v + h / 2 * b[1], u), e = f(y + h * q[0], v + h * q[1], u); y += h / 6 * (a[0] + 2 * b[0] + 2 * q[0] + e[0]); v += h / 6 * (a[1] + 2 * b[1] + 2 * q[1] + e[1]); } Y.push(y); } return Y; };
+  for (const o of [{ c: 'p1', tau: 5, T: 0.5, d: 0 }, { c: 'p1', tau: 5, T: 1, d: 0 }, { c: 'p1', tau: 2, T: 0.7, d: 1 }, { c: 'p2', tau: 1, T: 0.2, d: 0 }, { c: 'p2', tau: 1, T: 0.2, d: 1 }, { c: 'p2', tau: 0.3, T: 1, d: 1 }]) {
+    const n = JSON.stringify(o), Kc = D.gainLimit(o), end = (K) => { const Y = sim({ ...o, K }, 900, 30), F = o.c === 'p1' ? K / (1 + K) : 1, big = (a) => Math.max(...a.map(y => Math.abs(y - F))); return big(Y.slice(-60)) / big(Y.slice(200, 260)); }; ok(end(Kc * 0.98) < 0.9 && end(Kc * 1.02) > 1.1, `ゲインの上限の前後で、落ち着く・大きくなる ${n}`);
+    const K = Kc * 0.4, p = { ...o, K }, Y = sim(p, 30), R = D.respond(p, 29.5 * o.T), sub = (R.y.length - 1) / 30; let e = 0; Y.forEach((y, k) => { e = Math.max(e, Math.abs(y - R.y[(k + 1) * sub][1])); }); ok(e < 1e-6, `応答 = 微分方程式の数値解 ${n}：${e}`);
+    // 位相余裕：測る前の信号の周波数成分が折り返して重なる和（保持・遅れつき）
+    const M = D.margin(p); if (M.wd == null) continue; let re = 0, im = 0; const ws = 2 * Math.PI / o.T; for (let k = -20000; k <= 20000; k++) { const w = M.wd + k * ws, z = w * o.T / 2, H = Math.sin(z) / z, mag = K * H / Math.hypot(1, w * o.tau) / (o.c === 'p1' ? 1 : w), ph = -Math.atan(w * o.tau) - (o.c === 'p1' ? 0 : Math.PI / 2) - z - o.d * M.wd * o.T; re += mag * Math.cos(ph); im += mag * Math.sin(ph); }
+    ok(Math.abs(Math.hypot(re, im) - 1) < 1e-3, `交差角振動数で、折り返しの和の大きさが 1 ${n}`); const g = 180 + Math.atan2(im, re) * 180 / Math.PI; ok(Math.abs(((g - M.pmd) % 360 + 540) % 360 - 180) < 0.1, `位相余裕 = 折り返しの和から ${n}：${g} と ${M.pmd}`);
+  }
+  for (const o of [{ c: 'p1', tau: 5, K: 19 }, { c: 'p2', tau: 1, K: 1.414 }, { c: 'p2', tau: 1, K: 0.1 }, { c: 'p2', tau: 1, K: 0.25 }]) { const Y = sim({ ...o, T: 1e-3, d: 0 }, 3000, 1); for (const t of [0.5, 3]) ok(Math.abs(D.smooth(o, t) - Y[Math.round(t * 1e3) - 1]) < 3e-3, `連続の制御 = 周期をごく短くした制御 ${JSON.stringify(o)} ${t}`); }
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647 * 3 - 1.5; let diff = 0, st = 0; for (let i = 0; i < 2000; i++) { const p = [1, rnd(), rnd(), rnd()], a = D.schur(p), b = Math.max(...D.roots(p).map(z => Math.hypot(...z))); st += a; if (Math.abs(b - 1) > 1e-6 && a !== b < 1) diff++; } ok(!diff && st > 100, `安定の判定 = 根の大きさ（2000 式、安定 ${st}）`);
 }
 
 // ---- はり・軸
