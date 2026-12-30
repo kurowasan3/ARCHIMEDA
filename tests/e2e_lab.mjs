@@ -18,7 +18,7 @@ const open = async (hash, size = { width: 390, height: 844 }) => { const c = awa
 const clean = async (p, name) => { const ban = await p.$$eval('.banner', x => x.map(e => e.textContent)); ok(!p.errs.length && !ban.length, `${name}：エラー ${[...p.errs, ...ban].join(' / ').slice(0, 300)}`); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${name}：横にはみ出す`); };
 
 // 1. すべての実験室・すべてのタブが、スマホと PC の幅で開いて結果を出す
-const TABS = { mech: ['sim', 'build'], beam: ['beam', 'shaft', 'mohr'], fem: ['draw', 'hole'], heat: ['plate', 'fin', 'hx'], cycle: ['gas', 'hp', 'noz'], digital: ['smp', 'dig'], flow: ['visc', 'pot', 'pipe', 'pump', 'npsh'], vib: ['one', 'abs', 'chain'], opt: ['des', 'top'] };
+const TABS = { mech: ['sim', 'build'], beam: ['beam', 'shaft', 'mohr'], joint: ['fit', 'weld'], fem: ['draw', 'hole'], heat: ['plate', 'fin', 'hx'], cycle: ['gas', 'hp', 'noz'], digital: ['smp', 'dig'], flow: ['visc', 'pot', 'pipe', 'pump', 'npsh'], vib: ['one', 'abs', 'chain'], opt: ['des', 'top'] };
 for (const size of [{ width: 390, height: 844 }, { width: 1200, height: 900 }]) for (const [l, vs] of Object.entries(TABS)) for (const v of vs) {
   const p = await open(`#lab=${l}&v=${v}`, size); await p.waitForSelector('#labhost .lb'); await p.waitForTimeout(700);
   if (v !== 'build') ok((await p.$$eval('#labhost .lb-out b', x => x.map(e => e.textContent))).filter(t => t && !/NaN|Infinity|undefined/.test(t)).length >= 2, `${l}/${v}：結果の数が出ない`);

@@ -5,6 +5,7 @@ import { gridMesh, holeMesh, solveFEM, holePlate, topopt } from '../js/lab/fem.j
 import { Plate, fin, hx } from '../js/lab/heat.js';
 import { gasCycle, path, heatPump, nozzle, RA } from '../js/lab/cycle.js';
 import * as D from '../js/lab/digital.js';
+import * as Jo from '../js/lab/joint.js';
 import * as Pu from '../js/lab/pump.js';
 import { potential, cylinder, surfaceForce, LBM, pipe, friction, shedding } from '../js/lab/flow.js';
 import * as V from '../js/lab/vib.js';
@@ -72,6 +73,22 @@ ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラス
   }
   for (const o of [{ c: 'p1', tau: 5, K: 19 }, { c: 'p2', tau: 1, K: 1.414 }, { c: 'p2', tau: 1, K: 0.1 }, { c: 'p2', tau: 1, K: 0.25 }]) { const Y = sim({ ...o, T: 1e-3, d: 0 }, 3000, 1); for (const t of [0.5, 3]) ok(Math.abs(D.smooth(o, t) - Y[Math.round(t * 1e3) - 1]) < 3e-3, `連続の制御 = 周期をごく短くした制御 ${JSON.stringify(o)} ${t}`); }
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647 * 3 - 1.5; let diff = 0, st = 0; for (let i = 0; i < 2000; i++) { const p = [1, rnd(), rnd(), rnd()], a = D.schur(p), b = Math.max(...D.roots(p).map(z => Math.hypot(...z))); st += a; if (Math.abs(b - 1) > 1e-6 && a !== b < 1) diff++; } ok(!diff && st > 100, `安定の判定 = 根の大きさ（2000 式、安定 ${st}）`);
+}
+
+// ---- 圧入。ラーメの式を使わず、半径方向の変位の微分方程式 u'' + u'/r − u/r² = 0 を数値で解き、軸とハブの変位の差がしめしろになるかを見る
+{ const E = 206000, nu = 0.3, C = E / (1 - nu * nu), go = (a, b, u, w, N = 4000) => { const h = (b - a) / N, f = (r, u, w) => [w, u / r / r - w / r], out = [[a, u, w]]; for (let i = 0; i < N; i++) { const r = a + i * h, k1 = f(r, u, w), k2 = f(r + h / 2, u + h / 2 * k1[0], w + h / 2 * k1[1]), k3 = f(r + h / 2, u + h / 2 * k2[0], w + h / 2 * k2[1]), k4 = f(r + h, u + h * k3[0], w + h * k3[1]); u += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); w += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]); out.push([r + h, u, w]); } return out; };
+  const sr = ([r, u, w]) => C * (w + nu * u / r), st = ([r, u, w]) => C * (u / r + nu * w);
+  const ring = (a, b, pa, pb) => { const A = go(a, b, 1, 0), B = go(a, b, 0, 1), e = A.length - 1, m = [sr(A[0]), sr(B[0]), sr(A[e]), sr(B[e])], D = m[0] * m[3] - m[1] * m[2], x = (-pa * m[3] + pb * m[1]) / D, y = (-pb * m[0] + pa * m[2]) / D; return A.map((v, i) => [v[0], x * v[1] + y * B[i][1], x * v[2] + y * B[i][2]]); };   // 内側に pa、外側に pb の圧力
+  for (const [d, di, D, delta] of [[50, 25, 100, 0.03], [80, 20, 130, 0.05], [30, 10, 120, 0.02]]) {
+    const R = Jo.press({ d, di, D, L: 40, mu: 0.12, delta }), hb = ring(d / 2, D / 2, R.p, 0), sh = ring(di / 2, d / 2, 0, R.p), n = `d${d} di${di} D${D}`; eq(2 * (hb[0][1] - sh.at(-1)[1]), delta, 1e-6, `軸とハブの変位の差 = しめしろ ${n}`);
+    eq(R.hub(hb[1500][0]).st, st(hb[1500]), 1e-6, `ハブの途中の円周方向の応力 ${n}`); eq(R.shaft(sh[1500][0]).st, st(sh[1500]), 1e-6, `軸の途中の円周方向の応力 ${n}`); const all = (g) => Math.max(...g.map(x => Math.max(sr(x), st(x), 0) - Math.min(sr(x), st(x), 0))); eq(R.eqHub, all(hb), 1e-6, `ハブの相当応力の最大 ${n}`); eq(R.eqShaft, all(sh), 1e-6, `軸の相当応力の最大 ${n}`);
+  }
+  const s0 = Jo.press({ d: 50, D: 100, L: 40, mu: 0.12, delta: 0.03 }); eq(s0.shaft(0).st, -s0.p, 1e-12, '中実の軸の中心'); eq(s0.shaft(20).sr, -s0.p, 1e-12, '中実の軸は一様な圧縮');
+  // 寸法の組み合わせを総当たりした、すき間の最大・最小
+  for (const o of [{ h1: 0, h2: 25, s1: -25, s2: -9 }, { h1: 0, h2: 25, s1: 26, s2: 42 }, { h1: -8, h2: 17, s1: 0, s2: 16 }, { h1: 25, h2: 0, s1: 42, s2: 26 }]) { let a = -1e9, b = 1e9; for (let i = 0; i <= 25; i++) for (let j = 0; j <= 25; j++) { const c = o.h1 + (o.h2 - o.h1) * i / 25 - o.s1 - (o.s2 - o.s1) * j / 25; a = Math.max(a, c); b = Math.min(b, c); } const R = Jo.fitRange(o); ok(Math.abs(R.cmax - a) < 1e-9 && Math.abs(R.cmin - b) < 1e-9 && R.kind === (b >= 0 ? 'clear' : a <= 0 ? 'tight' : 'mid'), `はめあいの種類と範囲 ${JSON.stringify(o)}`); }
+  // 溶接：のど厚は直角の角から斜辺までの最短距離。応力を細かく足し合わせると、外からの力とモーメントに釣り合う
+  for (const o of [{ k: 'bkt', s: 7, l: 120, F: 2e4, e: 150 }, { k: 'bkt', s: 10, l: 300, F: 9e4, e: 400 }, { k: 'lap', s: 6, l: 80, F: 6e4 }]) { const R = Jo.weld(o), n = `${o.k} ${o.l}`; let a = 1e9, M = 0, Q = 0; for (let i = 0; i <= 1000; i++) a = Math.min(a, Math.hypot(o.s * i / 1000, o.s * (1 - i / 1000))); eq(R.a, a, 1e-6, `のど厚 ${n}`); const N = 2000, dy = o.l / N; for (let i = 0; i < N; i++) { const y = -o.l / 2 + (i + 0.5) * dy, sg = Math.sqrt(Math.max(0, R.at(y) ** 2 - R.tau ** 2)) * Math.sign(y); M += sg * y * 2 * a * dy; Q += R.tau * 2 * a * dy; } eq(Q, o.F, 1e-6, `力の釣り合い ${n}`); if (o.e) eq(M, o.F * o.e, 1e-5, `モーメントの釣り合い ${n}`);
+    for (const k of ['l', 's']) eq(Jo.weld({ ...o, [k]: Jo.need(o, 70, k) }).max, 70, 1e-9, `必要な寸法で、許容応力とちょうど等しい ${n} ${k}`); }
 }
 
 // ---- ポンプ。交点を式で求めず、1台ずつの流量・揚程から二分法で釣り合いを探した値と比べる
