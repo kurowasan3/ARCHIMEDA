@@ -30,7 +30,7 @@ near(beamOf('S-BEA-001').smax, 60e6, 1e-6, 'S-BEA-001 の曲げ応力'); near(Ma
 { // はめあいと溶接：問題の答えと、開いた条件・説明文と予想の問題に書いた条件での値
   const J = (id, o = {}) => Jv.fitCase({ ...lab(id), ...o }), w = (id, o = {}) => Jv.weldCase({ ...lab(id), ...o }), a = J('M-ELE-007', { s1: -25, s2: -9 }), b = J('M-ELE-007'), c = J('M-ELE-008');
   ok(a.kind === 'clear' && a.cmax === 50 && a.cmin === 9, 'M-ELE-007 の軸 A'); ok(b.kind === 'tight' && b.cmin === -42 && b.cmax === -1, 'M-ELE-007 の軸 B'); near(c.hi.p, 46.4, 0.002, 'M-ELE-008 の圧力'); near(c.hi.T / 1e3, 874, 0.001, 'M-ELE-008 のトルク'); near(c.hi.sh, 77.3, 0.002, 'M-ELE-008 の応力');
-  near(w('M-ELE-009').a, 4.24, 0.002, 'M-ELE-009 ののど厚'); near(w('M-ELE-009').max, 88.4, 0.001, 'M-ELE-009 のせん断応力'); near(w('M-ELE-009').ln, 101, 0.001, 'M-ELE-009 の必要な長さ');
+  near(w('M-ELE-009').a, 4.24, 0.002, 'M-ELE-009 ののど厚'); near(w('M-ELE-009').max, 88.4, 0.001, 'M-ELE-009 のせん断応力'); ok(Math.ceil(w('M-ELE-009').ln) === 102 && w('M-ELE-009', { l: 102 }).max <= 70 && w('M-ELE-009', { l: 101 }).max > 70, 'M-ELE-009 の必要な長さ（切り上げ）');
   near(w('M-ELE-010').tau, 16.7, 0.003, 'M-ELE-010 の平均のせん断応力'); near(w('M-ELE-010').sig, 125, 1e-3, 'M-ELE-010 の曲げ'); near(w('M-ELE-010').max, 126, 0.002, 'M-ELE-010 の合成'); near(w('M-ELE-010', { l: 240 }).sig / w('M-ELE-010').sig, 0.25, 1e-9, 'M-ELE-010 の4分の1');
   const q = Jv.fitCase({ ...Jv.FIT0, h1: 0, h2: 0, s1: 15, s2: 30 }); near(q.hi.T / q.lo.T, 2, 1e-9, '予想の問題：しめしろとトルク'); near(Jv.fitCase({ ...Jv.FIT0, D: 200 }).lo.T / Jv.fitCase(Jv.FIT0).lo.T, 1.25, 1e-9, '予想の問題：ハブの外径 4 倍');
   const W0 = Jv.weldCase(Jv.WELD0), L2 = Jv.weldCase({ ...Jv.WELD0, l: 160 }), S2 = Jv.weldCase({ ...Jv.WELD0, s: 12 }); near(L2.max / W0.max, 0.5, 1e-9, '予想の問題：長さ 2 倍'); near(S2.max / W0.max, 0.5, 1e-9, '予想の問題：脚の長さ 2 倍'); near(L2.vol / W0.vol, 2, 1e-9, '予想の問題：金属の量'); near(S2.vol / W0.vol, 4, 1e-9, '予想の問題：金属の量');
@@ -38,7 +38,7 @@ near(beamOf('S-BEA-001').smax, 60e6, 1e-6, 'S-BEA-001 の曲げ応力'); near(Ma
 { // ポンプ：問題の答えと、開いた条件・説明文と予想の問題に書いた条件での値
   const Pm = await import('../js/lab/pump.js'), a = lab('F-PIP-007'), b = lab('F-PIP-008'), G = (o) => Pp.pumpCase({ ...a, ...o }), S = (o) => Pm.suction({ ...b, ...o });
   near(G({}).Q, 10, 1e-9, 'F-PIP-007 の流量'); near(G({}).P, 3780, 0.002, 'F-PIP-007 の軸動力'); near(G({ how: 'par' }).Q, 11.1, 0.002, 'F-PIP-007 の並列'); near(G({ s: 80 }).Q, 6.5, 0.003, '予想の問題：回転数 80 %');
-  near(S({}).av, 5.91, 0.002, 'F-PIP-008 の有効 NPSH'); near(S({}).zmax, 4.41, 0.002, 'F-PIP-008 の高さの上限'); near(S({ t: 90 }).zmax, -2.41, 0.001, 'F-PIP-008 の 90 ℃（説明文の値）'); ok(S({ t: 90 }).av < 0 && S({}).ok, 'F-PIP-008：90 ℃ では有効 NPSH が負'); near(S({}).zmax - S({ pa: 70 }).zmax, 3.2, 0.002, '予想の問題：気圧 70 kPa');
+  near(S({}).av, 5.91, 0.002, 'F-PIP-008 の有効 NPSH'); near(S({}).zmax, 4.40, 0.002, 'F-PIP-008 の高さの上限'); near(S({ t: 90 }).zmax, -2.41, 0.001, 'F-PIP-008 の 90 ℃（説明文の値）'); ok(S({ t: 90 }).av < 0 && S({}).ok, 'F-PIP-008：90 ℃ では有効 NPSH が負'); near(S({}).zmax - S({ pa: 70 }).zmax, 3.2, 0.002, '予想の問題：気圧 70 kPa');
 }
 { // 標本化と計算機制御：問題の答えと、開いた条件・説明文と予想の問題に書いた条件での値
   const s = lab('D-VIB-007'), S = (o) => Dg.smpCase({ ...s, ...o }), a = lab('C-CTL-007'), b = lab('C-CTL-008'), G = (o) => Dg.digCase(o);
