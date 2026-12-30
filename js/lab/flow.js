@@ -91,7 +91,16 @@ export class LBM {
     }
     return Number.isFinite(this.rho[(ny >> 1) * nx + (nx >> 1)]);
   }
+  // 縦の列 x を右へ横切る質量流量（定常なら、どの列でも同じ）
+  flux(x) { const { nx, ny, f } = this; let s = 0; for (let y = 0; y < ny; y++) { const c = y * nx + x; if (!this.solid[c]) s += f[1][c] + f[5][c] + f[8][c] - f[3][c] - f[6][c] - f[7][c]; } return s; }
   vort(x, y) { const { nx, ny, ux, uy } = this; if (x < 1 || y < 1 || x > nx - 2 || y > ny - 2) return 0; const c = y * nx + x; return (uy[c + 1] - uy[c - 1] - ux[c + nx] + ux[c - nx]) / 2; }
+}
+// 揚力の記録 h = [[時間, CD, CL]…] から、渦の放出を調べる。amp：揚力係数の振れ、St：ストローハル数（放出が続いていなければ NaN）、fade：揺れが減っている途中
+// 始めに与えた乱れが消えていくあいだの揺れ（Re がおよそ 47 より小さいとき）を、渦の放出と数えない。流れ始め（時間 45 D/U まで）は判定しない
+export function shedding(h) {
+  const m = h.reduce((s, f) => s + f[2], 0) / (h.length || 1), L = h.map(f => f[2] - m), big = (a) => a.reduce((s, x) => Math.max(s, Math.abs(x)), 0), k = L.length >> 1, amp = big(L), fade = big(L.slice(k)) < 0.85 * big(L.slice(0, k)), up = [];
+  for (let i = 1; i < L.length; i++) if (L[i - 1] < 0 && L[i] >= 0 && (!up.length || h[i][0] - up.at(-1) > 2)) up.push(h[i][0]);
+  return { amp, fade, St: up.length > 3 && amp > 0.05 && !fade && h.at(-1)[0] > 45 ? (up.length - 1) / (up.at(-1) - up[0]) : NaN };
 }
 export const SHAPES = {
   cylinder: { name: '円柱', f: (x, y) => x * x + y * y <= 0.25 },

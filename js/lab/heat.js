@@ -60,7 +60,14 @@ export class Plate {
     for (let i = 0; i < nx; i++) { o.b += f(bc.b, i, dy, dx); o.t += f(bc.t, (ny - 1) * nx + i, dy, dx); }
     return o;
   }
-  flux(i, j) { const { nx, ny, dx, dy, k, T } = this, c = this.id(i, j), l = this.id(Math.max(0, i - 1), j), r = this.id(Math.min(nx - 1, i + 1), j), b = this.id(i, Math.max(0, j - 1)), t = this.id(i, Math.min(ny - 1, j + 1)); return [-k[c] * (T[r] - T[l]) / (dx * (Math.min(nx - 1, i + 1) - Math.max(0, i - 1) || 1)), -k[c] * (T[t] - T[b]) / (dy * (Math.min(ny - 1, j + 1) - Math.max(0, j - 1) || 1))]; }
+  // 升目の中の熱流束 [W/m²]：左右（上下）の面を通る熱の平均。材料の境目でも、熱の収支と同じ熱コンダクタンスを使う
+  flux(i, j) {
+    const { nx, ny, dx, dy, k, T, E, Nn, bc } = this, c = this.id(i, j);
+    const wall = (b, d) => (b.type === 'q' ? b.q : (b.T - T[c]) * (b.type === 'T' ? k[c] / (d / 2) : 1 / (d / 2 / k[c] + 1 / b.h)));   // 壁から入る向きが正
+    const l = i > 0 ? E[c - 1] * (T[c - 1] - T[c]) / dy : wall(bc.l, dx), r = i < nx - 1 ? E[c] * (T[c] - T[c + 1]) / dy : -wall(bc.r, dx);
+    const b = j > 0 ? Nn[c - nx] * (T[c - nx] - T[c]) / dx : wall(bc.b, dy), t = j < ny - 1 ? Nn[c] * (T[c] - T[c + nx]) / dx : -wall(bc.t, dy);
+    return [(l + r) / 2, (b + t) / 2];
+  }
 }
 
 // 熱が板の厚さ L に行きわたるまでの目安の時間

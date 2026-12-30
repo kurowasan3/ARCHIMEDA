@@ -27,21 +27,23 @@ export function section(s) {
 // spec = { L, EI, supports: [{ x, type: 'pin' 回転できる支点 | 'fix' 固定 }], loads: [{ type: 'P', x, P } | { type: 'q', a, b, q } | { type: 'M', x, M }] }
 //   P・q は下向きが正、M は反時計回りが正。戻り値の v は上向きが正（下にたわむと負）
 export function solveBeam({ L, EI, supports, loads }, n = 120) {
-  const keys = [0, L, ...supports.map(s => s.x), ...loads.flatMap(l => (l.type === 'q' ? [l.a, l.b] : [l.x]))].filter(x => x >= 0 && x <= L);
-  const X = [...new Set([...keys.map(x => +x.toFixed(9)), ...Array.from({ length: n + 1 }, (_, i) => +(L * i / n).toFixed(9))])].sort((a, b) => a - b)
-    .filter((x, i, a) => !i || x - a[i - 1] > 1e-7 * L || keys.some(k => Math.abs(k - x) < 1e-12));
-  const N = X.length, nd = 2 * N, K = new BandSPD(nd, 3), f = new Float64Array(nd);
-  const at = (x) => { let b = 0; X.forEach((y, i) => { if (Math.abs(y - x) < Math.abs(X[b] - x)) b = i; }); return b; };
+  // 計算の節点は、支点と等分点だけに置く。荷重の位置に節点を足すと、等分点のすぐ隣（位置 0.33333 など）で
+  // 極端に短い要素ができて桁落ちし、反力が大きく狂う。荷重は要素の途中のまま、形状関数で節点の力に直す（節点の値は厳密）
+  const uniq = (a, d) => a.sort((p, q) => p - q).filter((x, i, t) => !i || x - t[i - 1] > d), into = (x) => Math.min(L, Math.max(0, x)), gap = L / n / 4;
+  const must = uniq([0, L, ...supports.map(s => into(s.x))], 1e-9 * L), X0 = uniq([...must, ...Array.from({ length: n + 1 }, (_, i) => L * i / n).filter(x => must.every(k => Math.abs(k - x) > gap))], 0);
+  const N0 = X0.length, nd = 2 * N0, K = new BandSPD(nd, 3), f = new Float64Array(nd);
+  const at = (x) => { let b = 0; X0.forEach((y, i) => { if (Math.abs(y - x) < Math.abs(X0[b] - x)) b = i; }); return b; }, elemAt = (x) => { let e = 0; while (e < N0 - 2 && X0[e + 1] <= x) e++; return e; };
+  const shape = (e, x) => { const l = X0[e + 1] - X0[e], s = (x - X0[e]) / l; return [1 - 3 * s * s + 2 * s ** 3, l * (s - 2 * s * s + s ** 3), 3 * s * s - 2 * s ** 3, l * (s ** 3 - s * s)]; }, slope = (e, x) => { const l = X0[e + 1] - X0[e], s = (x - X0[e]) / l; return [6 * (s * s - s) / l, 1 - 4 * s + 3 * s * s, 6 * (s - s * s) / l, 3 * s * s - 2 * s]; };
+  const G2 = [0.5 - 0.5 / Math.sqrt(3), 0.5 + 0.5 / Math.sqrt(3)];   // 2点のガウス積分（3次式まで厳密）
   const ke = [];
-  for (let e = 0; e < N - 1; e++) {
-    const l = X[e + 1] - X[e], c = EI / l ** 3;
+  for (let e = 0; e < N0 - 1; e++) {
+    const l = X0[e + 1] - X0[e], c = EI / l ** 3;
     const k = [[12, 6 * l, -12, 6 * l], [6 * l, 4 * l * l, -6 * l, 2 * l * l], [-12, -6 * l, 12, -6 * l], [6 * l, 2 * l * l, -6 * l, 4 * l * l]].map(r => r.map(v => v * c));
     ke.push(k);
     for (let i = 0; i < 4; i++) for (let j = 0; j <= i; j++) K.add(2 * e + i, 2 * e + j, k[i][j]);
-    const xm = (X[e] + X[e + 1]) / 2;
-    for (const q of loads) if (q.type === 'q' && xm > Math.min(q.a, q.b) && xm < Math.max(q.a, q.b)) { const w = -q.q; f[2 * e] += w * l / 2; f[2 * e + 1] += w * l * l / 12; f[2 * e + 2] += w * l / 2; f[2 * e + 3] -= w * l * l / 12; }
+    for (const q of loads) if (q.type === 'q') { const a = Math.max(X0[e], Math.min(q.a, q.b)), d = Math.min(X0[e + 1], Math.max(q.a, q.b)) - a; if (d > 0) for (const g of G2) shape(e, a + g * d).forEach((w, i) => { f[2 * e + i] -= q.q * d / 2 * w; }); }
   }
-  for (const l of loads) { const i = at(l.x); if (l.type === 'P') f[2 * i] -= l.P; if (l.type === 'M') f[2 * i + 1] += l.M; }
+  for (const l of loads) if (l.type !== 'q') { const x = into(l.x), e = elemAt(x); (l.type === 'P' ? shape(e, x).map(w => -l.P * w) : slope(e, x).map(w => l.M * w)).forEach((w, i) => { f[2 * e + i] += w; }); }
   const fixed = [];
   for (const s of supports) { const i = at(s.x); fixed.push({ d: 2 * i, s, k: 'R' }); if (s.type === 'fix') fixed.push({ d: 2 * i + 1, s, k: 'M' }); }
   // 支点が足りない（動いてしまう）はりは解けない
@@ -52,11 +54,13 @@ export function solveBeam({ L, EI, supports, loads }, n = 120) {
   const u = K.solve(f);
   // 反力は、要素の力の釣り合いから（大きなばね×変位 で求めるより正確）
   const r = new Float64Array(nd);
-  for (let e = 0; e < N - 1; e++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) r[2 * e + i] += ke[e][i][j] * u[2 * e + j];
+  for (let e = 0; e < N0 - 1; e++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) r[2 * e + i] += ke[e][i][j] * u[2 * e + j];
   const reactions = supports.map(s => { const i = at(s.x); return { x: s.x, type: s.type, R: r[2 * i] - f[2 * i], M: s.type === 'fix' ? r[2 * i + 1] - f[2 * i + 1] : 0 }; });
   // せん断力・曲げモーメントは、左側の力の釣り合いから正確に（M は下に凸に曲げる向きが正）
   const V = (x, side = 1) => { let v = 0; const on = (a) => (side > 0 ? a <= x + 1e-9 : a < x - 1e-9); for (const s of reactions) if (on(s.x)) v += s.R; for (const l of loads) { if (l.type === 'P' && on(l.x)) v -= l.P; if (l.type === 'q') { const a = Math.min(l.a, l.b), b = Math.max(l.a, l.b); v -= l.q * Math.max(0, Math.min(x, b) - a); } } return v; };
   const M = (x, side = 1) => { let m = 0; const on = (a) => (side > 0 ? a <= x + 1e-9 : a < x - 1e-9); for (const s of reactions) if (on(s.x)) m += s.R * (x - s.x) - s.M; for (const l of loads) { if (l.type === 'P' && on(l.x)) m -= l.P * (x - l.x); if (l.type === 'M' && on(l.x)) m -= l.M; if (l.type === 'q') { const a = Math.min(l.a, l.b), b = Math.max(l.a, l.b), c = Math.max(0, Math.min(x, b) - a); m -= l.q * c * (x - a - c / 2); } } return m; };
+  // 出力の点：計算の節点に、荷重の位置（図が折れる・跳ぶ所）を足す
+  const X = uniq([...X0, ...loads.flatMap(l => (l.type === 'q' ? [l.a, l.b] : [l.x])).map(into)], 1e-9), N = X.length;
   const at0 = (side) => X.map(x => [V(x, side), M(x, side)]);
   const p = at0(1), q = at0(-1);
   // 節点の左右の値（集中荷重の所で跳ぶ）。両端は内側の値だけを使う
@@ -67,7 +71,9 @@ export function solveBeam({ L, EI, supports, loads }, n = 120) {
   let [Mmax, xM] = big1(ml, mr);
   for (let i = 0; i < N - 1; i++) if (vr[i] * vl[i + 1] < 0) { const x = X[i] + (X[i + 1] - X[i]) * vr[i] / (vr[i] - vl[i + 1]), m = M(x); if (Math.abs(m) > Math.abs(Mmax)) { Mmax = m; xM = x; } }
   const [Vmax, xV] = big1(vl, vr);
-  const v = X.map((_, i) => u[2 * i]), th = X.map((_, i) => u[2 * i + 1]);
+  // 節点の間の点は、左の節点の値から v'' = M/EI を積分する（M は区間ごとに2次式なので厳密）
+  const v = [], th = [];
+  for (const x of X) { const e = elemAt(x), x0 = X0[e]; if (x === X0[e + 1]) { v.push(u[2 * e + 2]); th.push(u[2 * e + 3]); continue; } let y = u[2 * e] + u[2 * e + 1] * (x - x0), t = u[2 * e + 1], a = x0; for (const b of X) if (b > a && b <= x) { for (const g of G2) { const z = a + g * (b - a), w = M(z) * (b - a) / 2 / EI; y += (x - z) * w; t += w; } a = b; } v.push(y); th.push(t); }
   let k = 0; v.forEach((y, i) => { if (Math.abs(y) > Math.abs(v[k])) k = i; });
   return { X, v, th, vl, vr, ml, mr, reactions, Mmax, xM, Vmax, xV, vmax: v[k], xv: X[k], V, M };
 }

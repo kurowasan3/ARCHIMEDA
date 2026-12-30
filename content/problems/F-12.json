@@ -344,5 +344,138 @@
    },
    "verified": false
   }
+ },
+ {
+  "id": "F-PIP-007",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-12",
+  "level": 2,
+  "minutes": 15,
+  "value": 3,
+  "theme": "ポンプの運転点",
+  "statement": {
+   "tex": "流量 $Q$ [L/s] のときの全揚程が $H=32-0.050Q^2$ [m] のポンプで、水（$1000\\,\\mathrm{kg/m^3}$）を $12\\,\\mathrm m$ 高い水槽へ送る。どちらの水槽も大気に開いていて、管路の損失は $0.150Q^2$ [m] である。重力加速度を $9.81\\,\\mathrm{m/s^2}$ とする。\\begin{enumerate}\\item 流量 [L/s] を求めよ。\\item ポンプの効率が $70\\,\\%$ のとき、軸動力 [kW] を求めよ。\\item 同じポンプを2台並列につなぎ、同じ管路で送るときの、合計の流量 [L/s] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $10\\,\\mathrm{L/s}$　(2) $3.78\\,\\mathrm{kW}$　(3) $11.1\\,\\mathrm{L/s}$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "$32-0.050Q^2=12+0.150Q^2$ より $Q^2=100$、$Q=10\\,\\mathrm{L/s}$、揚程は $27\\,\\mathrm m$。軸動力は $\\dfrac{\\rho gQH}\\eta=\\dfrac{1000\\times9.81\\times0.010\\times27}{0.70}=3.78\\times10^3\\,\\mathrm W$。2台並列では1台あたり $Q/2$ なので $H=32-0.0125Q^2$ となり、$20=0.1625Q^2$ より $Q=11.1\\,\\mathrm{L/s}$。流量が増えると管路の損失が増えるので、2台にしても流量は2倍にならない。損失の大きい管路ほど、並列の効果は小さい。"
+   }
+  ],
+  "idea": {
+   "tex": "運転点は、ポンプの出せる揚程と、管路に必要な揚程（実際の高さの差＋損失）が等しくなる所。並列では、同じ揚程で流量が足し合わされる。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) Q [L/s]：10\n(2) P [kW]：≈3.78\n(3) Q [L/s]：≈11.1"
+  },
+  "tags": [
+   "流体",
+   "ポンプ",
+   "管路",
+   "動力"
+  ],
+  "technique_main": "ポンプの運転点と吸込み条件",
+  "technique_support": [
+   "管の圧力損失"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-29"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "flow",
+   "p": {
+    "v": "pump",
+    "how": "one",
+    "H0": 32,
+    "a": 0.05,
+    "s": 100,
+    "z": 12,
+    "r": 0.15,
+    "eta": 70
+   },
+   "t": "ポンプの曲線と管路の曲線の交点で、答えを確かめられます。2台並列に変えると、流量が 11.1 L/s になります。"
+  }
+ },
+ {
+  "id": "F-PIP-008",
+  "schema": "archimeda.problem/1",
+  "kind": "written",
+  "field": "F-12",
+  "level": 3,
+  "minutes": 15,
+  "value": 2,
+  "theme": "キャビテーションと吸込み高さ",
+  "statement": {
+   "tex": "大気（$101.3\\,\\mathrm{kPa}$）に開いた水槽から、ポンプで水を吸い上げる。吸込み管の損失は $1.2\\,\\mathrm m$、このポンプがキャビテーションを起こさないために必要な有効吸込みヘッド（必要 NPSH）は $4.0\\,\\mathrm m$ である。重力加速度を $9.81\\,\\mathrm{m/s^2}$ とし、ポンプの高さは水面より上を正とする。\\begin{enumerate}\\item $20\\,^\\circ\\mathrm C$ の水（密度 $998\\,\\mathrm{kg/m^3}$、飽和蒸気圧 $2.34\\,\\mathrm{kPa}$）で、ポンプの高さが $3.0\\,\\mathrm m$ のとき、利用できる有効吸込みヘッド（有効 NPSH）[m] を求めよ。\\item 必要 NPSH に $0.50\\,\\mathrm m$ の余裕を見るとき、(1) の水でのポンプの高さの上限 [m] を求めよ。\\item 同じ余裕を見るとき、$90\\,^\\circ\\mathrm C$ の水（密度 $965\\,\\mathrm{kg/m^3}$、飽和蒸気圧 $70.1\\,\\mathrm{kPa}$）でのポンプの高さの上限 [m] を求めよ。\\end{enumerate}"
+  },
+  "answer": {
+   "tex": "(1) $5.91\\,\\mathrm m$　(2) $4.41\\,\\mathrm m$　(3) $-2.40\\,\\mathrm m$"
+  },
+  "solutions": [
+   {
+    "id": "main",
+    "kind": "main",
+    "tex": "有効 NPSH は $\\dfrac{p_a-p_v}{\\rho g}-z-h_L$。$20\\,^\\circ\\mathrm C$ では $\\dfrac{101300-2340}{998\\times9.81}=10.11\\,\\mathrm m$ なので、$10.11-3.0-1.2=5.91\\,\\mathrm m$。上限は $10.11-1.2-4.5=4.41\\,\\mathrm m$。$90\\,^\\circ\\mathrm C$ では $\\dfrac{101300-70100}{965\\times9.81}=3.30\\,\\mathrm m$ しかなく、上限は $3.30-1.2-4.5=-2.40\\,\\mathrm m$。負なので、ポンプを水面より $2.40\\,\\mathrm m$ 以上低く置く（押し込みにする）必要がある。熱い液体は、吸い上げるとすぐに沸いて泡ができる。"
+   }
+  ],
+  "idea": {
+   "tex": "有効 NPSH は、ポンプ入口の全圧（絶対圧）が飽和蒸気圧をどれだけ上回るかを、液柱の高さで表したもの。水面からの高さと吸込み管の損失の分だけ減る。"
+  },
+  "grading": {
+   "format": "archimeda-input/1",
+   "spec": "(1) h [m]：≈5.91\n(2) z [m]：≈4.41\n(3) z [m]：≈-2.40"
+  },
+  "tags": [
+   "流体",
+   "ポンプ",
+   "キャビテーション",
+   "蒸気圧"
+  ],
+  "technique_main": "ポンプの運転点と吸込み条件",
+  "technique_support": [
+   "連続の式とベルヌーイの定理"
+  ],
+  "provenance": {
+   "origin": "original",
+   "author": "ai",
+   "created": "2026-12-29"
+  },
+  "quality": {
+   "status": "published",
+   "checks": {
+    "recalc": true,
+    "human": false
+   },
+   "verified": false
+  },
+  "lab": {
+   "m": "flow",
+   "p": {
+    "v": "npsh",
+    "t": 20,
+    "pa": 101.3,
+    "z": 3,
+    "hl": 1.2,
+    "req": 4,
+    "m": 0.5
+   },
+   "t": "水の温度を 90 ℃ にすると、有効 NPSH が負になり、ポンプの高さの上限が水面より下がります。飽和蒸気圧と密度を温度から計算するので、上限は -2.40 m でなく -2.41 m と出ます。"
+  }
  }
 ]

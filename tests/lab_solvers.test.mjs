@@ -3,7 +3,11 @@ import { Mech, presetModel, PRESETS, grashof } from '../js/lab/mech.js';
 import { section, solveBeam, shaft, plane, euler } from '../js/lab/beam.js';
 import { gridMesh, holeMesh, solveFEM, holePlate, topopt } from '../js/lab/fem.js';
 import { Plate, fin, hx } from '../js/lab/heat.js';
-import { potential, cylinder, surfaceForce, LBM, pipe, friction } from '../js/lab/flow.js';
+import { gasCycle, path, heatPump, nozzle, RA } from '../js/lab/cycle.js';
+import * as D from '../js/lab/digital.js';
+import * as Jo from '../js/lab/joint.js';
+import * as Pu from '../js/lab/pump.js';
+import { potential, cylinder, surfaceForce, LBM, pipe, friction, shedding } from '../js/lab/flow.js';
 import * as V from '../js/lab/vib.js';
 import * as O from '../js/lab/opt.js';
 import { BandSPD, eigSym, rank } from '../js/lab/num.js';
@@ -22,8 +26,81 @@ for (const k of ['pendulum', 'double', 'roll']) { const s = new Mech(presetModel
 for (const k in PRESETS) { const s = new Mech(presetModel(k)); ok(s.dof === (k === 'double' ? 2 : 1), `${k} の自由度 ${s.dof}`); }
 { // 静止した構造：2本の棒で荷重を支える（釣り合い）。どの棒にも P/(2cosθ) が働く
   const s = new Mech({ g: 0, nodes: [{ id: 'A', x: -1, y: 1, fix: 1 }, { id: 'B', x: 1, y: 1, fix: 1 }, { id: 'C', x: 0, y: 0, load: [0, -100] }], bodies: [{ id: 'a', type: 'link', nodes: ['A', 'C'], m: 1 }, { id: 'b', type: 'link', nodes: ['B', 'C'], m: 1 }] }); ok(s.dof === 0, '三角形の骨組みの自由度は 0'); eq(s.reaction('A'), 100 / Math.SQRT2, 1e-6, '骨組みの支点の力'); }
+{ // 3つの部品が集まるピン：10 kg の棒2本を1本でつるす。つるす棒は2本分の重さを受ける（描いた順番によらない。前は順番によって半分に出た）
+  const bs = { a: ['A', 'C', 1], b: ['C', 'D', 10], c: ['C', 'E', 10] }, W = 20 * 9.81, mk = (o) => new Mech({ g: 9.81, nodes: [{ id: 'A', x: 0, y: 2, fix: 1 }, { id: 'C', x: 0, y: 1 }, { id: 'D', x: 0, y: 0 }, { id: 'E', x: 0, y: 0.2 }], bodies: o.map(k => ({ id: k, type: 'link', nodes: bs[k].slice(0, 2), m: bs[k][2] })) });
+  for (const o of ['abc', 'acb', 'bac', 'bca', 'cab', 'cba']) { const s = mk([...o]), f = Object.fromEntries(s.joint('C').parts.map(p => [p.id, p.f])); eq(s.reaction('C'), W, 1e-6, `3部品のピンの力（順番 ${o}）`); ok(Math.abs(f.a[1] + W) < 1e-3 && Math.abs(f.b[1] - W / 2) < 1e-3 && Math.abs(f.c[1] - W / 2) < 1e-3, `部品ごとの力（順番 ${o}）`); }
+  const s = new Mech({ g: 9.81, nodes: [{ id: 'A', x: 0, y: 2, fix: 1 }, { id: 'D', x: 0, y: 0 }, { id: 'E', x: 0, y: 0.5 }], bodies: [{ id: 'b', type: 'link', nodes: ['A', 'D'], m: 10 }, { id: 'c', type: 'link', nodes: ['A', 'E'], m: 10 }] }); eq(s.reaction('A'), W, 1e-6, '2本をつるす固定点は合計の重さを支える');
+}
+// どの部品でも、つなぎ目の力と重さの合計が 質量×加速度 に等しい（ニュートンの運動方程式で、力の分け方を独立に確かめる）
+{ const load = presetModel('fourbar'); load.g = 9.81; load.nodes.find(n => n.id === 'B').load = [30, -50]; load.springs = [{ a: 'A', b: 'D', k: 80, c: 2, L0: 0.5 }];
+  for (const [k, m] of [['double', presetModel('double')], ['slider', presetModel('slider')], ['spring', presetModel('spring')], ['fourbar', presetModel('fourbar')], ['荷重とばねを付けた4節リンク', load]]) { const s = new Mech(m); let e = 0, big = 1e-9; for (let i = 0; i < 900; i++) { s.step(1 / 600); if (i % 30) continue; s.B.forEach((b, j) => { let x = 0, y = -b.m * s.g; for (const n of s.model.nodes) for (const p of s.joint(n.id)?.parts || []) if (p.id === b.id) { x += p.f[0]; y += p.f[1]; } big = Math.max(big, Math.hypot(x, y)); e = Math.max(e, Math.hypot(x - b.m * s.a[3 * j], y - b.m * s.a[3 * j + 1])); }); } ok(e < 1e-6 * big, `${k}：部品ごとの力の合計 = 質量×加速度（ずれ ${e} / ${big}）`); } }
 ok(new Mech({ ...presetModel('fourbar'), motor: { body: 'b1', w: 5 } }) && !run(presetModel('fourbar', { a: 0.8, b: 0.9, c: 0.7, d: 1.2, w: 3 }), 4).err < 1, '回れない4節リンクは止まる'); ok(run(presetModel('fourbar', { a: 0.8, b: 0.9, c: 0.7, d: 1.2, w: 3 }), 4).bad, '回れない4節リンクを検出する'); ok(!run(presetModel('fourbar', { a: 0.4, b: 1.1, c: 0.9, d: 1.2, w: 3 }), 5).bad, '回れる4節リンクは回り続ける');
 ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラスホフの判定');
+
+// ---- 熱サイクル。式を使わず、熱力学第一法則（cv dT = −p dv ＋ q）を小さな刻みで積み上げた値と比べる
+{ const step = (T, v, dv, cv) => { const k1 = -RA * T / v / cv, k2 = -RA * (T + k1 * dv / 2) / (v + dv / 2) / cv; return [T + k2 * dv, v + dv, RA * (T + k1 * dv / 2) / (v + dv / 2) * dv]; };
+  const adi = (T, v, end, cv, n = 4000) => { let w = 0; const r = (end(T, v) / v) ** (1 / n); for (let i = 0; i < n; i++) { const q = step(T, v, v * (r - 1), cv); T = q[0]; v = q[1]; w += q[2]; } return [T, v, w]; };   // 体積を end まで変える
+  for (const [c, x, T1, T3, k] of [['otto', 10, 300, 2500, 1.4], ['otto', 6, 280, 1500, 1.3], ['diesel', 18, 300, 2000, 1.4], ['diesel', 22, 330, 2400, 1.35], ['brayton', 12, 300, 1400, 1.4], ['brayton', 30, 270, 1700, 1.33]]) {
+    const R = gasCycle({ c, x, T1, T3, k }), cv = RA / (k - 1), v1 = RA * T1 / 1e5, name = `${c} ${x}`; let T, v, w, W, q, T4, v4;
+    if (c !== 'brayton') { [T, v, w] = adi(T1, v1, () => v1 / x, cv); if (c === 'otto') { q = cv * (T3 - T); W = w; } else { const v3 = v * T3 / T, p = RA * T / v; W = w + p * (v3 - v); q = cv * (T3 - T) + p * (v3 - v); v = v3; } [T4, v4, w] = adi(T3, v, () => v1, cv); W += w; } else {
+      const to = (T0, v0, p) => { let a = v0 / 100, b = v0 * 100; for (let i = 0; i < 60; i++) { const m = Math.sqrt(a * b), r = adi(T0, v0, () => m, cv, 400); if (RA * r[0] / r[1] > p) a = m; else b = m; } return adi(T0, v0, () => a, cv); };   // 圧力が p になる体積を探す
+      [T, v, w] = to(T1, v1, 1e5 * x); W = w; const v3 = RA * T3 / (1e5 * x); W += 1e5 * x * (v3 - v); q = cv * (T3 - T) + 1e5 * x * (v3 - v); [T4, v4, w] = to(T3, v3, 1e5); W += w + 1e5 * (v1 - v4); }
+    eq(R.w, W, 1e-4, `${name}：正味の仕事 = 囲む面積（積み上げ）`); eq(R.q, q, 1e-4, `${name}：加えた熱（積み上げ）`); eq(R.eta, W / q, 1e-4, `${name}：熱効率（積み上げ）`); eq(R.S[3].T, T4, 1e-4, `${name}：膨張後の温度（積み上げ）`);
+    let A = 0, H = 0; for (let i = 0; i < 4; i++) { const P = path(R, i, 2000); for (let j = 1; j < P.length; j++) { A += (P[j].p + P[j - 1].p) / 2 * (P[j].v - P[j - 1].v); H += (P[j].T + P[j - 1].T) / 2 * (P[j].s - P[j - 1].s); } } eq(A, R.w, 1e-4, `${name}：p–v 図の面積`); eq(H, R.w, 1e-4, `${name}：T–s 図の面積`); ok(R.eta < R.carnot, `${name}：カルノーを超えない`); }
+  const base = { c: 'brayton', x: 12, T1: 300, T3: 1400 }, L = gasCycle({ ...base, ec: 0.85, et: 0.85 }), I = gasCycle(base); eq(L.wt - L.wc, L.w, 1e-9, '損失つきブレイトン：仕事の差 = 熱の差'); eq(L.wc, I.wc / 0.85, 1e-9, '圧縮機の断熱効率'); eq(L.wt, I.wt * 0.85, 1e-9, 'タービンの断熱効率'); ok(L.S[1].s > 1 && L.S[3].s > L.S[2].s + 1, '損失のある過程でエントロピーが増える'); ok(Math.abs(1 - L.w / I.w - 0.4) < 0.02, '効率 85 % で仕事が約 40 % 減る（画面の説明）');
+  let best = [0, 0]; for (let x = 2; x < 40; x += 0.01) { const w = gasCycle({ ...base, x }).w; if (w > best[0]) best = [w, x]; } eq(gasCycle({ ...base, x: best[1] }).S[1].T, Math.sqrt(300 * 1400), 1e-3, '仕事が最大になる圧力比（画面の説明）'); ok(!gasCycle({ x: 25, T1: 350, T3: 800 }).ok, '圧縮だけで最高温度を超える条件を見分ける');
+}
+{ // ヒートポンプ・冷凍機：エネルギーとエントロピーの収支
+  for (const use of ['heat', 'cool']) { const r = heatPump({ use, TL: 270, TH: 300, Q: 5000, f: 1 }), a = heatPump({ use, TL: 270, TH: 300, Q: 5000, f: 0.4 }); ok(Math.abs(r.Sgen) < 1e-9, `${use}：可逆ならエントロピーは増えない`); eq(a.QH, a.QL + a.W, 1e-12, `${use}：エネルギーの収支`); eq(300 * a.Sgen * (use === 'heat' ? 270 / 300 : 1), a.W - r.W, 1e-9, `${use}：余分な仕事 = 捨てる側の温度 × エントロピーの増加`); eq(use === 'heat' ? a.QH : a.QL, 5000, 1e-12, `${use}：必要な熱`); }
+}
+{ // 先細ノズル：流速は V²/2 = ∫v dp、最大の流量は圧力を総当たりした最大値と比べる
+  const g = { p0: 5e5, T0: 300, A: 1e-4 }; for (const [pb, k] of [[4e5, 1.4], [3e5, 1.4], [1e5, 1.4], [2e5, 1.3]]) { const N = nozzle({ ...g, pb, k }), rho = (p) => 5e5 / (RA * 300) * (p / 5e5) ** (1 / k); let e = 0; const n = 20000; for (let i = 0; i < n; i++) { const p = N.p + (5e5 - N.p) * (i + 0.5) / n; e += (5e5 - N.p) / n / rho(p); } eq(N.V, Math.sqrt(2 * e), 1e-6, `ノズルの流速 ${pb} ${k}`);
+    let m = 0; for (let p = 5e5 - 50; p >= pb; p -= 50) { let T = 300 * (p / 5e5) ** ((k - 1) / k); m = Math.max(m, rho(p) * Math.sqrt(2 * RA * k / (k - 1) * (300 - T)) * 1e-4); } eq(N.m, m, 1e-6, `ノズルの流量 ${pb} ${k}`); ok(N.M <= 1 + 1e-12, '先細ノズルの出口は音速を超えない'); }
+  eq(nozzle({ ...g, pb: 1e5 }).m, nozzle({ ...g, pb: 5e4 }).m, 1e-12, '閉そくのあとは流量が変わらない');
+}
+
+// ---- 標本化と計算機制御。式を使わず、標本の値・微分方程式の数値解（RK4）・折り返しの無限和と比べる
+{ for (const [f, fs] of [[870, 1000], [870, 1600], [130, 1000], [1999, 60], [50, 100], [1000, 1000]]) { const a = D.alias(f, fs); let e = 0; for (let i = 0; i < 500; i++) e = Math.max(e, Math.abs(Math.sin(2 * Math.PI * f * i / fs + D.PHASE) - Math.sin(2 * Math.PI * a.s * i / fs + D.PHASE))); ok(e < 1e-9, `見かけの振動は、測った点をすべて通る ${f}/${fs}`); ok(a.f <= fs / 2 && a.folded === (f >= fs / 2), `見かけの周波数は半分以下 ${f}/${fs}`); }
+  const pk = (fr, fs, T) => D.spectrum(fr, fs, T).pts.filter(p => p[1] > 0.5).map(p => +p[0].toFixed(6)); ok(String(pk([870], 1000, 1)) === '130' && String(pk([870], 1600, 1)) === '730', '測った値だけから、見かけの周波数が出る'); ok(String(pk([24.5, 25], 200, 2)) === '24.5,25' && pk([24.5, 25], 200, 1).length < 3 && !pk([24.5, 25], 200, 1).includes(24.5), '2 秒なら 2 つの成分になる・1 秒ではならない');
+  const S = D.spectrum([123.4, 7.7], 400, 1.3), x = Array.from({ length: S.N }, (_, i) => Math.sin(2 * Math.PI * 123.4 * i / 400 + 0.3) + Math.sin(2 * Math.PI * 7.7 * i / 400 + 0.3)); eq(S.pts.reduce((s, [q, a], k) => s + (k === 0 || k === S.N / 2 ? a * a : a * a / 2), 0), x.reduce((s, q) => s + q * q, 0) / S.N, 1e-9, '振幅の 2 乗の和 = 測った値の 2 乗平均（パーセバル）');
+  const sim = ({ c, tau, K, T, d }, N, m = 200) => { let y = 0, v = 0, prev = 0; const f = c === 'p1' ? (y, v, u) => [(u - y) / tau, 0] : (y, v, u) => [v, (u - v) / tau], h = T / m, Y = []; for (let k = 0; k < N; k++) { const now = K * (1 - y), u = d ? prev : now; prev = now; for (let i = 0; i < m; i++) { const a = f(y, v, u), b = f(y + h / 2 * a[0], v + h / 2 * a[1], u), q = f(y + h / 2 * b[0], v + h / 2 * b[1], u), e = f(y + h * q[0], v + h * q[1], u); y += h / 6 * (a[0] + 2 * b[0] + 2 * q[0] + e[0]); v += h / 6 * (a[1] + 2 * b[1] + 2 * q[1] + e[1]); } Y.push(y); } return Y; };
+  for (const o of [{ c: 'p1', tau: 5, T: 0.5, d: 0 }, { c: 'p1', tau: 5, T: 1, d: 0 }, { c: 'p1', tau: 2, T: 0.7, d: 1 }, { c: 'p2', tau: 1, T: 0.2, d: 0 }, { c: 'p2', tau: 1, T: 0.2, d: 1 }, { c: 'p2', tau: 0.3, T: 1, d: 1 }]) {
+    const n = JSON.stringify(o), Kc = D.gainLimit(o), end = (K) => { const Y = sim({ ...o, K }, 900, 30), F = o.c === 'p1' ? K / (1 + K) : 1, big = (a) => Math.max(...a.map(y => Math.abs(y - F))); return big(Y.slice(-60)) / big(Y.slice(200, 260)); }; ok(end(Kc * 0.98) < 0.9 && end(Kc * 1.02) > 1.1, `ゲインの上限の前後で、落ち着く・大きくなる ${n}`);
+    const K = Kc * 0.4, p = { ...o, K }, Y = sim(p, 30), R = D.respond(p, 29.5 * o.T), sub = (R.y.length - 1) / 30; let e = 0; Y.forEach((y, k) => { e = Math.max(e, Math.abs(y - R.y[(k + 1) * sub][1])); }); ok(e < 1e-6, `応答 = 微分方程式の数値解 ${n}：${e}`);
+    // 位相余裕：測る前の信号の周波数成分が折り返して重なる和（保持・遅れつき）
+    const M = D.margin(p); if (M.wd == null) continue; let re = 0, im = 0; const ws = 2 * Math.PI / o.T; for (let k = -20000; k <= 20000; k++) { const w = M.wd + k * ws, z = w * o.T / 2, H = Math.sin(z) / z, mag = K * H / Math.hypot(1, w * o.tau) / (o.c === 'p1' ? 1 : w), ph = -Math.atan(w * o.tau) - (o.c === 'p1' ? 0 : Math.PI / 2) - z - o.d * M.wd * o.T; re += mag * Math.cos(ph); im += mag * Math.sin(ph); }
+    ok(Math.abs(Math.hypot(re, im) - 1) < 1e-3, `交差角振動数で、折り返しの和の大きさが 1 ${n}`); const g = 180 + Math.atan2(im, re) * 180 / Math.PI; ok(Math.abs(((g - M.pmd) % 360 + 540) % 360 - 180) < 0.1, `位相余裕 = 折り返しの和から ${n}：${g} と ${M.pmd}`);
+  }
+  for (const o of [{ c: 'p1', tau: 5, K: 19 }, { c: 'p2', tau: 1, K: 1.414 }, { c: 'p2', tau: 1, K: 0.1 }, { c: 'p2', tau: 1, K: 0.25 }]) { const Y = sim({ ...o, T: 1e-3, d: 0 }, 3000, 1); for (const t of [0.5, 3]) ok(Math.abs(D.smooth(o, t) - Y[Math.round(t * 1e3) - 1]) < 3e-3, `連続の制御 = 周期をごく短くした制御 ${JSON.stringify(o)} ${t}`); }
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647 * 3 - 1.5; let diff = 0, st = 0; for (let i = 0; i < 2000; i++) { const p = [1, rnd(), rnd(), rnd()], a = D.schur(p), b = Math.max(...D.roots(p).map(z => Math.hypot(...z))); st += a; if (Math.abs(b - 1) > 1e-6 && a !== b < 1) diff++; } ok(!diff && st > 100, `安定の判定 = 根の大きさ（2000 式、安定 ${st}）`);
+}
+
+// ---- 圧入。ラーメの式を使わず、半径方向の変位の微分方程式 u'' + u'/r − u/r² = 0 を数値で解き、軸とハブの変位の差がしめしろになるかを見る
+{ const E = 206000, nu = 0.3, C = E / (1 - nu * nu), go = (a, b, u, w, N = 4000) => { const h = (b - a) / N, f = (r, u, w) => [w, u / r / r - w / r], out = [[a, u, w]]; for (let i = 0; i < N; i++) { const r = a + i * h, k1 = f(r, u, w), k2 = f(r + h / 2, u + h / 2 * k1[0], w + h / 2 * k1[1]), k3 = f(r + h / 2, u + h / 2 * k2[0], w + h / 2 * k2[1]), k4 = f(r + h, u + h * k3[0], w + h * k3[1]); u += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); w += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]); out.push([r + h, u, w]); } return out; };
+  const sr = ([r, u, w]) => C * (w + nu * u / r), st = ([r, u, w]) => C * (u / r + nu * w);
+  const ring = (a, b, pa, pb) => { const A = go(a, b, 1, 0), B = go(a, b, 0, 1), e = A.length - 1, m = [sr(A[0]), sr(B[0]), sr(A[e]), sr(B[e])], D = m[0] * m[3] - m[1] * m[2], x = (-pa * m[3] + pb * m[1]) / D, y = (-pb * m[0] + pa * m[2]) / D; return A.map((v, i) => [v[0], x * v[1] + y * B[i][1], x * v[2] + y * B[i][2]]); };   // 内側に pa、外側に pb の圧力
+  for (const [d, di, D, delta] of [[50, 25, 100, 0.03], [80, 20, 130, 0.05], [30, 10, 120, 0.02]]) {
+    const R = Jo.press({ d, di, D, L: 40, mu: 0.12, delta }), hb = ring(d / 2, D / 2, R.p, 0), sh = ring(di / 2, d / 2, 0, R.p), n = `d${d} di${di} D${D}`; eq(2 * (hb[0][1] - sh.at(-1)[1]), delta, 1e-6, `軸とハブの変位の差 = しめしろ ${n}`);
+    eq(R.hub(hb[1500][0]).st, st(hb[1500]), 1e-6, `ハブの途中の円周方向の応力 ${n}`); eq(R.shaft(sh[1500][0]).st, st(sh[1500]), 1e-6, `軸の途中の円周方向の応力 ${n}`); const all = (g) => Math.max(...g.map(x => Math.max(sr(x), st(x), 0) - Math.min(sr(x), st(x), 0))); eq(R.eqHub, all(hb), 1e-6, `ハブの相当応力の最大 ${n}`); eq(R.eqShaft, all(sh), 1e-6, `軸の相当応力の最大 ${n}`);
+  }
+  const s0 = Jo.press({ d: 50, D: 100, L: 40, mu: 0.12, delta: 0.03 }); eq(s0.shaft(0).st, -s0.p, 1e-12, '中実の軸の中心'); eq(s0.shaft(20).sr, -s0.p, 1e-12, '中実の軸は一様な圧縮');
+  // 寸法の組み合わせを総当たりした、すき間の最大・最小
+  for (const o of [{ h1: 0, h2: 25, s1: -25, s2: -9 }, { h1: 0, h2: 25, s1: 26, s2: 42 }, { h1: -8, h2: 17, s1: 0, s2: 16 }, { h1: 25, h2: 0, s1: 42, s2: 26 }]) { let a = -1e9, b = 1e9; for (let i = 0; i <= 25; i++) for (let j = 0; j <= 25; j++) { const c = o.h1 + (o.h2 - o.h1) * i / 25 - o.s1 - (o.s2 - o.s1) * j / 25; a = Math.max(a, c); b = Math.min(b, c); } const R = Jo.fitRange(o); ok(Math.abs(R.cmax - a) < 1e-9 && Math.abs(R.cmin - b) < 1e-9 && R.kind === (b >= 0 ? 'clear' : a <= 0 ? 'tight' : 'mid'), `はめあいの種類と範囲 ${JSON.stringify(o)}`); }
+  // 溶接：のど厚は直角の角から斜辺までの最短距離。応力を細かく足し合わせると、外からの力とモーメントに釣り合う
+  for (const o of [{ k: 'bkt', s: 7, l: 120, F: 2e4, e: 150 }, { k: 'bkt', s: 10, l: 300, F: 9e4, e: 400 }, { k: 'lap', s: 6, l: 80, F: 6e4 }]) { const R = Jo.weld(o), n = `${o.k} ${o.l}`; let a = 1e9, M = 0, Q = 0; for (let i = 0; i <= 1000; i++) a = Math.min(a, Math.hypot(o.s * i / 1000, o.s * (1 - i / 1000))); eq(R.a, a, 1e-6, `のど厚 ${n}`); const N = 2000, dy = o.l / N; for (let i = 0; i < N; i++) { const y = -o.l / 2 + (i + 0.5) * dy, sg = Math.sqrt(Math.max(0, R.at(y) ** 2 - R.tau ** 2)) * Math.sign(y); M += sg * y * 2 * a * dy; Q += R.tau * 2 * a * dy; } eq(Q, o.F, 1e-6, `力の釣り合い ${n}`); if (o.e) eq(M, o.F * o.e, 1e-5, `モーメントの釣り合い ${n}`);
+    for (const k of ['l', 's']) eq(Jo.weld({ ...o, [k]: Jo.need(o, 70, k) }).max, 70, 1e-9, `必要な寸法で、許容応力とちょうど等しい ${n} ${k}`); }
+}
+
+// ---- ポンプ。交点を式で求めず、1台ずつの流量・揚程から二分法で釣り合いを探した値と比べる
+{ const solve = ({ H0, a, z, r, how, s }) => { const head = (q) => s * s * (H0 - a * (q / s) ** 2), need = (Q) => z + r * Q * Q;   // 相似則：流量は s 倍、揚程は s² 倍
+    let lo = 0, hi = 200; for (let i = 0; i < 100; i++) { const Q = (lo + hi) / 2, H = how === 'par' ? head(Q / 2) : how === 'ser' ? head(Q) + head(Q) : head(Q); if (H > need(Q)) lo = Q; else hi = Q; } return lo; };
+  for (const how of ['one', 'par', 'ser']) for (const [H0, a, z, r, s] of [[32, 0.05, 12, 0.15, 1], [32, 0.05, 12, 0.15, 0.8], [60, 0.4, 0, 0.02, 1.1], [20, 0.01, 15, 1.5, 0.95]]) {
+    const o = { H0, a, z, r, how, s, eta: 0.7 }, R = Pu.operate(o), n = `${how} ${H0} ${s}`; eq(R.Q, solve(o), 1e-9, `運転点の流量 ${n}`); eq(R.P * 0.7, 9810 * R.Q / 1e3 * (z + r * R.Q ** 2), 1e-9, `水に渡す動力 = 持ち上げる仕事 ＋ 損失 ${n}`); eq(R.e * 3600 * R.Q / 1e3, R.P, 1e-9, `1 m³ あたりの仕事 ${n}`); eq(R.each.Q * R.each.H * (how === 'one' ? 1 : 2), R.Q * R.H, 1e-9, `2台の仕事の和 ${n}`); }
+  ok(!Pu.operate({ H0: 32, a: 0.05, z: 12, r: 0.15, eta: 0.7, s: 0.6 }).ok, '揚程が高さの差に届かないときは送れない'); eq(Pu.operate({ H0: 32, a: 0.05, z: 0, r: 0.15, eta: 0.7, s: 0.8 }).Q, 0.8 * Pu.operate({ H0: 32, a: 0.05, z: 0, r: 0.15, eta: 0.7 }).Q, 1e-9, '高さの差が無ければ、流量は回転数に比例（画面の説明）');
+  // 水の物性：国際的な蒸気表（IAPWS）の代表値。吸込み：水面から入口まで圧力を順に引いた値
+  for (const [t, p, rho] of [[20, 2.339, 998.2], [50, 12.35, 988.0], [80, 47.41, 971.8], [90, 70.18, 965.3], [100, 101.42, 958.4]]) { eq(Pu.vapor(t), p, 2e-3, `飽和蒸気圧 ${t} ℃`); eq(Pu.density(t), rho, 1e-3, `水の密度 ${t} ℃`); }
+  for (const [t, pa, z, hl] of [[20, 101.3, 3, 1.2], [90, 101.3, -3, 0.4], [60, 70, 1, 2]]) { const g = Pu.density(t) * 9.81, R = Pu.suction({ t, pa, z, hl, req: 4, m: 0.5 }); eq(R.av, (pa * 1e3 - g * z - g * hl - Pu.vapor(t) * 1e3) / g, 1e-9, `有効 NPSH ${t} ℃`); eq(Pu.suction({ t, pa, z: R.zmax, hl, req: 4, m: 0.5 }).av, 4.5, 1e-9, `高さの上限で、必要な値とちょうど等しい ${t} ℃`); }
+}
 
 // ---- はり・軸
 { const B = (sup, loads, L = 2) => solveBeam({ L, EI: 1e4, supports: sup, loads }), pin = (x) => ({ x, type: 'pin' }), fx = (x) => ({ x, type: 'fix' }), P = [{ type: 'P', x: 1, P: 100 }], q = [{ type: 'q', a: 0, b: 2, q: 50 }];
@@ -34,6 +111,12 @@ ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラス
   r = B([pin(0), pin(2)], [{ type: 'M', x: 1, M: 80 }]); eq(Math.abs(r.reactions[0].R), 40, 1e-6, '中央の偶力の反力'); ok(B([pin(0)], P) === null, '支えが足りないはりは解かない');
   const S = section({ type: 'I', b: 0.1, h: 0.2, tf: 0.01, tw: 0.01 }); eq(S.I, 2.292667e-5, 1e-6, 'I 形断面'); let a = 0; for (let i = 0; i < 4000; i++) { const y = -0.1 + 0.2 * (i + 0.5) / 4000; a += S.b(y) * y * y * 0.2 / 4000; } eq(a, S.I, 1e-3, 'I 形断面（積分）'); const c = section({ type: 'circle', d: 2 }); eq(c.S(0) / (c.I * c.b(0)), 4 / 3 / c.A, 1e-9, '円断面の最大せん断応力 4V/3A');
   eq(shaft({ d: 0.04, T: 400 }).tau, 16 * 400 / Math.PI / 0.04 ** 3, 1e-9, 'ねじり'); eq(plane(80, -20, 50).s1, 30 + 50 * Math.SQRT2, 1e-9, '主応力'); eq(plane(80, -20, 50).th, 22.5, 1e-9, '主応力の向き'); eq(euler(206e9, 0.04 * 0.02 ** 3 / 12, 1.5), 24096, 1e-3, '座屈'); }
+
+{ // 荷重が等分点のすぐ隣にあっても狂わない（位置 0.33333 で反力が 12 % 小さく出た不具合）。固定端・支点の公式と、釣り合い・仕事で確かめる
+  const L = 2, EI = 1e4, P = 100, pin = (x) => ({ x, type: 'pin' }), fx = (x) => ({ x, type: 'fix' });
+  for (const k of [0.333, 0.33333, 0.333333, 0.5000001, 0.666667, 0.123456, 1e-7]) { const a = k * L, b = L - a, ld = [{ type: 'P', x: a, P }]; let r = solveBeam({ L, EI, supports: [pin(0), pin(L)], loads: ld }), i = r.X.findIndex(x => Math.abs(x - a) < 1e-9); eq(r.reactions[0].R, P * b / L, 1e-7, `両端支持の反力（荷重の位置 ${k}）`); if (k > 1e-3) eq(r.v[i], -P * a * a * b * b / (3 * EI * L), 1e-6, `荷重の点のたわみ（${k}）`); eq(r.M(a), P * a * b / L, 1e-6, `荷重の点の M（${k}）`); r = solveBeam({ L, EI, supports: [fx(0), fx(L)], loads: ld }); eq(r.reactions[0].R, P * b * b * (L + 2 * a) / L ** 3, 1e-7, `両端固定の反力（${k}）`); }
+  for (const c of [0.7, 0.33334]) { const r = solveBeam({ L, EI, supports: [fx(0)], loads: [{ type: 'M', x: c * L, M: 80 }] }); eq(r.v.at(-1), 80 * c * L * (L - c * L / 2) / EI, 1e-6, `片持ちの途中の偶力（${c}）`); }
+  const a = 0.33334 * L, b = 0.71 * L, r = solveBeam({ L, EI, supports: [pin(0), pin(L)], loads: [{ type: 'q', a, b, q: 50 }] }); eq(r.reactions[1].R, 50 * (b * b - a * a) / 2 / L, 1e-7, '一部だけの等分布荷重の反力'); let W = 0, U = 0; for (let i = 0; i < 20000; i++) { const x = L * (i + 0.5) / 20000; U += r.M(x) ** 2 / (2 * EI) * L / 20000; } for (let i = 1; i < r.X.length; i++) { const m = (r.X[i] + r.X[i - 1]) / 2; if (m > a && m < b) W -= 0.5 * 50 * (r.v[i] + r.v[i - 1]) / 2 * (r.X[i] - r.X[i - 1]); } eq(W, U, 2e-4, '荷重の仕事 ＝ ひずみエネルギー'); }
 
 // ---- 有限要素法
 { for (const kind of ['T3', 'Q4', 'Q4I']) { // パッチテスト：ゆがんだ要素でも、一様な応力を正確に出す
@@ -52,12 +135,22 @@ ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラス
   const F = fin({ k: 167, h: 50, P: 2, A: 0.001, L: 0.04, Tb: 80, Ta: 20 }); eq(F.q, 167 * 0.001 * (F.T(0) - F.T(1e-6)) / 1e-6, 1e-4, 'フィンの放熱量 ＝ 根元の熱伝導'); let q = 0; for (let i = 0; i < 2000; i++) q += 50 * 2 * (F.T(0.04 * (i + 0.5) / 2000) - 20) * 0.04 / 2000; eq(q, F.q, 1e-5, 'フィンの放熱量 ＝ 表面の対流の合計');
   for (const type of ['parallel', 'counter']) for (const [a, c] of [[2000, 3000], [4000, 1500], [2000, 2000]]) { const r = hx({ type, Ch: a, Cc: c, UA: 4000, Thi: 90, Tci: 20 }), e = r.prof.at(-1); eq(r.Q, 4000 * r.lmtd, 1e-6, `${type}：ε-NTU と対数平均温度差`); eq(e[1], r.Tho, 1e-4, `${type}：温度分布の出口`); eq(e[2], type === 'parallel' ? r.Tco : 20, 1e-3, `${type}：低温側の端`); } }
 
+{ // 刻みを半分にしたときの誤差の減り方（空間は2次、時間は1次）と、材料の境目の熱流束
+  const w = { type: 'T', T: 0 }, f = (n, i) => Math.sin(Math.PI * (i % n + 0.5) / n) * Math.sin(Math.PI * (Math.floor(i / n) + 0.5) / n), bc = { l: w, r: w, b: w, t: w };
+  const sp = (n) => { const p = new Plate({ nx: n, ny: n, w: 1, h: 1, k: 1, rc: 1, q: Array.from({ length: n * n }, (_, i) => 2 * Math.PI ** 2 * f(n, i)), T0: 0, bc }); p.step(Infinity, 1e-12); return Math.max(...p.T.map((t, i) => Math.abs(t - f(n, i)))); }; eq(Math.log2(sp(16) / sp(32)), 2, 0.05, '熱伝導：升目の収束の次数');
+  const tm = (m) => { const n = 48, p = new Plate({ nx: n, ny: n, w: 1, h: 1, k: 1, rc: 1, T0: Array.from({ length: n * n }, (_, i) => f(n, i)), bc }); for (let i = 0; i < m; i++) p.step(0.04 / m, 1e-11); return Math.max(...p.T.map((t, i) => Math.abs(t - Math.exp(-2 * Math.PI ** 2 * 0.04) * f(n, i)))); }; eq(Math.log2(tm(20) / tm(40)), 1, 0.15, '熱伝導：時間の刻みの収束の次数');
+  const ad = { type: 'q', q: 0 }, k = Array.from({ length: 48 * 4 }, (_, i) => (i % 48 < 24 ? 398 : 0.035)), p = new Plate({ nx: 48, ny: 4, w: 0.12, h: 0.01, k, rc: 1e6, T0: 0, bc: { l: { type: 'T', T: 100 }, r: w, b: ad, t: ad } }); p.step(Infinity, 1e-12); for (const i of [0, 22, 23, 24, 25, 47]) eq(p.flux(i, 1)[0], 100 / (0.06 / 398 + 0.06 / 0.035), 1e-5, `銅と断熱材の境目の熱流束（升目 ${i}）`); }
+
 // ---- 流体
+{ const rec = (d) => Array.from({ length: 400 }, (_, i) => { const t = 40 + i * 0.1; return [t, 1.5, 0.02 + 0.3 * Math.exp(-d * i * 0.1) * Math.sin(2 * Math.PI * 0.18 * t)]; }); eq(shedding(rec(0)).St, 0.18, 0.01, '続いている渦の放出のストローハル数'); ok(Number.isNaN(shedding(rec(0.02)).St) && shedding(rec(0.02)).fade, '減っていく揺れを、渦の放出と数えない'); }
 { const [D, L] = surfaceForce(cylinder(10, 0.5, -8), 0.5, 10, 1.2); ok(Math.abs(D) < 1e-8, 'ダランベールの背理'); eq(L, 96, 1e-9, 'クッタ・ジュコーフスキーの定理（表面圧力の積分）'); const P = potential(cylinder(10, 0.5, -8)), d = 1e-5; for (const [x, y] of [[1, 0.4], [-0.7, 0.6]]) { const [u, v] = P.vel(x, y); eq((P.psi(x, y + d) - P.psi(x, y - d)) / 2 / d, u, 1e-5, '流れ関数と u'); eq(-(P.psi(x + d, y) - P.psi(x - d, y)) / 2 / d, v, 1e-4, '流れ関数と v'); }
   eq(friction(1e5), 0.01799, 2e-3, 'なめらかな管 Re = 10⁵ の管摩擦係数'); eq(friction(1e5, 1e-3), 0.02217, 2e-3, '粗い管'); const q = pipe({ d: 0.02, L: 1, Q: 1e-5, nu: 46e-6, rho: 860 }); eq(q.dp, 128 * 46e-6 * 860 * 1e-5 / Math.PI / 0.02 ** 4, 1e-9, 'ハーゲン・ポアズイユ');
   let b = new LBM({ nx: 4, ny: 20, nu: 0.05, wall: true, inlet: 'force', g: 1e-5 }); b.step(10000); eq(b.ux[40], 1e-5 / 0.1 * 10.5 * 9.5, 2e-3, '格子ボルツマン法：平行な壁の間の流れ（放物線）');
   // 管路の中の円柱の検証問題（シェーファー・トゥレク 2D-1、Re = 20）：抗力係数 5.58
   const d0 = 16, ny = Math.round(4.1 * d0), nx = 12 * d0, U = 0.1, Ub = U * 2 / 3; b = new LBM({ nx, ny, U, nu: Ub * d0 / 20, wall: true, inlet: 'parabola' }); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) if ((x + 0.5 - 2 * d0) ** 2 + (y + 0.5 - 2 * d0) ** 2 <= d0 * d0 / 4) b.solid[y * nx + x] = 1; b.reset(); b.step(7000); eq(b.Fx / (0.5 * Ub * Ub * d0), 5.58, 0.08, '格子ボルツマン法：管路の中の円柱の抗力係数'); }
+
+{ // 質量の保存：落ち着いたあと、円柱の前後のどの列でも質量流量が同じ
+  const D = 10, ny = 41, nx = 120, b = new LBM({ nx, ny, U: 0.1, nu: 0.1 * 2 / 3 * D / 20, wall: true, inlet: 'parabola' }); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) if ((x + 0.5 - 20) ** 2 + (y + 0.5 - 20) ** 2 <= D * D / 4) b.solid[y * nx + x] = 1; b.reset(); b.step(14000); for (const x of [10, 30, 60, 110]) eq(b.flux(x), b.flux(2), 2e-4, `質量流量の保存（列 ${x}）`); }
 
 // ---- 振動
 { const f = V.free(2, 200, 4, 0.1, 0), s = V.simulate({ m: 2, k: 200, c: 4, x0: 0.1, dt: 1e-3, T: 2 }); eq(s.at(-1)[1], f(2), 1e-7, '減衰自由振動'); for (const [c, n0] of [[40, '臨界減衰'], [100, '過減衰']]) eq(V.simulate({ m: 2, k: 200, c, x0: 0.1, v0: 1, dt: 1e-4, T: 0.5 }).at(-1)[1], V.free(2, 200, c, 0.1, 1)(0.5), 1e-6, n0);
@@ -68,6 +161,8 @@ ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラス
 
 // ---- 設計・数値計算の部品
 { const { o } = O.evaluate('spring', O.defaults('spring')); eq(o.k, 78500 * 256 / (8 * 9 * 27000), 1e-9, 'コイルばね'); const r = O.optimize('beam', O.defaults('beam'), ['b', 'h']); ok(r.ok, 'はりの最適化が条件を満たす'); eq(r.v.h, (24 * 1.25e6 / 122.5) ** (1 / 3), 2e-3, 'はりの最適な高さ（手計算）'); eq(r.v.b, r.v.h / 4, 2e-3, '幅は h/4'); const pv = { ...O.defaults('pipe') }, q = O.optimize('pipe', pv, ['d']); let m = [Infinity, 0]; for (let d = 60; d < 200; d += 0.05) { const e = O.evaluate('pipe', { ...pv, d }); if (e.ok && e.o.C < m[0]) m = [e.o.C, d]; } eq(q.v.d, m[1], 5e-3, '経済的な管径（総当たりと一致）'); for (const id in O.DESIGNS) { const e = O.optimize(id, O.defaults(id), O.DESIGNS[id].free); ok(e.ok, `${id}：最適化が条件を満たす`); const b0 = O.evaluate(id, O.defaults(id)); if (b0.ok) ok(e.o[O.DESIGNS[id].obj] <= b0.o[O.DESIGNS[id].obj] * 1.0001, `${id}：初めの案より良い`); }
+  { // ばねの真の最小：線径とばね指数を細かく動かし、巻数はばね定数から決める（最適化とは別の探し方）。許容応力・荷重を変えても合うか
+    for (const c of [{}, { F: 200, ta: 450 }, { k0: 25, F: 500, ta: 800 }, { k0: 3, F: 60 }]) { const v = { ...O.defaults('spring'), ...c }; let m = Infinity; for (let d = 1; d <= 9; d += 0.01) for (let C = 4; C <= 12; C += 0.02) for (const g of [0.98, 1.02]) { const D = C * d, n = 78500 * d ** 4 / (8 * g * v.k0 * D ** 3); if (n < 3 || n > 25 || D < 8 || D > 120) continue; const e = O.evaluate('spring', { ...v, d, D, n }); if (e.ok) m = Math.min(m, e.o.m); } const q = O.optimize('spring', v, ['d', 'D', 'n']); ok(q.ok && q.o.m < m * 1.002 && q.o.m > m * 0.99, `ばねの最適化 ${JSON.stringify(c)}：${q.o.m}、総当たり ${m}`); ok(q.o.h0 - q.o.x > q.o.H * 1.0001 && q.o.h0 <= 4 * q.v.D * 1.0001, '最大の荷重で密着せず、座屈しにくい高さ'); } }
   const P = O.pareto('beam', O.defaults('beam'), ['b', 'h'], 'm', 'd'); ok(P.front.every((p, i) => !i || (p.a >= P.front[i - 1].a && p.b < P.front[i - 1].b)), 'パレート解は、片方が増えるともう片方が減る');
   const K = new BandSPD(50, 2); for (let i = 0; i < 50; i++) { K.add(i, i, 6); if (i) K.add(i, i - 1, -2); if (i > 1) K.add(i, i - 2, -1); } K.factor(); const x = K.solve(new Float64Array(50).fill(1)); eq(6 * x[20] - 2 * (x[19] + x[21]) - x[18] - x[22], 1, 1e-10, '帯行列のコレスキー分解'); eq(eigSym([[2, 1], [1, 2]]).val[1], 3, 1e-12, '固有値'); ok(rank([[1, 2], [2, 4]]) === 1, '階数'); }
 console.log(`実験室の計算と理論の照合：${n} 件${bad ? `、${bad} 件合わない` : ' OK'}`); process.exitCode = bad ? 1 : 0;

@@ -107,7 +107,7 @@
   "level": 1,
   "minutes": 10,
   "value": 2,
-  "theme": "浮体の安定",
+  "theme": "浮体の釣り合い",
   "statement": {
    "tex": "一辺 $a$ の立方体（密度 $\\rho_s$）が、密度 $\\rho$ の液体に、面を水平にして浮いている。\\begin{enumerate}\\item 沈んでいる深さを求めよ。\\item 上面に質量 $m$ の物を載せると、ちょうど上面まで沈んだ。$m$ を求めよ。\\end{enumerate}"
   },

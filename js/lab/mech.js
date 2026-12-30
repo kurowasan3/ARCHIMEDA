@@ -125,17 +125,18 @@ export class Mech {
     const F = new Float64Array(this.nq), cr = this.model.cr || 0;
     this.B.forEach((b, i) => { F[3 * i + 1] -= b.m * this.g; if (b.type !== 'mass') F[3 * i + 2] -= cr * v[3 * i + 2]; });
     const add = (n, fx, fy) => { const a = n.at[0]; if (!a || n.fix) return; const p = this.pt(a, q), i = 3 * a.b; F[i] += fx; F[i + 1] += fy; F[i + 2] += (p[0] - q[i]) * fy - (p[1] - q[i + 1]) * fx; };
-    for (const s of this.model.springs || []) {
-      const A = this.N.get(s.a), B = this.N.get(s.b);
-      const [ax, ay, au, aw] = this.nodeState(A, q, v), [bx, by, bu, bw] = this.nodeState(B, q, v);
-      const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1e-9, ex = dx / L, ey = dy / L;
-      const f = (s.k || 0) * (L - s.L0) + (s.c || 0) * ((bu - au) * ex + (bw - aw) * ey);
-      add(A, f * ex, f * ey); add(B, -f * ex, -f * ey);
-    }
+    for (const s of this.model.springs || []) { const [fx, fy] = this.springForce(s, q, v); add(this.N.get(s.a), fx, fy); add(this.N.get(s.b), -fx, -fy); }
     for (const n of this.N.values()) if (n.load) add(n, n.load[0], n.load[1]);
     const mo = this.model.motor, mb = mo && this.byId.get(mo.body);
     if (mb && mo.T != null) F[3 * mb.i + 2] += mo.T;
     return F;
+  }
+  // ばね・減衰器が節点 s.a を引く力（s.b には逆向き）
+  springForce(s, q = this.q, v = this.v) {
+    const [ax, ay, au, aw] = this.nodeState(this.N.get(s.a), q, v), [bx, by, bu, bw] = this.nodeState(this.N.get(s.b), q, v);
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1e-9, ex = dx / L, ey = dy / L;
+    const f = (s.k || 0) * (L - s.L0) + (s.c || 0) * ((bu - au) * ex + (bw - aw) * ey);
+    return [f * ex, f * ey];
   }
   nodeState(n, q = this.q, v = this.v) {
     const a = n.at[0];
@@ -193,16 +194,25 @@ export class Mech {
     for (const s of this.model.springs || []) { const a = this.nodeState(this.N.get(s.a)), b = this.nodeState(this.N.get(s.b)); U += 0.5 * (s.k || 0) * (Math.hypot(b[0] - a[0], b[1] - a[1]) - s.L0) ** 2; }
     return { T, U, E: T + U };
   }
-  // 節点に働く拘束力の大きさ（ピン・支点・案内）。3つ以上の部品が集まる節点では、最も大きいもの
-  reaction(id) {
-    let best = 0;
-    for (let i = 0; i < this.C.length; i++) {
-      const c = this.C[i]; if (!c.n || c.n.id !== id) continue;
-      if (c.k === 'sl') best = Math.max(best, Math.abs(this.lam[i]));
-      else if (c.k === 'fx' || c.k === 'jx') best = Math.max(best, Math.hypot(this.lam[i], this.lam[i + 1]));
-    }
-    return best;
+  // 節点のピンから、つながる部品それぞれが受ける力 parts と、固定点・案内が支える力 support（どちらも [Fx, Fy]）。拘束の無い節点は null
+  //   拘束は「1つ目の部品と、ほかの部品」の組で作るので、1つ目の部品が受ける力は、全部の組・案内・節点への荷重・ばねの合計になる
+  joint(id) {
+    const n = this.N.get(id), parts = new Map(), ext = [0, 0], sup = [0, 0]; let any = false;
+    const put = (a, x, y) => { const p = parts.get(a.b) || [0, 0]; p[0] += x; p[1] += y; parts.set(a.b, p); };
+    this.C.forEach((c, i) => {
+      if (!c.n || c.n.id !== id) return; const f = this.lam[i]; any = true;
+      if (c.k === 'fx') { put(c.a, f, 0); sup[0] += f; } else if (c.k === 'fy') { put(c.a, 0, f); sup[1] += f; }
+      else if (c.k === 'jx') { put(c.a, f, 0); put(c.b, -f, 0); } else if (c.k === 'jy') { put(c.a, 0, f); put(c.b, 0, -f); }
+      else if (c.k === 'sl') { put(c.a, f * c.nx, f * c.ny); sup[0] += f * c.nx; sup[1] += f * c.ny; }
+    });
+    if (!any) return null;
+    if (n.load) { ext[0] += n.load[0]; ext[1] += n.load[1]; }
+    for (const s of this.model.springs || []) { const k = s.a === id ? 1 : s.b === id ? -1 : 0; if (k) { const [x, y] = this.springForce(s); ext[0] += k * x; ext[1] += k * y; } }
+    if (n.fix) { sup[0] -= ext[0]; sup[1] -= ext[1]; } else put(n.at[0], ext[0], ext[1]);
+    return { parts: [...parts].map(([b, f]) => ({ id: this.B[b].id, f })), support: n.fix || n.slide != null ? sup : null };
   }
+  // 節点の力の大きさ：部品が受ける力と、固定点・案内が支える力のうち、最も大きいもの（部品を描いた順番によらない）
+  reaction(id) { const j = this.joint(id); return j ? Math.max(...j.parts.map(p => Math.hypot(...p.f)), j.support ? Math.hypot(...j.support) : 0) : 0; }
   motorTorque() { const i = this.C.findIndex(c => c.k === 'motor'); return i < 0 ? null : this.lam[i]; }
   angle(id) { const b = this.byId.get(id); return [this.q[3 * b.i + 2], this.v[3 * b.i + 2], this.a ? this.a[3 * b.i + 2] : 0]; }
 }

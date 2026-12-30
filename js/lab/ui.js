@@ -59,7 +59,8 @@ export function outs() {
 }
 export function tabs(items, cur, onPick) {
   const el = h('div', { cls: 'lb-tabs', role: 'group' }, items.map(([k, n]) => h('button', { type: 'button', 'data-k': k, 'aria-pressed': String(k === cur), text: n, onclick: () => { el.pick(k); onPick(k); } })));
-  el.pick = (k) => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+  // 選んだタブに印を付け、狭い画面で横に隠れていれば見える所まで動かす
+  el.pick = (k) => el.querySelectorAll('button').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-pressed', String(on)); if (on) { const p = el.getBoundingClientRect(), q = b.getBoundingClientRect(); el.scrollLeft += q.left - p.left - (p.width - q.width) / 2; } });
   return el;
 }
 export const btn = (text, onclick, cls = '', attrs = {}) => h('button', { type: 'button', cls, text, onclick, ...attrs });
@@ -84,7 +85,7 @@ export function quests(qs, apply) {
   return el;
 }
 
-// ---------- 折れ線グラフ（SVG）。set({ title, xl, yl, series: [{ name, pts: [[x, y]…], color, dash, area }], vx: [{ x, t }], pts: [{ x, y, t, color }], y0: 0 を含める, ylim, xlim, log })
+// ---------- 折れ線グラフ（SVG）。set({ title, xl, yl, series: [{ name, pts: [[x, y]…], color, dash, area }], vx: [{ x, t }], pts: [{ x, y, t, color }], y0: 0 を含める, ylim, xlim, table・tip: false で数の表・指した所の値を出さない（同じ x に点が2つある、輪になる線） })
 const SER = ['--s1', '--s2', '--s3', '--s4'];
 function ticks(lo, hi, n) { const s = (hi - lo) / n || 1, p = 10 ** Math.floor(Math.log10(s)), e = s / p, st = (e < 1.5 ? 1 : e < 3.5 ? 2 : e < 7.5 ? 5 : 10) * p, r = []; for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-6; v += st) r.push(Math.abs(v) < st * 1e-9 ? 0 : v); return r; }
 const tickText = (v, all) => { const m = Math.max(...all.map(Math.abs)); if (m >= 1e5 || (m < 1e-2 && m > 0)) { if (v === 0) return '0'; const e = Math.floor(Math.log10(m)); return `${+(v / 10 ** e).toPrecision(3)}e${e}`; } return String(+v.toPrecision(6)); };
@@ -115,7 +116,7 @@ export function chart(height = 210) {
       <line class="cx" y1="${T}" y2="${H - B}" stroke="${g2}" visibility="hidden"/><rect class="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg>`;
     const svg = el.querySelector('svg'), cx = el.querySelector('.cx'); let tip = null;
     const off = () => { cx.setAttribute('visibility', 'hidden'); tip?.remove(); tip = null; };
-    if (!S.some(s => s.dots)) svg.addEventListener('pointermove', (ev) => {
+    if (spec.tip !== false && !S.some(s => s.dots)) svg.addEventListener('pointermove', (ev) => {
       const b = svg.getBoundingClientRect(), x = x0 + (ev.clientX - b.left - L) / (W - L - R) * (x1 - x0); if (x < x0 || x > x1 || !S.length) return off();
       const near = S.map(s => s.pts.reduce((a, p) => (Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a))), xx = X(near[0][0]);
       cx.setAttribute('x1', xx); cx.setAttribute('x2', xx); cx.setAttribute('visibility', 'visible');
@@ -189,9 +190,11 @@ export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matc
 export function shell(host, ctx, views, first) {
   const body = h('div'), keys = Object.keys(views); let off = null, share = () => '', req = ctx.params;
   const want = ctx.params.get('v'); let cur = views[want] ? want : first || keys[0];
-  const open = (k) => { if (off) off(); cur = k; body.replaceChildren(); off = views[k].mount(body, { ...ctx, params: req, onShare: (f) => { share = f; } }) || null; req = new URLSearchParams(); };
+  // 開いている画面を知らせる（画面の指定が無いリンクは、最初の画面を指す）
+  const open = (k) => { if (off) off(); cur = k; if (ctx.onView) ctx.onView(k, k === keys[0]); body.replaceChildren(); off = views[k].mount(body, { ...ctx, params: req, onShare: (f) => { share = f; } }) || null; req = new URLSearchParams(); };
   const T = keys.length > 1 ? tabs(keys.map(k => [k, views[k].name]), cur, (k) => { T.pick(k); open(k); }) : null;
   host.replaceChildren(h('div', { cls: 'lb' }, T, body, row(btn('この条件のリンクをコピー', () => ctx.share([keys.length > 1 ? `v=${cur}` : '', share()].filter(Boolean).join('&'))))));
+  if (T) T.pick(cur);
   open(cur);
   return { destroy() { if (off) off(); off = null; } };
 }

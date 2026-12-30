@@ -41,13 +41,14 @@ def make():
         o = {'id': p['id'], 'schema': 'archimeda.problem/1', 'kind': 'written', 'field': by[p['prefix']], 'level': p['level'], 'minutes': p['minutes'], 'value': p['value'],
              'theme': p['theme'], 'statement': {'tex': p['q']}, 'answer': {'tex': p['a']}, 'solutions': [{'id': 'main', 'kind': 'main', 'tex': p['sol']}], 'idea': {'tex': p['key']},
              'grading': {'format': 'archimeda-input/1', 'spec': p['spec']}, 'tags': p['tags'], 'technique_main': p['main'], 'technique_support': p['support'],
-             'provenance': {'origin': 'original', 'author': 'ai', 'created': '2026-12-21'},
+             'provenance': {'origin': 'original', 'author': 'ai', 'created': p['created']},
              'quality': {'status': 'published', 'checks': {'recalc': True, 'human': False}, 'verified': False}}
         if p['lab']:
             m, prm, *t = p['lab']
             o['lab'] = {'m': m, 'p': {k: v for k, v in prm.items()}, **({'t': t[0]} if t else {})}
         out[o['field']].append(o)
-        check[p['id']] = [c if isinstance(c, str) else repr(float(c)) for c in p['check']]
+        # 最後の桁は計算機によって違う（Mac と Linux の pow など）ので、有効数字 12 桁で書く
+        check[p['id']] = [c if isinstance(c, str) else repr(float(f'{float(c):.12g}')) for c in p['check']]
     dump = lambda d: json.dumps(d, ensure_ascii=False, indent=1) + '\n'  # noqa: E731
     files = {f'problems/{k}.json': dump(v) for k, v in out.items()}
     files['quality/check.json'] = dump(check)
