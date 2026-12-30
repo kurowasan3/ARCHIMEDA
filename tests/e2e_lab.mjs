@@ -18,13 +18,14 @@ const open = async (hash, size = { width: 390, height: 844 }) => { const c = awa
 const clean = async (p, name) => { const ban = await p.$$eval('.banner', x => x.map(e => e.textContent)); ok(!p.errs.length && !ban.length, `${name}：エラー ${[...p.errs, ...ban].join(' / ').slice(0, 300)}`); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${name}：横にはみ出す`); };
 
 // 1. すべての実験室・すべてのタブが、スマホと PC の幅で開いて結果を出す
-const TABS = { mech: ['sim', 'build'], beam: ['beam', 'shaft', 'mohr'], fem: ['draw', 'hole'], heat: ['plate', 'fin', 'hx'], cycle: ['gas', 'hp', 'noz'], digital: ['smp', 'dig'], flow: ['visc', 'pot', 'pipe'], vib: ['one', 'abs', 'chain'], opt: ['des', 'top'] };
+const TABS = { mech: ['sim', 'build'], beam: ['beam', 'shaft', 'mohr'], fem: ['draw', 'hole'], heat: ['plate', 'fin', 'hx'], cycle: ['gas', 'hp', 'noz'], digital: ['smp', 'dig'], flow: ['visc', 'pot', 'pipe', 'pump', 'npsh'], vib: ['one', 'abs', 'chain'], opt: ['des', 'top'] };
 for (const size of [{ width: 390, height: 844 }, { width: 1200, height: 900 }]) for (const [l, vs] of Object.entries(TABS)) for (const v of vs) {
   const p = await open(`#lab=${l}&v=${v}`, size); await p.waitForSelector('#labhost .lb'); await p.waitForTimeout(700);
   if (v !== 'build') ok((await p.$$eval('#labhost .lb-out b', x => x.map(e => e.textContent))).filter(t => t && !/NaN|Infinity|undefined/.test(t)).length >= 2, `${l}/${v}：結果の数が出ない`);
   ok(!/NaN|undefined|Infinity/.test(await p.$eval('#labhost', e => e.textContent)), `${l}/${v}：NaN などの表示`);
   // 予想の問題に答えると、正解の印と理由が出る
   if (size.width < 500 && v !== 'build') { await p.click('.lb-quest .choice'); await p.waitForTimeout(500); ok(await p.$('.lb-quest .choice.right') && (await p.$eval('.lb-quest .ans', e => e.textContent)).length > 20, `${l}/${v}：予想の答えが出ない`); }
+  ok(await p.evaluate(() => { const b = document.querySelector('.lb-tabs [aria-pressed="true"]').getBoundingClientRect(); return b.left >= -1 && b.right <= innerWidth + 1; }), `${l}/${v} ${size.width}：選んでいるタブが画面の外にある`);
   await clean(p, `${l}/${v} ${size.width}`); await p.context().close();
 }
 // 2. 手本の条件を変えると結果が変わる・リンクの条件で開ける

@@ -1,10 +1,10 @@
 // 問題から開く実験室の条件（鍵・範囲・選択肢）が正しいか、その条件の計算が問題の答えと合うか。予想の問題の答えが計算と合うか
 import fs from 'fs';
 globalThis.document = { documentElement: {} };
-const [B, F, H, W, V, Op, M, beam, opt, mech, Cy, Dg] = await Promise.all(['view-beam', 'view-fem', 'view-heat', 'view-flow', 'view-vib', 'view-opt', 'view-mech', 'beam', 'opt', 'mech', 'view-cycle', 'view-digital'].map(x => import(`../js/lab/${x}.js`)));
+const [B, F, H, W, V, Op, M, beam, opt, mech, Cy, Dg, Pp] = await Promise.all(['view-beam', 'view-fem', 'view-heat', 'view-flow', 'view-vib', 'view-opt', 'view-mech', 'beam', 'opt', 'mech', 'view-cycle', 'view-digital', 'view-pump'].map(x => import(`../js/lab/${x}.js`)));
 const IO = await import('../js/lab/model-io.js'), Vb = await import('../js/lab/vib.js');
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('✗ ' + m); } }, near = (a, b, t, m) => ok(Math.abs(a / b - 1) < t, `${m}：${a} と ${b}`);
-const DEFS = { 'beam/beam': B.BEAM_DEFS, 'beam/shaft': B.SHAFT_DEFS, 'beam/mohr': [...B.MOHR_DEFS, { k: 'mat', options: [['steel']] }], 'fem/draw': F.FEM_DEFS, 'fem/hole': F.HOLE_DEFS, 'heat/plate': H.PLATE_DEFS, 'heat/fin': H.FIN_DEFS, 'heat/hx': H.HX_DEFS, 'cycle/gas': Cy.GAS_DEFS, 'cycle/hp': Cy.HP_DEFS, 'cycle/noz': Cy.NOZ_DEFS, 'digital/smp': Dg.SMP_DEFS, 'digital/dig': Dg.DIG_DEFS, 'flow/visc': W.FLOW_DEFS, 'flow/pot': W.POT_DEFS, 'flow/pipe': W.PIPE_DEFS, 'vib/one': V.V1_DEFS, 'vib/abs': V.ABS_DEFS, 'vib/chain': V.CH_DEFS, 'opt/top': Op.TOP_DEFS };
+const DEFS = { 'beam/beam': B.BEAM_DEFS, 'beam/shaft': B.SHAFT_DEFS, 'beam/mohr': [...B.MOHR_DEFS, { k: 'mat', options: [['steel']] }], 'fem/draw': F.FEM_DEFS, 'fem/hole': F.HOLE_DEFS, 'heat/plate': H.PLATE_DEFS, 'heat/fin': H.FIN_DEFS, 'heat/hx': H.HX_DEFS, 'cycle/gas': Cy.GAS_DEFS, 'cycle/hp': Cy.HP_DEFS, 'cycle/noz': Cy.NOZ_DEFS, 'digital/smp': Dg.SMP_DEFS, 'digital/dig': Dg.DIG_DEFS, 'flow/visc': W.FLOW_DEFS, 'flow/pot': W.POT_DEFS, 'flow/pipe': W.PIPE_DEFS, 'flow/pump': Pp.PUMP_DEFS, 'flow/npsh': Pp.NPSH_DEFS, 'vib/one': V.V1_DEFS, 'vib/abs': V.ABS_DEFS, 'vib/chain': V.CH_DEFS, 'opt/top': Op.TOP_DEFS };
 const P = {};
 for (const f of fs.readdirSync('content/problems')) for (const p of JSON.parse(fs.readFileSync(`content/problems/${f}`, 'utf8'))) {
   P[p.id] = p; if (!p.lab) continue; const { m, p: q } = p.lab;
@@ -20,6 +20,11 @@ for (const f of fs.readdirSync('content/problems')) for (const p of JSON.parse(f
 }
 const lab = (id) => P[id].lab.p, beamOf = (id) => B.beamCase({ ...B.BEAM0, ...lab(id) });
 near(beamOf('S-BEA-001').smax, 60e6, 1e-6, 'S-BEA-001 の曲げ応力'); near(Math.abs(beamOf('S-BEA-002').r.Mmax), 1e4, 1e-5, 'S-BEA-002 の固定端モーメント qL²/2'); near(Math.abs(beamOf('S-BEA-004').r.Mmax), 5000, 1e-5, 'S-BEA-004 qL²/8'); near(beamOf('S-BEA-003').S.I, 2.293e-5, 1e-3, 'S-BEA-003 の I');
+{ // ポンプ：問題の答えと、開いた条件・説明文と予想の問題に書いた条件での値
+  const Pm = await import('../js/lab/pump.js'), a = lab('F-PIP-007'), b = lab('F-PIP-008'), G = (o) => Pp.pumpCase({ ...a, ...o }), S = (o) => Pm.suction({ ...b, ...o });
+  near(G({}).Q, 10, 1e-9, 'F-PIP-007 の流量'); near(G({}).P, 3780, 0.002, 'F-PIP-007 の軸動力'); near(G({ how: 'par' }).Q, 11.1, 0.002, 'F-PIP-007 の並列'); near(G({ s: 80 }).Q, 6.5, 0.003, '予想の問題：回転数 80 %');
+  near(S({}).av, 5.91, 0.002, 'F-PIP-008 の有効 NPSH'); near(S({}).zmax, 4.41, 0.002, 'F-PIP-008 の高さの上限'); near(S({ t: 90 }).zmax, -2.41, 0.001, 'F-PIP-008 の 90 ℃（説明文の値）'); ok(S({ t: 90 }).av < 0 && S({}).ok, 'F-PIP-008：90 ℃ では有効 NPSH が負'); near(S({}).zmax - S({ pa: 70 }).zmax, 3.2, 0.002, '予想の問題：気圧 70 kPa');
+}
 { // 標本化と計算機制御：問題の答えと、開いた条件・説明文と予想の問題に書いた条件での値
   const s = lab('D-VIB-007'), S = (o) => Dg.smpCase({ ...s, ...o }), a = lab('C-CTL-007'), b = lab('C-CTL-008'), G = (o) => Dg.digCase(o);
   near(S({}).limit, 500, 1e-9, 'D-VIB-007 の上限'); near(S({}).A.f, 130, 1e-9, 'D-VIB-007 の見かけ'); near(S({ fs: 1600 }).A.f, 730, 1e-9, 'D-VIB-007 の見かけ（1600 回）'); const w = S({ f: 24.5, f2: 25, fs: 200, T: 2 }); near(w.df, w.hi - w.lo, 1e-9, 'D-VIB-007 の測る時間');

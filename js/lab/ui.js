@@ -59,7 +59,8 @@ export function outs() {
 }
 export function tabs(items, cur, onPick) {
   const el = h('div', { cls: 'lb-tabs', role: 'group' }, items.map(([k, n]) => h('button', { type: 'button', 'data-k': k, 'aria-pressed': String(k === cur), text: n, onclick: () => { el.pick(k); onPick(k); } })));
-  el.pick = (k) => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+  // 選んだタブに印を付け、狭い画面で横に隠れていれば見える所まで動かす
+  el.pick = (k) => el.querySelectorAll('button').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-pressed', String(on)); if (on) { const p = el.getBoundingClientRect(), q = b.getBoundingClientRect(); el.scrollLeft += q.left - p.left - (p.width - q.width) / 2; } });
   return el;
 }
 export const btn = (text, onclick, cls = '', attrs = {}) => h('button', { type: 'button', cls, text, onclick, ...attrs });
@@ -193,6 +194,7 @@ export function shell(host, ctx, views, first) {
   const open = (k) => { if (off) off(); cur = k; if (ctx.onView) ctx.onView(k, k === keys[0]); body.replaceChildren(); off = views[k].mount(body, { ...ctx, params: req, onShare: (f) => { share = f; } }) || null; req = new URLSearchParams(); };
   const T = keys.length > 1 ? tabs(keys.map(k => [k, views[k].name]), cur, (k) => { T.pick(k); open(k); }) : null;
   host.replaceChildren(h('div', { cls: 'lb' }, T, body, row(btn('この条件のリンクをコピー', () => ctx.share([keys.length > 1 ? `v=${cur}` : '', share()].filter(Boolean).join('&'))))));
+  if (T) T.pick(cur);
   open(cur);
   return { destroy() { if (off) off(); off = null; } };
 }

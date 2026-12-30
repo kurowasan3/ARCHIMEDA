@@ -5,6 +5,7 @@ import { gridMesh, holeMesh, solveFEM, holePlate, topopt } from '../js/lab/fem.j
 import { Plate, fin, hx } from '../js/lab/heat.js';
 import { gasCycle, path, heatPump, nozzle, RA } from '../js/lab/cycle.js';
 import * as D from '../js/lab/digital.js';
+import * as Pu from '../js/lab/pump.js';
 import { potential, cylinder, surfaceForce, LBM, pipe, friction, shedding } from '../js/lab/flow.js';
 import * as V from '../js/lab/vib.js';
 import * as O from '../js/lab/opt.js';
@@ -71,6 +72,17 @@ ok(grashof(0.4, 1.1, 0.9, 1.2).ok && !grashof(0.8, 0.9, 0.7, 1.2).ok, 'グラス
   }
   for (const o of [{ c: 'p1', tau: 5, K: 19 }, { c: 'p2', tau: 1, K: 1.414 }, { c: 'p2', tau: 1, K: 0.1 }, { c: 'p2', tau: 1, K: 0.25 }]) { const Y = sim({ ...o, T: 1e-3, d: 0 }, 3000, 1); for (const t of [0.5, 3]) ok(Math.abs(D.smooth(o, t) - Y[Math.round(t * 1e3) - 1]) < 3e-3, `連続の制御 = 周期をごく短くした制御 ${JSON.stringify(o)} ${t}`); }
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647 * 3 - 1.5; let diff = 0, st = 0; for (let i = 0; i < 2000; i++) { const p = [1, rnd(), rnd(), rnd()], a = D.schur(p), b = Math.max(...D.roots(p).map(z => Math.hypot(...z))); st += a; if (Math.abs(b - 1) > 1e-6 && a !== b < 1) diff++; } ok(!diff && st > 100, `安定の判定 = 根の大きさ（2000 式、安定 ${st}）`);
+}
+
+// ---- ポンプ。交点を式で求めず、1台ずつの流量・揚程から二分法で釣り合いを探した値と比べる
+{ const solve = ({ H0, a, z, r, how, s }) => { const head = (q) => s * s * (H0 - a * (q / s) ** 2), need = (Q) => z + r * Q * Q;   // 相似則：流量は s 倍、揚程は s² 倍
+    let lo = 0, hi = 200; for (let i = 0; i < 100; i++) { const Q = (lo + hi) / 2, H = how === 'par' ? head(Q / 2) : how === 'ser' ? head(Q) + head(Q) : head(Q); if (H > need(Q)) lo = Q; else hi = Q; } return lo; };
+  for (const how of ['one', 'par', 'ser']) for (const [H0, a, z, r, s] of [[32, 0.05, 12, 0.15, 1], [32, 0.05, 12, 0.15, 0.8], [60, 0.4, 0, 0.02, 1.1], [20, 0.01, 15, 1.5, 0.95]]) {
+    const o = { H0, a, z, r, how, s, eta: 0.7 }, R = Pu.operate(o), n = `${how} ${H0} ${s}`; eq(R.Q, solve(o), 1e-9, `運転点の流量 ${n}`); eq(R.P * 0.7, 9810 * R.Q / 1e3 * (z + r * R.Q ** 2), 1e-9, `水に渡す動力 = 持ち上げる仕事 ＋ 損失 ${n}`); eq(R.e * 3600 * R.Q / 1e3, R.P, 1e-9, `1 m³ あたりの仕事 ${n}`); eq(R.each.Q * R.each.H * (how === 'one' ? 1 : 2), R.Q * R.H, 1e-9, `2台の仕事の和 ${n}`); }
+  ok(!Pu.operate({ H0: 32, a: 0.05, z: 12, r: 0.15, eta: 0.7, s: 0.6 }).ok, '揚程が高さの差に届かないときは送れない'); eq(Pu.operate({ H0: 32, a: 0.05, z: 0, r: 0.15, eta: 0.7, s: 0.8 }).Q, 0.8 * Pu.operate({ H0: 32, a: 0.05, z: 0, r: 0.15, eta: 0.7 }).Q, 1e-9, '高さの差が無ければ、流量は回転数に比例（画面の説明）');
+  // 水の物性：国際的な蒸気表（IAPWS）の代表値。吸込み：水面から入口まで圧力を順に引いた値
+  for (const [t, p, rho] of [[20, 2.339, 998.2], [50, 12.35, 988.0], [80, 47.41, 971.8], [90, 70.18, 965.3], [100, 101.42, 958.4]]) { eq(Pu.vapor(t), p, 2e-3, `飽和蒸気圧 ${t} ℃`); eq(Pu.density(t), rho, 1e-3, `水の密度 ${t} ℃`); }
+  for (const [t, pa, z, hl] of [[20, 101.3, 3, 1.2], [90, 101.3, -3, 0.4], [60, 70, 1, 2]]) { const g = Pu.density(t) * 9.81, R = Pu.suction({ t, pa, z, hl, req: 4, m: 0.5 }); eq(R.av, (pa * 1e3 - g * z - g * hl - Pu.vapor(t) * 1e3) / g, 1e-9, `有効 NPSH ${t} ℃`); eq(Pu.suction({ t, pa, z: R.zmax, hl, req: 4, m: 0.5 }).av, 4.5, 1e-9, `高さの上限で、必要な値とちょうど等しい ${t} ℃`); }
 }
 
 // ---- はり・軸
